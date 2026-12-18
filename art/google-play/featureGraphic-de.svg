@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500" role="img" aria-labelledby="title description">
+  <title id="title">Blabber – Deine Chats. Dein Netzwerk.</title>
+  <desc id="description">Blabber von XMPP.de mit zwei Sprechblasen auf einem warmen orangefarbenen Hintergrund.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff5e8"/>
+      <stop offset="1" stop-color="#ffdfb6"/>
+    </linearGradient>
+    <linearGradient id="orange" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#ffad56"/>
+      <stop offset="1" stop-color="#ff9638"/>
+    </linearGradient>
+  </defs>
+  <rect id="canvas" width="1024" height="500" fill="url(#background)"/>
+  <circle id="background-orbit" cx="1000" cy="-45" r="387" fill="#ffb968" opacity="0.38"/>
+  <path id="background-wave" d="M0 464 Q265 380 520 466 T1050 425 V500 H0Z" fill="#ffc889" opacity="0.48"/>
+  <g id="brand-copy" font-family="DejaVu Sans, sans-serif" fill="#3e271d">
+    <text id="operator" x="100" y="132" font-size="17" font-weight="700" letter-spacing="3" fill="#7d4a2d">XMPP.de</text>
+    <text id="app-name" x="94" y="226" font-size="80" font-weight="700" letter-spacing="-3">Blabber</text>
+    <text id="tagline-first" x="100" y="283" font-size="31">Deine Chats.</text>
+    <text id="tagline-second" x="100" y="323" font-size="31">Dein Netzwerk.</text>
+    <text id="features" x="100" y="374" font-size="18" fill="#795038">Nachrichten · Gruppen · Anrufe</text>
+  </g>
+  <g id="conversation-art">
+    <path id="network-curve" d="M585 251 C555 162 621 98 745 101 S942 186 922 291 S818 423 704 394" fill="none" stroke="#eaa15a" stroke-width="2" opacity="0.65"/>
+    <circle id="network-node-one" cx="589" cy="185" r="7" fill="#ed9342"/>
+    <circle id="network-node-two" cx="913" cy="195" r="9" fill="#fff7ec"/>
+    <circle id="network-node-three" cx="847" cy="377" r="6" fill="#ed9342"/>
+    <path id="rear-bubble-shadow" d="M648 153 H812 Q838 153 838 179 V267 Q838 293 812 293 H780 L747 323 V293 H648 Q622 293 622 267 V179 Q622 153 648 153Z" fill="#c78243" opacity="0.13" transform="translate(0 10)"/>
+    <path id="rear-bubble" d="M648 153 H812 Q838 153 838 179 V267 Q838 293 812 293 H780 L747 323 V293 H648 Q622 293 622 267 V179 Q622 153 648 153Z" fill="#fffdfa"/>
+    <g id="rear-bubble-dots" fill="#ff993c">
+      <circle id="rear-dot-one" cx="679" cy="222" r="9"/>
+      <circle id="rear-dot-two" cx="730" cy="222" r="9"/>
+      <circle id="rear-dot-three" cx="781" cy="222" r="9"/>
+    </g>
+    <path id="front-bubble-shadow" d="M737 264 H857 Q881 264 881 288 V343 Q881 367 857 367 H783 L752 390 V367 H737 Q713 367 713 343 V288 Q713 264 737 264Z" fill="#b96e30" opacity="0.12" transform="translate(0 9)"/>
+    <path id="front-bubble" d="M737 264 H857 Q881 264 881 288 V343 Q881 367 857 367 H783 L752 390 V367 H737 Q713 367 713 343 V288 Q713 264 737 264Z" fill="url(#orange)"/>
+    <g id="front-bubble-dots" fill="#fffdfa">
+      <circle id="front-dot-one" cx="758" cy="315" r="6"/>
+      <circle id="front-dot-two" cx="797" cy="315" r="6"/>
+      <circle id="front-dot-three" cx="836" cy="315" r="6"/>
+    </g>
+  </g>
+</svg>

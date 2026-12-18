@@ -31,6 +31,9 @@ Sentry remains inactive until the user explicitly saves a valid HTTPS DSN in Set
 
 ## Source and issues
 
+Google Play graphics and the pending current Android screenshot checklist are
+documented in [art/google-play/README.md](art/google-play/README.md).
+
 - Fork repository: [github.com/ecxod/blabber](https://github.com/ecxod/blabber)
 - Issue tracker: [github.com/ecxod/blabber/issues](https://github.com/ecxod/blabber/issues)
 - Upstream project: [codeberg.org/kriztan/blabber.im](https://codeberg.org/kriztan/blabber.im)
