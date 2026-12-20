@@ -108,17 +108,21 @@ ext {
     preDexEnabled = System.getProperty("pre-dex", "true")
 }
 
+// Play automatic protection requires API 24. Keep API 23 for direct downloads.
+def playInternalTest = providers.gradleProperty("playInternalTest")
+        .map { it.toBoolean() }.getOrElse(false)
+
 android {
     namespace 'eu.siacs.conversations'
 
     compileSdkVersion 32
 
     defaultConfig {
-        minSdkVersion 23
+        minSdkVersion(playInternalTest ? 24 : 23)
         targetSdkVersion 32
 
-        versionCode 350
-        versionName "3.1.5"
+        versionCode 351
+        versionName "3.1.6"
         //resConfigs "en"
 
         archivesBaseName = "Blabber-$versionName"

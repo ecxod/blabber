@@ -5,7 +5,8 @@ This repository is a privacy-focused fork of [kriztan/blabber.im](https://codebe
 ## Fork changes
 
 - Android application ID: `de.xmpp.blabber`
-- Minimum supported Android version: Android 6.0 (API 23)
+- Minimum supported Android version: Android 6.0 (API 23) for direct downloads;
+  internal Play test builds use Android 7.0 (API 24)
 - New-account registration is limited to `xmpp.de`
 - Existing XMPP accounts from any server can be added and used
 - Location sharing, map display, location permissions, and automatic map-preview requests are removed
@@ -22,6 +23,20 @@ The Git debug variant can be built with:
 ```
 
 The APK is written below `build/outputs/apk/git/debug/`.
+
+For an internal Google Play test without Firebase push, build the Git variant
+as an Android App Bundle with Java 17:
+
+```bash
+./gradlew -PplayInternalTest=true bundleGitRelease testGitReleaseUnitTest
+```
+
+The bundle is written below `build/outputs/bundle/gitRelease/`. Sign it with the
+deployment keystore before uploading. The property raises the minimum SDK to
+API 24 to satisfy the enabled Play automatic protection requirement; builds
+without the property retain API 23. The bundle still targets API 32, so further
+Play compatibility requirements may apply. An accepted upload alone does not
+confirm publication or tester access.
 
 ## Privacy
 
