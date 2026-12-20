@@ -1043,6 +1043,7 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
                 if (prepared != null && !prepared.isEmpty()) {
                     pendingMediaQuality = MediaQuality.from(data.getStringExtra(MediaSendActivity.QUALITY));
                     pendingMediaCaption = data.getStringExtra(MediaSendActivity.CAPTION);
+                    binding.textinput.setText(pendingMediaCaption == null ? "" : pendingMediaCaption);
                     mediaPreviewAdapter.addMediaPreviews(prepared);
                     toggleInputMethod();
                     commitAttachments();

@@ -592,8 +592,6 @@ public class MessageParser extends AbstractParser implements OnMessagePacketRece
 
             message.setCounterpart(counterpart);
             message.setRemoteMsgId(remoteMsgId);
-            mXmppConnectionService.getReactionManager().store().remember(
-                    conversation.getUuid(), message.getUuid(), packet.getId());
             message.setServerMsgId(serverMsgId);
             message.setCarbon(isCarbon);
             message.setTime(timestamp);
@@ -776,6 +774,8 @@ public class MessageParser extends AbstractParser implements OnMessagePacketRece
             if (checkForDuplicates) {
                 final Message duplicate = conversation.findDuplicateMessage(message);
                 if (duplicate != null) {
+                    mXmppConnectionService.getReactionManager().store().remember(
+                            conversation.getUuid(), duplicate.getUuid(), packet.getId());
                     final boolean serverMsgIdUpdated;
                     if (duplicate.getStatus() != Message.STATUS_RECEIVED
                             && duplicate.getUuid().equals(message.getRemoteMsgId())
@@ -796,6 +796,8 @@ public class MessageParser extends AbstractParser implements OnMessagePacketRece
                 }
             }
 
+            mXmppConnectionService.getReactionManager().store().remember(
+                    conversation.getUuid(), message.getUuid(), packet.getId());
             if (query != null && query.getPagingOrder() == MessageArchiveService.PagingOrder.REVERSE) {
                 conversation.prepend(query.getActualInThisQuery(), message);
             } else {
