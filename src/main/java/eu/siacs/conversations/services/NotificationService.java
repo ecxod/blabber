@@ -721,23 +721,28 @@ public class NotificationService {
         final String dismissString = mXmppConnectionService.getString(R.string.dismiss_call);
         final SpannableString dismiss = new SpannableString(dismissString);
         dismiss.setSpan(new ForegroundColorSpan(mXmppConnectionService.getResources().getColor(R.color.red700)), 0, dismissString.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-        builder.addAction(new NotificationCompat.Action.Builder(
-                R.drawable.ic_call_end_white_48dp,
-                dismiss,
-                createCallAction(id.sessionId, XmppConnectionService.ACTION_DISMISS_CALL, 102))
-                .build());
         final String acceptString = mXmppConnectionService.getString(R.string.answer_call);
-        final SpannableString accept = new SpannableString(acceptString);
-        accept.setSpan(new ForegroundColorSpan(mXmppConnectionService.getResources().getColor(R.color.green500)), 0, acceptString.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-        builder.addAction(new NotificationCompat.Action.Builder(
-                R.drawable.ic_call_white_24dp,
-                accept,
-                createPendingRtpSession(id, RtpSessionActivity.ACTION_ACCEPT_CALL, 103))
-                .build());
+        final PendingIntent rejectIntent = createCallAction(id.sessionId, XmppConnectionService.ACTION_DISMISS_CALL, 102);
+        final PendingIntent answerIntent = createPendingRtpSession(id, RtpSessionActivity.ACTION_ACCEPT_CALL, 103);
+        if (!applyIncomingCallStyle(builder, contact.getDisplayName(), media.contains(Media.VIDEO),
+                rejectIntent, answerIntent)) {
+            builder.addAction(new NotificationCompat.Action.Builder(R.drawable.ic_call_end_white_48dp,
+                    dismiss, rejectIntent).build());
+            builder.addAction(new NotificationCompat.Action.Builder(R.drawable.ic_call_white_24dp,
+                    acceptString, answerIntent).build());
+        }
         modifyIncomingCall(builder);
         final Notification notification = builder.build();
         notification.flags = notification.flags | Notification.FLAG_INSISTENT;
         notify(INCOMING_CALL_NOTIFICATION_ID, notification);
+    }
+
+    static boolean applyIncomingCallStyle(Builder builder, String name, boolean video,
+                                         PendingIntent reject, PendingIntent answer) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false;
+        builder.setStyle(NotificationCompat.CallStyle.forIncomingCall(
+                new Person.Builder().setName(name).setImportant(true).build(), reject, answer).setIsVideo(video));
+        return true;
     }
 
     public Notification getOngoingCallNotification(final XmppConnectionService.OngoingCall ongoingCall) {
@@ -778,13 +783,14 @@ public class NotificationService {
         fullScreenIntent.putExtra(RtpSessionActivity.EXTRA_ACCOUNT, id.account.getJid().asBareJid().toEscapedString());
         fullScreenIntent.putExtra(RtpSessionActivity.EXTRA_WITH, id.with.toEscapedString());
         fullScreenIntent.putExtra(RtpSessionActivity.EXTRA_SESSION_ID, id.sessionId);
-        return PendingIntent.getActivity(
-                mXmppConnectionService,
-                requestCode,
-                fullScreenIntent,
-                s()
-                        ? PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT
-                        : PendingIntent.FLAG_UPDATE_CURRENT);
+        final android.os.Bundle options;
+        if (Build.VERSION.SDK_INT >= 34) {
+            options = android.app.ActivityOptions.makeBasic()
+                    .setPendingIntentCreatorBackgroundActivityStartMode(
+                            android.app.ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED).toBundle();
+        } else options = null;
+        return PendingIntent.getActivity(mXmppConnectionService, requestCode, fullScreenIntent,
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT, options);
     }
 
     public void cancelIncomingCallNotification() {

@@ -1233,4 +1233,8 @@
     <string name="reaction_search">Search emojis</string>
     <string name="reaction_send_failed">The reaction could not be sent. Check your connection and try again.</string>
     <string name="media_preview_failed">This video cannot be previewed on this device. You can still send it or remove it from the selection.</string>
+    <string name="pref_system_call_notifications">Android call notifications</string>
+    <string name="pref_system_call_notifications_summary">Allow notifications, sound and the Calls category in Android settings</string>
+    <string name="pref_system_fullscreen_calls">Full-screen incoming calls</string>
+    <string name="pref_system_fullscreen_calls_summary">Allow Android to show incoming calls over the lock screen</string>
 </resources>

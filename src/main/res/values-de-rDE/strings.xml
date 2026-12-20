@@ -1219,4 +1219,8 @@
     <string name="reaction_search">Emojis suchen</string>
     <string name="reaction_send_failed">Die Reaktion konnte nicht gesendet werden. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="media_preview_failed">Dieses Video kann auf diesem Gerät nicht in der Vorschau abgespielt werden. Du kannst es trotzdem senden oder aus der Auswahl entfernen.</string>
+    <string name="pref_system_call_notifications">Android-Anrufbenachrichtigungen</string>
+    <string name="pref_system_call_notifications_summary">Benachrichtigungen, Ton und die Kategorie Anrufe in Android erlauben</string>
+    <string name="pref_system_fullscreen_calls">Eingehende Anrufe im Vollbild</string>
+    <string name="pref_system_fullscreen_calls_summary">Android erlauben, eingehende Anrufe über dem Sperrbildschirm anzuzeigen</string>
 </resources>

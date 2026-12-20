@@ -1,5 +1,11 @@
 ### Changelog
 
+#### Version 3.1.11 (internal test)
+* present incoming calls directly while the chat activity is resumed, with guards against duplicate and expired calls
+* use Android CallStyle for incoming audio/video notifications on Android 12 and newer
+* opt call notification activity intents into the documented background-launch behavior on Android 14 and newer
+* add Android notification and full-screen call permission settings shortcuts
+
 #### Version 3.1.10 (internal test)
 * add photo/video preview with caption, per-send Standard/HD quality and removable selections
 * add message reactions compatible with the iPhone app, including quick choices, emoji search and persistent counts

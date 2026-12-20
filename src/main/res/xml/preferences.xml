@@ -135,6 +135,12 @@
                 android:name="page"
                 android:value="notifications" />
         </intent>
+        <Preference android:key="system_call_notifications"
+            android:title="@string/pref_system_call_notifications"
+            android:summary="@string/pref_system_call_notifications_summary" />
+        <Preference android:key="system_call_fullscreen"
+            android:title="@string/pref_system_fullscreen_calls"
+            android:summary="@string/pref_system_fullscreen_calls_summary" />
         <CheckBoxPreference
             android:defaultValue="@bool/headsup_notifications"
             android:key="notification_headsup"

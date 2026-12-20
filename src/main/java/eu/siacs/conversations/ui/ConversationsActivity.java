@@ -69,6 +69,8 @@ import androidx.databinding.DataBindingUtil;
 import org.openintents.openpgp.util.OpenPgpApi;
 
 import java.io.File;
+import java.lang.ref.WeakReference;
+import java.util.Set;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -85,6 +87,7 @@ import eu.siacs.conversations.entities.Conversational;
 import eu.siacs.conversations.entities.MucOptions;
 import eu.siacs.conversations.persistance.FileBackend;
 import eu.siacs.conversations.services.XmppConnectionService;
+import eu.siacs.conversations.services.AppRTCAudioManager;
 import eu.siacs.conversations.ui.interfaces.OnBackendConnected;
 import eu.siacs.conversations.ui.interfaces.OnConversationArchived;
 import eu.siacs.conversations.ui.interfaces.OnConversationRead;
@@ -102,12 +105,32 @@ import eu.siacs.conversations.utils.SignupUtils;
 import eu.siacs.conversations.utils.UIHelper;
 import eu.siacs.conversations.utils.XmppUri;
 import eu.siacs.conversations.xml.Namespace;
-import eu.siacs.conversations.xmpp.Jid;
 import eu.siacs.conversations.xmpp.OnUpdateBlocklist;
+import eu.siacs.conversations.xmpp.Jid;
+import eu.siacs.conversations.xmpp.jingle.JingleRtpConnection;
+import eu.siacs.conversations.xmpp.jingle.RtpEndUserState;
 import eu.siacs.conversations.xmpp.chatstate.ChatState;
 import me.drakeet.support.toast.ToastCompat;
 
-public class ConversationsActivity extends XmppActivity implements OnConversationSelected, OnConversationArchived, OnConversationsListItemUpdated, OnConversationRead, XmppConnectionService.OnAccountUpdate, XmppConnectionService.OnConversationUpdate, XmppConnectionService.OnRosterUpdate, OnUpdateBlocklist, XmppConnectionService.OnShowErrorToast, XmppConnectionService.OnAffiliationChanged, XmppConnectionService.OnRoomDestroy {
+public class ConversationsActivity extends XmppActivity implements XmppConnectionService.OnJingleRtpConnectionUpdate, OnConversationSelected, OnConversationArchived, OnConversationsListItemUpdated, OnConversationRead, XmppConnectionService.OnAccountUpdate, XmppConnectionService.OnConversationUpdate, XmppConnectionService.OnRosterUpdate, OnUpdateBlocklist, XmppConnectionService.OnShowErrorToast, XmppConnectionService.OnAffiliationChanged, XmppConnectionService.OnRoomDestroy {
+
+    private final IncomingCallUi incomingCallUi = new IncomingCallUi();
+
+    @Override public void onJingleRtpConnectionUpdate(Account account, Jid peer,
+            String sessionId, RtpEndUserState state) {
+        if (state != RtpEndUserState.INCOMING_CALL) return;
+        runOnUiThread(() -> incomingCallUi.show(this, account.getJid().asBareJid().toEscapedString(),
+                peer.toEscapedString(), sessionId, () -> {
+                    if (xmppConnectionService == null) return false;
+                    WeakReference<JingleRtpConnection> reference =
+                            xmppConnectionService.getJingleConnectionManager().findJingleRtpConnection(account, peer, sessionId);
+                    JingleRtpConnection call = reference == null ? null : reference.get();
+                    return call != null && call.getEndUserState() == RtpEndUserState.INCOMING_CALL;
+                }));
+    }
+
+    @Override public void onAudioDeviceChanged(AppRTCAudioManager.AudioDevice selected,
+            Set<AppRTCAudioManager.AudioDevice> available) { }
 
     public static final String ACTION_VIEW_CONVERSATION = "eu.siacs.conversations.VIEW";
     public static final String EXTRA_CONVERSATION = "conversationUuid";

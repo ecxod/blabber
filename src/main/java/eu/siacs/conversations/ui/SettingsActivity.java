@@ -110,6 +110,18 @@ public class SettingsActivity extends XmppActivity implements OnSharedPreference
     boolean isQuickShareAttachmentChoiceChecked = false;
     private SettingsFragment mSettingsFragment;
 
+    private void openCallSystemSettings(boolean fullscreen) {
+        Intent intent = new Intent(fullscreen ? "android.settings.MANAGE_APP_USE_FULL_SCREEN_INTENT"
+                : "android.settings.APP_NOTIFICATION_SETTINGS");
+        if (fullscreen) intent.setData(android.net.Uri.parse("package:" + getPackageName()));
+        else intent.putExtra("android.provider.extra.APP_PACKAGE", getPackageName());
+        try { startActivity(intent); }
+        catch (android.content.ActivityNotFoundException error) {
+            startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    android.net.Uri.parse("package:" + getPackageName())));
+        }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -137,6 +149,22 @@ public class SettingsActivity extends XmppActivity implements OnSharedPreference
         super.onStart();
         PreferenceManager.getDefaultSharedPreferences(this)
                 .registerOnSharedPreferenceChangeListener(this);
+        final Preference callNotifications = mSettingsFragment.findPreference("system_call_notifications");
+        if (callNotifications != null) callNotifications.setOnPreferenceClickListener(p -> {
+            openCallSystemSettings(false); return true;
+        });
+        final Preference fullscreenCalls = mSettingsFragment.findPreference("system_call_fullscreen");
+        if (fullscreenCalls != null) {
+            if (Build.VERSION.SDK_INT >= 34) fullscreenCalls.setOnPreferenceClickListener(p -> {
+                openCallSystemSettings(true); return true;
+            });
+            else {
+                android.preference.PreferenceGroup notifications = (android.preference.PreferenceGroup)
+                        mSettingsFragment.findPreference("notifications");
+                if (notifications == null) notifications = mSettingsFragment.getPreferenceScreen();
+                if (notifications != null) notifications.removePreference(fullscreenCalls);
+            }
+        }
         multiAccountPreference = mSettingsFragment.findPreference("enable_multi_accounts");
         if (multiAccountPreference != null) {
             isMultiAccountChecked = ((CheckBoxPreference) multiAccountPreference).isChecked();
