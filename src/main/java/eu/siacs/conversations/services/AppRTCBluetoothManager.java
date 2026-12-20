@@ -135,12 +135,16 @@ public class AppRTCBluetoothManager {
         bluetoothHeadsetFilter.addAction(BluetoothHeadset.ACTION_AUDIO_STATE_CHANGED);
         registerReceiver(bluetoothHeadsetReceiver, bluetoothHeadsetFilter);
         if (hasBluetoothConnectPermission()) {
-            Log.d(
+            try {
+                Log.d(
                     Config.LOGTAG,
                     "HEADSET profile state: "
                             + stateToString(
                                     bluetoothAdapter.getProfileConnectionState(
                                             BluetoothProfile.HEADSET)));
+            } catch (SecurityException e) {
+                Log.w(Config.LOGTAG, "Bluetooth connect permission was revoked", e);
+            }
         }
         Log.d(Config.LOGTAG, "Bluetooth proxy for headset profile has started");
         bluetoothState = State.HEADSET_UNAVAILABLE;
@@ -293,7 +297,8 @@ public class AppRTCBluetoothManager {
     }
 
     protected void registerReceiver(BroadcastReceiver receiver, IntentFilter filter) {
-        apprtcContext.registerReceiver(receiver, filter);
+        androidx.core.content.ContextCompat.registerReceiver(apprtcContext, receiver, filter,
+                androidx.core.content.ContextCompat.RECEIVER_EXPORTED);
     }
 
     protected void unregisterReceiver(BroadcastReceiver receiver) {

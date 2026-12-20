@@ -45,6 +45,10 @@ public class StartUI extends PermissionsActivity
     }
 
     private void requestNeededPermissions() {
+        if (Compatibility.runsAndTargetsThirty(this)) {
+            requestAllFilesAccess(this);
+            return;
+        }
         if (Compatibility.runsTwentyThree()) {
             if (!checkStoragePermission()) {
                 requestStoragePermission(this);

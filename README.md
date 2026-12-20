@@ -25,18 +25,27 @@ The Git debug variant can be built with:
 The APK is written below `build/outputs/apk/git/debug/`.
 
 For an internal Google Play test without Firebase push, build the Git variant
-as an Android App Bundle with Java 17:
+as an Android App Bundle with Java 21 (required by the Android 16 unit tests):
 
 ```bash
-./gradlew -PplayInternalTest=true bundleGitRelease testGitReleaseUnitTest
+./gradlew -PplayInternalTest=true bundleGitRelease
+./gradlew testGitDebugUnitTest lintGitDebug
 ```
 
 The bundle is written below `build/outputs/bundle/gitRelease/`. Sign it with the
 deployment keystore before uploading. The property raises the minimum SDK to
 API 24 to satisfy the enabled Play automatic protection requirement; builds
-without the property retain API 23. The bundle still targets API 32, so further
-Play compatibility requirements may apply. An accepted upload alone does not
-confirm publication or tester access.
+without the property retain API 23. Both variants compile and target API 36.
+Release builds always run R8 and produce `build/outputs/mapping/gitRelease/mapping.txt`,
+also embedded in the bundle for Play crash reports. Native symbol extraction is
+enabled at `SYMBOL_TABLE` level; the prebuilt WebRTC, Conscrypt and GIF libraries
+already have their private symbols stripped, so complete native crash symbols
+require matching unstripped files from their vendors. An accepted upload alone
+does not confirm publication or tester access.
+
+The Android 16 migration adds notification consent, explicit receiver and
+foreground-service types, and system bar/keyboard insets. The non-Firebase Git
+variant retains its existing all-files-access requirement on Android 11 and newer.
 
 ## Privacy
 

@@ -313,6 +313,14 @@ public class ExportBackupService extends Service {
         return START_NOT_STICKY;
     }
 
+    @Override
+    @androidx.annotation.RequiresApi(35)
+    public void onTimeout(int startId, int foregroundServiceType) {
+        Log.w(Config.LOGTAG, "Backup export reached the Android foreground service timeout");
+        stopForeground(STOP_FOREGROUND_REMOVE);
+        stopSelf();
+    }
+
     private void messageExport(SQLiteDatabase db, String uuid, PrintWriter writer, Progress progress) {
         Cursor cursor;
         if (runsTwentySix()) {

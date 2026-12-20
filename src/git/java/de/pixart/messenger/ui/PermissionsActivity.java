@@ -67,14 +67,12 @@ public class PermissionsActivity extends AppCompatActivity
             builder.setPositiveButton(R.string.grant, (dialog, which) -> {
                 permissionCallbacks[ALL_FILES_PERMISSION] = onPermissionGranted;
                 try {
-                    Intent intent = new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION);
+                    Intent intent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
                     Uri uri = Uri.fromParts("package", getPackageName(), null);
                     intent.setData(uri);
                     startActivityForResult(intent, ALL_FILES_PERMISSION);
                 } catch (Exception e) {
-                    Intent intent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
-                    Uri uri = Uri.fromParts("package", getPackageName(), null);
-                    intent.setData(uri);
+                    Intent intent = new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION);
                     startActivityForResult(intent, ALL_FILES_PERMISSION);
                 }
             });
@@ -84,9 +82,7 @@ public class PermissionsActivity extends AppCompatActivity
             dialog.setCancelable(false);
             dialog.show();
         } else {
-            if (Compatibility.hasStoragePermission(PermissionsActivity.this)) {
-                StartUI.next(this);
-            }
+            onPermissionGranted.onPermissionGranted();
         }
     }
 

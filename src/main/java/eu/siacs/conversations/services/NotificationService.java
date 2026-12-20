@@ -1817,6 +1817,8 @@ public class NotificationService {
         final NotificationManagerCompat notificationManager = NotificationManagerCompat.from(mXmppConnectionService);
         try {
             notificationManager.notify(tag, id, notification);
+        } catch (SecurityException e) {
+            Log.d(Config.LOGTAG, "Notification permission was denied", e);
         } catch (RuntimeException e) {
             Log.d(Config.LOGTAG, "unable to make notification", e);
         }
@@ -1826,6 +1828,8 @@ public class NotificationService {
         final NotificationManagerCompat notificationManager = NotificationManagerCompat.from(mXmppConnectionService);
         try {
             notificationManager.notify(id, notification);
+        } catch (SecurityException e) {
+            Log.d(Config.LOGTAG, "Notification permission was denied", e);
         } catch (RuntimeException e) {
             Log.d(Config.LOGTAG, "unable to make notification", e);
         }

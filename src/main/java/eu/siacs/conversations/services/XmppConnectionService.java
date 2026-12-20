@@ -35,6 +35,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.content.pm.ServiceInfo;
 import android.database.ContentObserver;
 import android.graphics.Bitmap;
 import android.media.AudioManager;
@@ -1453,7 +1454,7 @@ public class XmppConnectionService extends Service {
             }
             intentFilter.addAction(NotificationManager.ACTION_INTERRUPTION_FILTER_CHANGED);
         }
-        registerReceiver(this.mInternalEventReceiver, intentFilter);
+        ContextCompat.registerReceiver(this, this.mInternalEventReceiver, intentFilter, ContextCompat.RECEIVER_EXPORTED);
         mForceDuringOnCreate.set(false);
         toggleForegroundService();
         setupPhoneStateListener();
@@ -1566,7 +1567,7 @@ public class XmppConnectionService extends Service {
             filter.addAction(Intent.ACTION_SCREEN_ON);
             filter.addAction(Intent.ACTION_SCREEN_OFF);
             filter.addAction(Intent.ACTION_USER_PRESENT);
-            registerReceiver(this.mInternalScreenEventReceiver, filter);
+            ContextCompat.registerReceiver(this, this.mInternalScreenEventReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
         } else {
             try {
                 unregisterReceiver(this.mInternalScreenEventReceiver);
@@ -1599,12 +1600,12 @@ public class XmppConnectionService extends Service {
             if (ongoing != null) {
                 notification = this.mNotificationService.getOngoingCallNotification(ongoing);
                 id = NotificationService.ONGOING_CALL_NOTIFICATION_ID;
-                startForeground(id, notification);
+                startMessagingForeground(id, notification, ongoing);
                 mNotificationService.cancel(NotificationService.FOREGROUND_NOTIFICATION_ID);
             } else {
                 notification = this.mNotificationService.createForegroundNotification();
                 id = NotificationService.FOREGROUND_NOTIFICATION_ID;
-                startForeground(id, notification);
+                startMessagingForeground(id, notification, null);
             }
 
             if (!mForceForegroundService.get()) {
@@ -1622,6 +1623,32 @@ public class XmppConnectionService extends Service {
             mNotificationService.cancel(NotificationService.ONGOING_CALL_NOTIFICATION_ID);
         }
         Log.d(Config.LOGTAG, "ForegroundService: " + (status ? "on" : "off"));
+    }
+
+    private void startMessagingForeground(int id, Notification notification, OngoingCall call) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            startForeground(id, notification);
+            return;
+        }
+        int types = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE;
+        if (call != null) {
+            if (call.media.contains(Media.AUDIO)
+                    && ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                types |= ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE;
+            }
+            if (call.media.contains(Media.VIDEO)
+                    && ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                types |= ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA;
+            }
+        }
+        try {
+            startForeground(id, notification, types);
+        } catch (SecurityException e) {
+            // While-in-use camera/microphone grants may be unavailable in the background.
+            // Keep messaging alive; the OS continues to enforce media access restrictions.
+            Log.w(Config.LOGTAG, "Call media foreground permissions are unavailable", e);
+            startForeground(id, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+        }
     }
 
     public boolean foregroundNotificationNeedsUpdatingWhenErrorStateChanges() {

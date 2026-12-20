@@ -1,8 +1,9 @@
 -dontobfuscate
 
--keep class de.pixart.messenger.**
--keep class eu.siacs.conversations.**
--keep class org.whispersystems.**
+-keep class de.pixart.messenger.** { *; }
+-keep class eu.siacs.conversations.** { *; }
+-keep class org.whispersystems.** { *; }
+-keep class org.webrtc.** { *; }
 -keep class com.kyleduo.switchbutton.Configuration
 -keep class com.soundcloud.android.crop.**
 -keep class com.google.android.gms.**

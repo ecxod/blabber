@@ -125,6 +125,14 @@ public class ImportBackupService extends Service {
         return running.get();
     }
 
+    @Override
+    @androidx.annotation.RequiresApi(35)
+    public void onTimeout(int startId, int foregroundServiceType) {
+        Log.w(Config.LOGTAG, "Backup import reached the Android foreground service timeout");
+        stopForeground(STOP_FOREGROUND_REMOVE);
+        stopSelf();
+    }
+
     public void loadBackupFiles(final OnBackupFilesLoaded onBackupFilesLoaded) {
         executor.execute(() -> {
             final List<Jid> accounts = mDatabaseBackend.getAccountJids(false);
@@ -184,6 +192,8 @@ public class ImportBackupService extends Service {
         final NotificationManagerCompat notificationManager = NotificationManagerCompat.from(this);
         try {
             notificationManager.notify(IMPORT_BACKUP_NOTIFICATION_ID, createImportBackupNotification(max, progress));
+        } catch (final SecurityException e) {
+            Log.d(Config.LOGTAG, "Notification permission was denied", e);
         } catch (final RuntimeException e) {
             Log.d(Config.LOGTAG, "unable to make notification", e);
         }

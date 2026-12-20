@@ -132,6 +132,8 @@ public class AppRTCAudioManager {
             final int audioStatus = audioRecord.read(buffer, 0, bufferSize);
             if (audioStatus == AudioRecord.ERROR_INVALID_OPERATION || audioStatus == AudioRecord.STATE_UNINITIALIZED)
                 available = false;
+        } catch (SecurityException e) {
+            available = false;
         } catch (Exception e) {
             available = false;
         } finally {
@@ -380,7 +382,8 @@ public class AppRTCAudioManager {
      * Helper method for receiver registration.
      */
     private void registerReceiver(BroadcastReceiver receiver, IntentFilter filter) {
-        apprtcContext.registerReceiver(receiver, filter);
+        androidx.core.content.ContextCompat.registerReceiver(apprtcContext, receiver, filter,
+                androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED);
     }
 
     /**
