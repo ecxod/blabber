@@ -499,6 +499,19 @@ public class ConversationsActivity extends XmppActivity implements OnConversatio
     }
 
     private void handleActivityResult(ActivityResult activityResult) {
+        if (activityResult.requestCode == REQUEST_PLAY_PAUSE
+                || activityResult.requestCode == REQUEST_OPEN_MESSAGE) {
+            // Special storage access is reported through Settings, usually with RESULT_CANCELED.
+            if (eu.siacs.conversations.utils.Compatibility.hasStoragePermission(this)) {
+                if (activityResult.requestCode == REQUEST_PLAY_PAUSE) {
+                    ConversationFragment.startStopPending(this);
+                } else {
+                    refreshUiReal();
+                    ConversationFragment.openPendingMessage(this);
+                }
+            }
+            return;
+        }
         if (activityResult.resultCode == Activity.RESULT_OK) {
             handlePositiveActivityResult(activityResult.requestCode, activityResult.data);
         } else {

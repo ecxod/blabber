@@ -3,19 +3,56 @@ package eu.siacs.conversations.utils;
 import android.Manifest;
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
+import android.content.ActivityNotFoundException;
+import android.net.Uri;
+import android.provider.Settings;
 import android.content.pm.PackageManager;
 import android.os.Build;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.primitives.Ints;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
+import eu.siacs.conversations.R;
+
 public class PermissionUtils {
+
+    /** App-owned files and existing file access do not need legacy runtime grants. */
+    public static boolean canReadMedia(final Context context, final File file) {
+        return file.canRead() || Compatibility.hasStoragePermission(context);
+    }
+
+    public static void requestMediaStoragePermission(final Activity activity, final int requestCode) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            new AlertDialog.Builder(activity)
+                    .setTitle(R.string.intro_required_permissions)
+                    .setMessage(R.string.no_manage_storage_permission)
+                    .setNegativeButton(R.string.cancel, null)
+                    .setPositiveButton(R.string.grant, (dialog, which) -> {
+                        try {
+                            activity.startActivityForResult(new Intent(
+                                    Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                                    Uri.parse("package:" + activity.getPackageName())), requestCode);
+                        } catch (ActivityNotFoundException e) {
+                            activity.startActivityForResult(new Intent(
+                                    Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION), requestCode);
+                        }
+                    })
+                    .show();
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            ActivityCompat.requestPermissions(activity, new String[]{
+                    Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                    Manifest.permission.READ_EXTERNAL_STORAGE}, requestCode);
+        }
+    }
 
     public static boolean isLegacyStoragePermission(final String permission) {
         return Manifest.permission.READ_EXTERNAL_STORAGE.equals(permission)

@@ -37,14 +37,6 @@ public class ViewUtil {
 
     public static void view(Context context, File file, String mime) {
         Log.d(Config.LOGTAG, "viewing " + file.getAbsolutePath() + " " + mime);
-        final Uri uri;
-        try {
-            uri = FileBackend.getUriForFile(context, file);
-        } catch (SecurityException e) {
-            Log.d(Config.LOGTAG, "No permission to access " + file.getAbsolutePath(), e);
-            ToastCompat.makeText(context, context.getString(R.string.no_permission_to_access_x, file.getAbsolutePath()), ToastCompat.LENGTH_SHORT).show();
-            return;
-        }
         // use internal viewer for images and videos
         if (mime.startsWith("image/")) {
             final Intent intent = new Intent(context, MediaViewerActivity.class);
@@ -67,6 +59,14 @@ public class ViewUtil {
                 //ignored
             }
         } else {
+            final Uri uri;
+            try {
+                uri = FileBackend.getUriForFile(context, file);
+            } catch (SecurityException e) {
+                Log.d(Config.LOGTAG, "No permission to access " + file.getAbsolutePath(), e);
+                ToastCompat.makeText(context, context.getString(R.string.no_permission_to_access_x, file.getAbsolutePath()), ToastCompat.LENGTH_SHORT).show();
+                return;
+            }
             final Intent openIntent = new Intent(Intent.ACTION_VIEW);
             openIntent.setDataAndType(uri, mime);
             openIntent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);

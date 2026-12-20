@@ -1,8 +1,6 @@
 package eu.siacs.conversations.services;
 
-import android.Manifest;
 import android.content.Context;
-import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
@@ -19,9 +17,8 @@ import android.widget.RelativeLayout;
 import android.widget.SeekBar;
 import android.widget.TextView;
 
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
 
+import java.io.FileInputStream;
 import java.lang.ref.WeakReference;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
@@ -34,6 +31,8 @@ import eu.siacs.conversations.ui.ConversationsActivity;
 import eu.siacs.conversations.ui.adapter.MessageAdapter;
 import eu.siacs.conversations.ui.util.PendingItem;
 import eu.siacs.conversations.utils.ThemeHelper;
+import eu.siacs.conversations.utils.PermissionUtils;
+import me.drakeet.support.toast.ToastCompat;
 import eu.siacs.conversations.utils.WeakReferenceSet;
 
 public class AudioPlayer implements View.OnClickListener, MediaPlayer.OnCompletionListener, SeekBar.OnSeekBarChangeListener, Runnable, SensorEventListener, AudioManager.OnAudioFocusChangeListener {
@@ -135,15 +134,16 @@ public class AudioPlayer implements View.OnClickListener, MediaPlayer.OnCompleti
     }
 
     private void startStop(ImageButton playPause) {
-        if (ContextCompat.checkSelfPermission(messageAdapter.getActivity(), Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED && ContextCompat.checkSelfPermission(messageAdapter.getActivity(), Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+        final RelativeLayout audioPlayer = (RelativeLayout) playPause.getParent().getParent();
+        final Message message = (Message) audioPlayer.getTag();
+        if (!PermissionUtils.canReadMedia(messageAdapter.getContext(),
+                messageAdapter.getFileBackend().getFile(message))) {
             pendingOnClickView.push(new WeakReference<>(playPause));
-            ActivityCompat.requestPermissions(messageAdapter.getActivity(), new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE}, ConversationsActivity.REQUEST_PLAY_PAUSE);
+            PermissionUtils.requestMediaStoragePermission(messageAdapter.getActivity(), ConversationsActivity.REQUEST_PLAY_PAUSE);
             return;
         }
         initializeProximityWakeLock(playPause.getContext());
-        final RelativeLayout audioPlayer = (RelativeLayout) playPause.getParent().getParent();
         final ViewHolder viewHolder = ViewHolder.get(audioPlayer);
-        final Message message = (Message) audioPlayer.getTag();
         if (startStop(viewHolder, message)) {
             this.audioPlayerLayouts.clear();
             this.audioPlayerLayouts.addWeakReferenceTo(audioPlayer);
@@ -187,8 +187,20 @@ public class AudioPlayer implements View.OnClickListener, MediaPlayer.OnCompleti
         try {
             AudioPlayer.currentlyPlayingMessage = message;
             AudioPlayer.player.setAudioStreamType(earpiece ? AudioManager.STREAM_VOICE_CALL : AudioManager.STREAM_MUSIC);
-            AudioPlayer.player.setDataSource(messageAdapter.getFileBackend().getFile(message).getAbsolutePath());
+            // Open with this app's access, then pass the descriptor to the media service.
+            try (FileInputStream input = new FileInputStream(messageAdapter.getFileBackend().getFile(message))) {
+                AudioPlayer.player.setDataSource(input.getFD());
+            }
             AudioPlayer.player.setOnCompletionListener(this);
+            AudioPlayer.player.setOnErrorListener((failed, what, extra) -> {
+                synchronized (LOCK) {
+                    if (failed == AudioPlayer.player) {
+                        Log.w(Config.LOGTAG, "Audio playback error " + what + "/" + extra);
+                        onPlaybackFailed(viewHolder);
+                    }
+                }
+                return true;
+            });
             AudioPlayer.player.prepare();
             requestAudioFocus();
             AudioPlayer.player.start();
@@ -199,12 +211,31 @@ public class AudioPlayer implements View.OnClickListener, MediaPlayer.OnCompleti
             sensorManager.registerListener(this, proximitySensor, SensorManager.SENSOR_DELAY_FASTEST);
             return true;
         } catch (Exception e) {
-            messageAdapter.flagScreenOff();
-            releaseProximityWakeLock();
-            AudioPlayer.currentlyPlayingMessage = null;
-            sensorManager.unregisterListener(this);
+            Log.w(Config.LOGTAG, "Unable to play audio message", e);
+            onPlaybackFailed(viewHolder);
             return false;
         }
+    }
+
+    private void onPlaybackFailed(ViewHolder viewHolder) {
+        stopRefresher(false);
+        releaseAudioFocus();
+        if (AudioPlayer.player != null) {
+            AudioPlayer.player.release();
+            AudioPlayer.player = null;
+        }
+        AudioPlayer.currentlyPlayingMessage = null;
+        messageAdapter.flagScreenOff();
+        releaseProximityWakeLock();
+        if (sensorManager != null) {
+            sensorManager.unregisterListener(this);
+        }
+        viewHolder.progress.setEnabled(false);
+        viewHolder.playPause.setImageResource(viewHolder.darkBackground
+                ? R.drawable.ic_play_arrow_white_36dp : R.drawable.ic_play_arrow_black_36dp);
+        resetPlayerUi();
+        ToastCompat.makeText(messageAdapter.getContext(), R.string.unable_to_play_audio,
+                android.widget.Toast.LENGTH_LONG).show();
     }
 
     public void startStopPending() {

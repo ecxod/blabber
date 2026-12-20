@@ -1214,4 +1214,5 @@
     <string name="pref_enable_persistent_rooms_title">Persistent group chats</string>
     <string name="open">Open</string>
     <string name="copy">Copy</string>
+    <string name="unable_to_play_audio">Unable to play this audio message</string>
 </resources>
