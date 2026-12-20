@@ -29,7 +29,6 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentSender.SendIntentException;
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Build;
@@ -38,6 +37,7 @@ import android.os.Handler;
 import android.os.SystemClock;
 import android.preference.PreferenceManager;
 import android.provider.MediaStore;
+import android.provider.Settings;
 import android.text.Editable;
 import android.text.Spannable;
 import android.text.SpannableStringBuilder;
@@ -182,6 +182,7 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
     public static final int ATTACHMENT_CHOICE = 0x0300;
     public static final int REQUEST_START_AUDIO_CALL = 0x213;
     public static final int REQUEST_START_VIDEO_CALL = 0x214;
+    private static final int REQUEST_STORAGE_ACCESS = 0x0215;
     public static final int ATTACHMENT_CHOICE_CHOOSE_IMAGE = 0x0301;
     public static final int ATTACHMENT_CHOICE_TAKE_PHOTO = 0x0302;
     public static final int ATTACHMENT_CHOICE_CHOOSE_FILE = 0x0303;
@@ -195,6 +196,9 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
     public static final String STATE_SCROLL_POSITION = ConversationFragment.class.getName() + ".scroll_position";
     public static final String STATE_PHOTO_URI = ConversationFragment.class.getName() + ".media_previews";
     public static final String STATE_MEDIA_PREVIEWS = ConversationFragment.class.getName() + ".take_photo_uri";
+
+    private static final String STATE_STORAGE_REQUEST = "state_storage_request";
+    private int pendingStorageRequest = -1;
 
     private static final String STATE_LAST_MESSAGE_UUID = "state_last_message_uuid";
 
@@ -456,7 +460,7 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
                     return false;
                 }
             }
-            if (hasPermissions(REQUEST_ADD_EDITOR_CONTENT, Manifest.permission.WRITE_EXTERNAL_STORAGE) && hasPermissions(REQUEST_ADD_EDITOR_CONTENT, Manifest.permission.READ_EXTERNAL_STORAGE)) {
+            if (hasPermissions(REQUEST_ADD_EDITOR_CONTENT, Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE)) {
                 attachEditorContentToConversation(inputContentInfo.getContentUri());
             } else {
                 mPendingEditorContent = inputContentInfo.getContentUri();
@@ -1011,6 +1015,15 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
     }
 
     private void handleActivityResult(ActivityResult activityResult) {
+        if (activityResult.requestCode == REQUEST_STORAGE_ACCESS) {
+            final int requestCode = pendingStorageRequest;
+            pendingStorageRequest = -1;
+            // Settings does not return RESULT_OK when the user grants special access.
+            if (requestCode != -1 && Compatibility.hasStoragePermission(activity)) {
+                resumePermissionRequest(requestCode);
+            }
+            return;
+        }
         if (activityResult.resultCode == Activity.RESULT_OK) {
             handlePositiveActivityResult(activityResult.requestCode, activityResult.data);
         } else {
@@ -1936,35 +1949,7 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
                 PermissionUtils.removeBluetoothConnect(permissions, grantResults);
         if (grantResults.length > 0) {
             if (allGranted(permissionResult.grantResults)) {
-                Activity mXmppActivity = getActivity();
-                switch (requestCode) {
-                    case REQUEST_START_DOWNLOAD:
-                        if (this.mPendingDownloadableMessage != null) {
-                            startDownloadable(this.mPendingDownloadableMessage);
-                        }
-                        break;
-                    case REQUEST_ADD_EDITOR_CONTENT:
-                        if (this.mPendingEditorContent != null) {
-                            attachEditorContentToConversation(this.mPendingEditorContent);
-                        }
-                        break;
-                    case REQUEST_COMMIT_ATTACHMENTS:
-                        commitAttachments();
-                        break;
-                    case REQUEST_START_AUDIO_CALL:
-                        if (mXmppActivity instanceof XmppActivity) {
-                            CallManager.triggerRtpSession(RtpSessionActivity.ACTION_MAKE_VOICE_CALL, (XmppActivity) mXmppActivity, conversation);
-                        }
-                        break;
-                    case REQUEST_START_VIDEO_CALL:
-                        if (mXmppActivity instanceof XmppActivity) {
-                            CallManager.triggerRtpSession(RtpSessionActivity.ACTION_MAKE_VIDEO_CALL, (XmppActivity) mXmppActivity, conversation);
-                        }
-                        break;
-                    default:
-                        attachFile(requestCode);
-                        break;
-                }
+                resumePermissionRequest(requestCode);
             } else {
                 @StringRes int res;
                 String firstDenied = getFirstDenied(grantResults, permissions);
@@ -1987,6 +1972,38 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
         }
     }
 
+    private void resumePermissionRequest(final int requestCode) {
+        Activity mXmppActivity = getActivity();
+        switch (requestCode) {
+            case REQUEST_START_DOWNLOAD:
+                if (this.mPendingDownloadableMessage != null) {
+                    startDownloadable(this.mPendingDownloadableMessage);
+                }
+                break;
+            case REQUEST_ADD_EDITOR_CONTENT:
+                if (this.mPendingEditorContent != null) {
+                    attachEditorContentToConversation(this.mPendingEditorContent);
+                }
+                break;
+            case REQUEST_COMMIT_ATTACHMENTS:
+                commitAttachments();
+                break;
+            case REQUEST_START_AUDIO_CALL:
+                if (mXmppActivity instanceof XmppActivity) {
+                    CallManager.triggerRtpSession(RtpSessionActivity.ACTION_MAKE_VOICE_CALL, (XmppActivity) mXmppActivity, conversation);
+                }
+                break;
+            case REQUEST_START_VIDEO_CALL:
+                if (mXmppActivity instanceof XmppActivity) {
+                    CallManager.triggerRtpSession(RtpSessionActivity.ACTION_MAKE_VIDEO_CALL, (XmppActivity) mXmppActivity, conversation);
+                }
+                break;
+            default:
+                attachFile(requestCode);
+                break;
+        }
+    }
+
     private void updateChatBG() {
         if (activity != null) {
             if (activity.unicoloredBG()) {
@@ -1999,7 +2016,7 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
     }
 
     public void startDownloadable(Message message) {
-        if (!hasPermissions(REQUEST_START_DOWNLOAD, Manifest.permission.WRITE_EXTERNAL_STORAGE) && !hasPermissions(REQUEST_START_DOWNLOAD, Manifest.permission.READ_EXTERNAL_STORAGE)) {
+        if (!hasPermissions(REQUEST_START_DOWNLOAD, Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE)) {
             this.mPendingDownloadableMessage = message;
             return;
         }
@@ -2081,28 +2098,37 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
     }
 
     private boolean hasPermissions(int requestCode, List<String> permissions) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            final List<String> missingPermissions = new ArrayList<>();
-            for (String permission : permissions) {
-                if (Config.ONLY_INTERNAL_STORAGE
-                        && permission.equals(Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
-                    continue;
-                }
-                if (activity.checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
-                    missingPermissions.add(permission);
-                }
-            }
-            if (missingPermissions.size() == 0) {
-                return true;
-            } else {
-                requestPermissions(
-                        missingPermissions.toArray(new String[0]),
-                        requestCode);
-                return false;
-            }
-        } else {
+        final boolean internalStorage = Config.ONLY_INTERNAL_STORAGE
+                || (activity.xmppConnectionService != null
+                && activity.xmppConnectionService.usingInnerStorage());
+        final List<String> missing = PermissionUtils.missingAttachmentPermissions(
+                activity, permissions, internalStorage);
+        if (missing.isEmpty()) {
             return true;
         }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                && missing.stream().anyMatch(PermissionUtils::isLegacyStoragePermission)) {
+            // READ/WRITE_EXTERNAL_STORAGE cannot grant the shared-file access needed here.
+            new AlertDialog.Builder(activity)
+                    .setTitle(R.string.intro_required_permissions)
+                    .setMessage(R.string.no_manage_storage_permission)
+                    .setNegativeButton(R.string.cancel, null)
+                    .setPositiveButton(R.string.grant, (dialog, which) -> {
+                        pendingStorageRequest = requestCode;
+                        try {
+                            startActivityForResult(new Intent(
+                                    Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                                    Uri.parse("package:" + activity.getPackageName())), REQUEST_STORAGE_ACCESS);
+                        } catch (ActivityNotFoundException e) {
+                            startActivityForResult(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION),
+                                    REQUEST_STORAGE_ACCESS);
+                        }
+                    })
+                    .show();
+        } else {
+            requestPermissions(missing.toArray(new String[0]), requestCode);
+        }
+        return false;
     }
 
     private boolean hasPermissions(int requestCode, String... permissions) {
@@ -2526,6 +2552,7 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
     @Override
     public void onSaveInstanceState(@NotNull Bundle outState) {
         super.onSaveInstanceState(outState);
+        outState.putInt(STATE_STORAGE_REQUEST, pendingStorageRequest);
         if (conversation != null) {
             outState.putString(STATE_CONVERSATION_UUID, conversation.getUuid());
             outState.putString(STATE_LAST_MESSAGE_UUID, lastMessageUuid);
@@ -2550,6 +2577,7 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
         if (savedInstanceState == null) {
             return;
         }
+        pendingStorageRequest = savedInstanceState.getInt(STATE_STORAGE_REQUEST, -1);
         String uuid = savedInstanceState.getString(STATE_CONVERSATION_UUID);
         ArrayList<Attachment> attachments = savedInstanceState.getParcelableArrayList(STATE_MEDIA_PREVIEWS);
         pendingLastMessageUuid.push(savedInstanceState.getString(STATE_LAST_MESSAGE_UUID, null));

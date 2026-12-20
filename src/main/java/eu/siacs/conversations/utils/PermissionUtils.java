@@ -2,10 +2,12 @@ package eu.siacs.conversations.utils;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.Context;
 import android.content.pm.PackageManager;
 import android.os.Build;
 
 import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.primitives.Ints;
@@ -14,6 +16,38 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class PermissionUtils {
+
+    public static boolean isLegacyStoragePermission(final String permission) {
+        return Manifest.permission.READ_EXTERNAL_STORAGE.equals(permission)
+                || Manifest.permission.WRITE_EXTERNAL_STORAGE.equals(permission);
+    }
+
+    /** Storage grants changed independently of microphone and camera runtime permissions. */
+    public static List<String> missingAttachmentPermissions(
+            final Context context, final List<String> permissions, final boolean internalStorage) {
+        final List<String> missing = new ArrayList<>();
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            return missing;
+        }
+        for (final String permission : permissions) {
+            if (isLegacyStoragePermission(permission)) {
+                if (internalStorage) {
+                    continue;
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    if (!Compatibility.hasStoragePermission(context)) {
+                        missing.add(permission);
+                    }
+                    continue;
+                }
+            }
+            if (ContextCompat.checkSelfPermission(context, permission)
+                    != PackageManager.PERMISSION_GRANTED) {
+                missing.add(permission);
+            }
+        }
+        return missing;
+    }
 
     public static boolean allGranted(int[] grantResults) {
         for (int grantResult : grantResults) {
