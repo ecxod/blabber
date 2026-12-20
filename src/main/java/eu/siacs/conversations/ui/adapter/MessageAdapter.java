@@ -1350,6 +1350,9 @@ public class MessageAdapter extends ArrayAdapter<Message> {
         }
         displayStatus(viewHolder, message, type, darkBackground);
         showAvatar(viewHolder, message, view);
+        final View reactionRow = view;
+        eu.siacs.conversations.reactions.ReactionUi.bind(activity, message, view,
+                () -> reactionRow.showContextMenu());
         return view;
     }
 

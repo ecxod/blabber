@@ -60,6 +60,7 @@ public class MediaAttachmentTest {
             assertNotNull("Received " + extension + " must open instead of requesting old storage grants", intent);
             assertEquals(MediaViewerActivity.class.getName(), intent.getComponent().getClassName());
             assertEquals(Uri.fromFile(file), intent.getParcelableExtra("video"));
+            assertEquals(0, intent.getFlags() & (Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
             assertNull(Shadows.shadowOf(activity).getLastRequestedPermission());
         }
     }

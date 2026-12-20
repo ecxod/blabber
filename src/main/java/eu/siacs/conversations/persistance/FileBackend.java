@@ -82,6 +82,7 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import eu.siacs.conversations.Config;
+import eu.siacs.conversations.utils.MediaQuality;
 import eu.siacs.conversations.R;
 import eu.siacs.conversations.entities.Account;
 import eu.siacs.conversations.entities.DownloadableFile;
@@ -763,6 +764,10 @@ public class FileBackend {
     }
 
     private void copyImageToPrivateStorage(File file, Uri image, int sampleSize) throws FileCopyException, ImageCompressionException {
+        copyImageToPrivateStorage(file, image, sampleSize, null);
+    }
+
+    private void copyImageToPrivateStorage(File file, Uri image, int sampleSize, MediaQuality requestedQuality) throws FileCopyException, ImageCompressionException {
         final File parent = file.getParentFile();
         if (parent != null && parent.mkdirs()) {
             Log.d(Config.LOGTAG, "created parent directory");
@@ -792,7 +797,9 @@ public class FileBackend {
                 throw new ImageCompressionException("Source file had alpha channel");
             }
             int size;
-            if (mXmppConnectionService.getCompressImageResolutionPreference() == 0) {
+            if (requestedQuality != null) {
+                size = requestedQuality.imageResolution;
+            } else if (mXmppConnectionService.getCompressImageResolutionPreference() == 0) {
                 int height = originalBitmap.getHeight();
                 int width = originalBitmap.getWidth();
                 size = height > width ? height : width;
@@ -803,7 +810,9 @@ public class FileBackend {
             final int rotation = getRotation(image);
             scaledBitmap = rotate(scaledBitmap, rotation);
             boolean targetSizeReached = false;
-            int quality = Config.IMAGE_QUALITY;
+            int quality = requestedQuality == null ? Config.IMAGE_QUALITY : requestedQuality.imageQuality;
+            final long targetBytes = requestedQuality == null
+                    ? mXmppConnectionService.getCompressImageSizePreference() : requestedQuality.imageBytes;
             while (!targetSizeReached) {
                 os = new FileOutputStream(file);
                 boolean success = scaledBitmap.compress(Config.IMAGE_FORMAT, quality, os);
@@ -811,7 +820,7 @@ public class FileBackend {
                     throw new FileCopyException(R.string.error_compressing_image);
                 }
                 os.flush();
-                targetSizeReached = (file.length() <= mXmppConnectionService.getCompressImageSizePreference() && mXmppConnectionService.getCompressImageSizePreference() != 0) || quality <= 50;
+                targetSizeReached = (targetBytes > 0 && file.length() <= targetBytes) || quality <= 50;
                 quality -= 5;
             }
             scaledBitmap.recycle();
@@ -827,7 +836,7 @@ public class FileBackend {
         } catch (final OutOfMemoryError e) {
             ++sampleSize;
             if (sampleSize <= 3) {
-                copyImageToPrivateStorage(file, image, sampleSize);
+                copyImageToPrivateStorage(file, image, sampleSize, requestedQuality);
             } else {
                 throw new FileCopyException(R.string.error_out_of_memory);
             }
@@ -851,6 +860,10 @@ public class FileBackend {
     }
 
     public void copyImageToPrivateStorage(Message message, Uri image) throws FileCopyException, ImageCompressionException {
+        copyImageToPrivateStorage(message, image, null);
+    }
+
+    public void copyImageToPrivateStorage(Message message, Uri image, MediaQuality requestedQuality) throws FileCopyException, ImageCompressionException {
         String filename;
         String file = "Sent" + File.separator + fileDateFormat.format(new Date(message.getTimeSent())) + "_" + message.getUuid().substring(0, 4);
         switch (Config.IMAGE_FORMAT) {
@@ -867,7 +880,7 @@ public class FileBackend {
                 throw new IllegalStateException("Unknown image format");
         }
         setupRelativeFilePath(message, filename);
-        copyImageToPrivateStorage(getFile(message), image);
+        copyImageToPrivateStorage(getFile(message), image, 0, requestedQuality);
         updateFileParams(message);
     }
 

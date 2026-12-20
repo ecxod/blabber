@@ -27,6 +27,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 
 import eu.siacs.conversations.Config;
+import eu.siacs.conversations.utils.MediaQuality;
 import eu.siacs.conversations.R;
 import eu.siacs.conversations.crypto.PgpEngine;
 import eu.siacs.conversations.entities.Conversation;
@@ -48,10 +49,18 @@ public class AttachFileToConversationRunnable implements Runnable, TranscoderLis
     private final long maxUploadSize;
     private final boolean isVideoMessage;
     private final long originalFileSize;
+    private final MediaQuality requestedQuality;
     private int currentProgress = -1;
     public static String[] isCompressingVideo = new String[]{null,"0"};
 
     public AttachFileToConversationRunnable(XmppConnectionService xmppConnectionService, Uri uri, String type, Message message, Conversation conversation, UiCallback<Message> callback, long maxUploadSize) {
+        this(xmppConnectionService, uri, type, message, conversation, callback, maxUploadSize, null);
+    }
+
+    public AttachFileToConversationRunnable(XmppConnectionService xmppConnectionService, Uri uri, String type,
+            Message message, Conversation conversation, UiCallback<Message> callback, long maxUploadSize,
+            MediaQuality quality) {
+        this.requestedQuality = quality;
         this.uri = uri;
         this.type = type;
         this.mXmppConnectionService = xmppConnectionService;
@@ -61,10 +70,10 @@ public class AttachFileToConversationRunnable implements Runnable, TranscoderLis
         this.maxUploadSize = maxUploadSize;
         final String mimeType = MimeUtils.guessMimeTypeFromUriAndMime(mXmppConnectionService, uri, type);
         this.originalFileSize = FileBackend.getFileSize(mXmppConnectionService, uri);
-        this.isVideoMessage = !getFileBackend().useFileAsIs(uri)
+        this.isVideoMessage = (quality != null || !getFileBackend().useFileAsIs(uri))
                 && (mimeType != null && mimeType.startsWith("video/"))
-                && originalFileSize > Config.VIDEO_FAST_UPLOAD_SIZE
-                && !"uncompressed".equals(getVideoCompression());
+                && (quality != null || (originalFileSize > Config.VIDEO_FAST_UPLOAD_SIZE
+                && !"uncompressed".equals(getVideoCompression())));
     }
 
     boolean isVideoMessage() {
@@ -144,6 +153,17 @@ public class AttachFileToConversationRunnable implements Runnable, TranscoderLis
         } catch (Exception e) {
             e.printStackTrace();
             throw new Exception(e);
+        }
+        if (requestedQuality != null) {
+            // Explicit standard/HD choices use the existing H.264/AAC transcoder.
+            mediaMetadataRetriever.release();
+            return Transcoder.into(file.getAbsolutePath())
+                    .addDataSource(mXmppConnectionService, uri)
+                    .setVideoTrackStrategy(TranscoderStrategies.VIDEO(
+                            requestedQuality.videoBitrate, requestedQuality.videoResolution))
+                    .setAudioTrackStrategy(TranscoderStrategies.AUDIO_MQ)
+                    .setListener(this)
+                    .transcode();
         }
         long videoDuration;
         final long estimatedFileSize = maxUploadSize / 2;  // keep estimated filesize half as big as maxUploadSize

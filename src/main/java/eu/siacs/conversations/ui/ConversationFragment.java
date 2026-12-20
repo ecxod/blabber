@@ -148,6 +148,7 @@ import eu.siacs.conversations.ui.util.ViewUtil;
 import eu.siacs.conversations.ui.widget.EditMessage;
 import eu.siacs.conversations.utils.CameraUtils;
 import eu.siacs.conversations.utils.Compatibility;
+import eu.siacs.conversations.utils.MediaQuality;
 import eu.siacs.conversations.utils.MenuDoubleTabUtil;
 import eu.siacs.conversations.utils.MessageUtils;
 import eu.siacs.conversations.utils.MimeUtils;
@@ -183,6 +184,9 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
     public static final int REQUEST_START_AUDIO_CALL = 0x213;
     public static final int REQUEST_START_VIDEO_CALL = 0x214;
     private static final int REQUEST_STORAGE_ACCESS = 0x0215;
+    private static final int REQUEST_PREPARE_MEDIA = 0x0216;
+    private MediaQuality pendingMediaQuality;
+    private String pendingMediaCaption = "";
     public static final int ATTACHMENT_CHOICE_CHOOSE_IMAGE = 0x0301;
     public static final int ATTACHMENT_CHOICE_TAKE_PHOTO = 0x0302;
     public static final int ATTACHMENT_CHOICE_CHOOSE_FILE = 0x0303;
@@ -830,14 +834,14 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
         }
     }
 
-    private void attachFileToConversation(Conversation conversation, Uri uri, String type) {
+    private void attachFileToConversation(Conversation conversation, Uri uri, String type, MediaQuality quality) {
         if (conversation == null) {
             return;
         }
         final Toast prepareFileToast = ToastCompat.makeText(getActivity(), getText(R.string.preparing_file), ToastCompat.LENGTH_SHORT);
         prepareFileToast.show();
         activity.delegateUriPermissionsToService(uri);
-        activity.xmppConnectionService.attachFileToConversation(conversation, uri, type, new UiInformableCallback<Message>() {
+        activity.xmppConnectionService.attachFileToConversation(conversation, uri, type, quality, new UiInformableCallback<Message>() {
             @Override
             public void inform(final String text) {
                 hidePrepareFileToast(prepareFileToast);
@@ -875,14 +879,14 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
         toggleInputMethod();
     }
 
-    private void attachImageToConversation(Conversation conversation, Uri uri, String type) {
+    private void attachImageToConversation(Conversation conversation, Uri uri, String type, MediaQuality quality) {
         if (conversation == null) {
             return;
         }
         final Toast prepareFileToast = ToastCompat.makeText(getActivity(), getText(R.string.preparing_image), ToastCompat.LENGTH_LONG);
         prepareFileToast.show();
         activity.delegateUriPermissionsToService(uri);
-        activity.xmppConnectionService.attachImageToConversation(conversation, uri, type,
+        activity.xmppConnectionService.attachImageToConversation(conversation, uri, type, quality,
                 new UiCallback<Message>() {
                     @Override
                     public void userInputRequired(PendingIntent pi, Message object) {
@@ -1033,6 +1037,17 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
 
     private void handlePositiveActivityResult(int requestCode, final Intent data) {
         switch (requestCode) {
+            case REQUEST_PREPARE_MEDIA:
+                final ArrayList<Attachment> prepared = data == null ? null
+                        : data.getParcelableArrayListExtra(MediaSendActivity.ATTACHMENTS);
+                if (prepared != null && !prepared.isEmpty()) {
+                    pendingMediaQuality = MediaQuality.from(data.getStringExtra(MediaSendActivity.QUALITY));
+                    pendingMediaCaption = data.getStringExtra(MediaSendActivity.CAPTION);
+                    mediaPreviewAdapter.addMediaPreviews(prepared);
+                    toggleInputMethod();
+                    commitAttachments();
+                }
+                break;
             case REQUEST_TRUST_KEYS_TEXT:
                 sendMessage();
                 break;
@@ -1047,13 +1062,12 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
                 break;
             case ATTACHMENT_CHOICE_CHOOSE_IMAGE:
                 final List<Attachment> imageUris = Attachment.extractAttachments(getActivity(), data, Attachment.Type.IMAGE);
-                mediaPreviewAdapter.addMediaPreviews(imageUris);
-                toggleInputMethod();
+                prepareMediaAttachments(imageUris);
                 break;
             case ATTACHMENT_CHOICE_TAKE_PHOTO:
                 final Uri takePhotoUri = pendingTakePhotoUri.pop();
                 if (takePhotoUri != null) {
-                    mediaPreviewAdapter.addMediaPreviews(Attachment.of(getActivity(), takePhotoUri, Attachment.Type.IMAGE));
+                    prepareMediaAttachments(Attachment.of(getActivity(), takePhotoUri, Attachment.Type.IMAGE));
                     activity.xmppConnectionService.sendBroadcast(new Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE, takePhotoUri));
                     toggleInputMethod();
                 } else {
@@ -1066,8 +1080,7 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
             case ATTACHMENT_CHOICE_CHOOSE_VIDEO:
                 final Attachment.Type type = requestCode == ATTACHMENT_CHOICE_RECORD_VOICE ? Attachment.Type.RECORDING : Attachment.Type.FILE;
                 final List<Attachment> fileUris = Attachment.extractAttachments(getActivity(), data, type);
-                mediaPreviewAdapter.addMediaPreviews(fileUris);
-                toggleInputMethod();
+                prepareMediaAttachments(fileUris);
                 break;
             case REQUEST_INVITE_TO_CONVERSATION:
                 XmppActivity.ConferenceInvite invite = XmppActivity.ConferenceInvite.parse(data);
@@ -1081,6 +1094,24 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
         }
     }
 
+    private void prepareMediaAttachments(final List<Attachment> attachments) {
+        if (attachments.isEmpty()) return;
+        boolean mediaOnly = true;
+        for (Attachment attachment : attachments) {
+            String mime = attachment.getMime();
+            mediaOnly &= attachment.getType() != Attachment.Type.RECORDING && mime != null
+                    && (mime.startsWith("image/") || mime.startsWith("video/"));
+        }
+        if (mediaOnly) {
+            Intent intent = MediaSendActivity.intent(activity, attachments);
+            intent.putExtra(MediaSendActivity.CAPTION, binding.textinput.getText().toString());
+            startActivityForResult(intent, REQUEST_PREPARE_MEDIA);
+        } else {
+            mediaPreviewAdapter.addMediaPreviews(attachments);
+            toggleInputMethod();
+        }
+    }
+
     private void commitAttachments() {
         final List<Attachment> attachments = mediaPreviewAdapter.getAttachments();
         if (anyNeedsExternalStoragePermission(attachments) && !hasPermissions(REQUEST_COMMIT_ATTACHMENTS, Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
@@ -1089,19 +1120,31 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
         if (trustKeysIfNeeded(conversation, REQUEST_TRUST_KEYS_ATTACHMENTS)) {
             return;
         }
+        final MediaQuality quality = pendingMediaQuality;
+        final String caption = pendingMediaCaption;
         final PresenceSelector.OnPresenceSelected callback = () -> {
+            pendingMediaQuality = null;
+            pendingMediaCaption = "";
             for (Iterator<Attachment> i = attachments.iterator(); i.hasNext(); i.remove()) {
                 final Attachment attachment = i.next();
-                if (attachment.getType() == Attachment.Type.IMAGE) {
+                if (attachment.getType() == Attachment.Type.IMAGE || (quality != null
+                        && attachment.getMime() != null && attachment.getMime().startsWith("image/"))) {
                     Log.d(Config.LOGTAG, "ConversationsActivity.commitAttachments() - attaching image to conversations. CHOOSE_IMAGE");
-                    attachImageToConversation(conversation, attachment.getUri(), attachment.getMime());
+                    attachImageToConversation(conversation, attachment.getUri(), attachment.getMime(), quality);
                 } else {
                     Log.d(Config.LOGTAG, "ConversationsActivity.commitAttachments() - attaching file to conversations. CHOOSE_FILE/RECORD_VOICE/RECORD_VIDEO");
-                    attachFileToConversation(conversation, attachment.getUri(), attachment.getMime());
+                    attachFileToConversation(conversation, attachment.getUri(), attachment.getMime(), quality);
                 }
             }
             mediaPreviewAdapter.notifyDataSetChanged();
             toggleInputMethod();
+            if (caption != null && !caption.trim().isEmpty()) {
+                // A normal companion message preserves interoperability and the selected encryption.
+                final Message captionMessage = new Message(conversation, caption.trim(), conversation.getNextEncryption());
+                Message.configurePrivateMessage(captionMessage);
+                if (captionMessage.getEncryption() == Message.ENCRYPTION_PGP) sendPgpMessage(captionMessage);
+                else sendMessage(captionMessage);
+            }
         };
         if (conversation == null
                 || conversation.getMode() == Conversation.MODE_MULTI
@@ -2553,6 +2596,8 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
     public void onSaveInstanceState(@NotNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putInt(STATE_STORAGE_REQUEST, pendingStorageRequest);
+        if (pendingMediaQuality != null) outState.putString("media_quality", pendingMediaQuality.name());
+        outState.putString("media_caption", pendingMediaCaption);
         if (conversation != null) {
             outState.putString(STATE_CONVERSATION_UUID, conversation.getUuid());
             outState.putString(STATE_LAST_MESSAGE_UUID, lastMessageUuid);
@@ -2578,6 +2623,9 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
             return;
         }
         pendingStorageRequest = savedInstanceState.getInt(STATE_STORAGE_REQUEST, -1);
+        if (savedInstanceState.containsKey("media_quality"))
+            pendingMediaQuality = MediaQuality.from(savedInstanceState.getString("media_quality"));
+        pendingMediaCaption = savedInstanceState.getString("media_caption", "");
         String uuid = savedInstanceState.getString(STATE_CONVERSATION_UUID);
         ArrayList<Attachment> attachments = savedInstanceState.getParcelableArrayList(STATE_MEDIA_PREVIEWS);
         pendingLastMessageUuid.push(savedInstanceState.getString(STATE_LAST_MESSAGE_UUID, null));

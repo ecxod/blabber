@@ -293,6 +293,16 @@ public class MessageParser extends AbstractParser implements OnMessagePacketRece
             }
             final Jid from = packet.getFrom();
             final String id = packet.getId();
+            if (from != null && id != null && packet.getTo() != null
+                    && packet.getTo().asBareJid().equals(account.getJid().asBareJid())) {
+                Conversation reactionConversation = mXmppConnectionService.find(account, from.asBareJid());
+                if (reactionConversation != null && mXmppConnectionService.getReactionManager().store().rollback(
+                        reactionConversation.getUuid(), id,
+                        mXmppConnectionService.getReactionManager().ownIdentity(reactionConversation))) {
+                    mXmppConnectionService.updateConversationUi();
+                    return true;
+                }
+            }
             if (from != null && id != null) {
                 mXmppConnectionService.markMessage(account,
                         from.asBareJid(),
@@ -456,6 +466,20 @@ public class MessageParser extends AbstractParser implements OnMessagePacketRece
             }
         }
 
+        if (packet.hasChild("reactions", "urn:xmpp:reactions:0")
+                && axolotlEncrypted == null && pgpEncrypted == null
+                && !packet.hasChild("openpgp", "urn:xmpp:openpgp:0")) {
+            if ((isTypeGroupChat || packet.getType() == MessagePacket.TYPE_CHAT)
+                    && (isTypeGroupChat || mucUserElement == null)) {
+                Conversation reactionConversation = mXmppConnectionService.find(account, counterpart.asBareJid());
+                if (reactionConversation != null) {
+                    mXmppConnectionService.getReactionManager().consume(account, reactionConversation, packet,
+                            timestamp, query != null || packet.hasChild("delay", "urn:xmpp:delay"));
+                }
+            }
+            return;
+        }
+
         if ((body != null || pgpEncrypted != null || (axolotlEncrypted != null && axolotlEncrypted.hasChild("payload")) || oobUrl != null) && !isMucStatusMessage) {
             final boolean conversationIsProbablyMuc = isTypeGroupChat || mucUserElement != null || account.getXmppConnection().getMucServersWithholdAccount().contains(counterpart.getDomain().toEscapedString());
             final Conversation conversation = mXmppConnectionService.findOrCreateConversation(account, counterpart.asBareJid(), conversationIsProbablyMuc, false, query, false);
@@ -568,6 +592,8 @@ public class MessageParser extends AbstractParser implements OnMessagePacketRece
 
             message.setCounterpart(counterpart);
             message.setRemoteMsgId(remoteMsgId);
+            mXmppConnectionService.getReactionManager().store().remember(
+                    conversation.getUuid(), message.getUuid(), packet.getId());
             message.setServerMsgId(serverMsgId);
             message.setCarbon(isCarbon);
             message.setTime(timestamp);
@@ -642,6 +668,8 @@ public class MessageParser extends AbstractParser implements OnMessagePacketRece
                             }
                             extractChatState(mXmppConnectionService.find(account, counterpart.asBareJid()), isTypeGroupChat, packet);
                             mXmppConnectionService.updateMessage(replacedMessage, uuid);
+                            mXmppConnectionService.getReactionManager().store().remember(
+                                    conversation.getUuid(), replacedMessage.getUuid(), packet.getId());
                             if (mXmppConnectionService.confirmMessages()
                                     && replacedMessage.getStatus() == Message.STATUS_RECEIVED
                                     && (replacedMessage.trusted() || replacedMessage.isPrivateMessage()) //TODO do we really want to send receipts for all PMs?

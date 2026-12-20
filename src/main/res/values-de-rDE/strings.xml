@@ -1201,4 +1201,22 @@
     <string name="pref_enable_persistent_rooms_summary">Mache Gruppenchats und Kanäle beständig und lösche sie nicht vom Server, nachdem der letzte Benutzer den Chat verlassen hat.</string>
     <string name="pref_enable_persistent_rooms_title">Beständige Gruppenchats</string>
     <string name="unable_to_play_audio">Diese Sprachnachricht kann nicht abgespielt werden.</string>
+    <string name="media_quality_standard">Standard</string>
+    <string name="media_quality_hd">HD</string>
+    <string name="media_standard_hint">Kleinere Dateien für schnelles Teilen</string>
+    <string name="media_hd_hint">Höhere Auflösung, größere Dateien</string>
+    <string name="media_caption_hint">Beschriftung hinzufügen …</string>
+    <string name="media_item_number">%1$d / %2$d</string>
+    <string name="media_send">Senden</string>
+    <string name="minimize_media">Minimieren</string>
+    <string name="minimize_media_unavailable">Bild-in-Bild ist nicht verfügbar. Mit Schließen kehrst du zum Chat zurück.</string>
+    <string name="reactions">Reaktionen</string>
+    <string name="reaction_you">Du</string>
+    <string name="reaction_first">Reagiere als Erste(r)</string>
+    <string name="reaction_more_actions">Weitere Aktionen</string>
+    <string name="reaction_choose_emoji">Anderes Emoji auswählen …</string>
+    <string name="reaction_remove">Meine Reaktionen entfernen</string>
+    <string name="reaction_search">Emojis suchen</string>
+    <string name="reaction_send_failed">Die Reaktion konnte nicht gesendet werden. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="media_preview_failed">Dieses Video kann auf diesem Gerät nicht in der Vorschau abgespielt werden. Du kannst es trotzdem senden oder aus der Auswahl entfernen.</string>
 </resources>

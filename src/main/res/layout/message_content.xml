@@ -168,4 +168,9 @@
         android:src="@drawable/ic_reply_circle_black_24dp"
         android:visibility="gone" />
 
+    <TextView android:id="@+id/message_reactions"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:minHeight="48dp" android:gravity="center_vertical" android:padding="8dp"
+        android:textAppearance="@style/TextAppearance.Conversations.Body1"
+        android:clickable="true" android:focusable="true" android:visibility="gone" />
 </merge> 

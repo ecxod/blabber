@@ -665,10 +665,15 @@ public class Message extends AbstractEntity implements AvatarService.Avatarable 
         return status != STATUS_RECEIVED && type != Message.TYPE_RTP_SESSION;
     }
 
+    private transient boolean hasReactions;
+
+    public void setHasReactions(boolean value) { hasReactions = value; }
+    public boolean hasReactions() { return hasReactions; }
+
     public boolean mergeable(final Message message) {
         try {
             boolean mergeAllowed = this.conversation.getAccount().getXmppConnection().getXmppConnectionService().allowMergeMessages();
-            return mergeAllowed && (message != null &&
+            return mergeAllowed && !hasReactions && (message != null && !message.hasReactions &&
                     (message.getType() == Message.TYPE_TEXT &&
                             this.getTransferable() == null &&
                             message.getTransferable() == null &&

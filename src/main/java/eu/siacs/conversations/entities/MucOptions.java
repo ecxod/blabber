@@ -744,6 +744,9 @@ public class MucOptions {
         private Affiliation affiliation = Affiliation.NONE;
         private Jid realJid;
         private Jid fullJid;
+        private String occupantId;
+        public String getOccupantId() { return occupantId; }
+        public void setOccupantId(String value) { occupantId = value; }
         private long pgpKeyId = 0;
         private Avatar avatar;
         private final MucOptions options;

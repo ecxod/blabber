@@ -8,4 +8,11 @@
     <item name="TAG_FINGERPRINT_STATUS" type="id" />
     <item name="TAG_AUDIO_PLAYER_VIEW_HOLDER" type="id" />
     <item name="status" type="id" />
+    <item name="action_close_media" type="id" />
+    <item name="action_minimize_media" type="id" />
+    <item name="message_quick_reactions" type="id" />
+    <item name="reaction_choose_emoji" type="id" />
+    <item name="reaction_emoji_search" type="id" />
+    <item name="reaction_emoji_grid" type="id" />
+    <item name="media_send_remove" type="id" />
 </resources>

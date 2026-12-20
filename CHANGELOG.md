@@ -1,5 +1,12 @@
 ### Changelog
 
+#### Version 3.1.10 (internal test)
+* add photo/video preview with caption, per-send Standard/HD quality and removable selections
+* add message reactions compatible with the iPhone app, including quick choices, emoji search and persistent counts
+* keep reacted text messages in separate bubbles and retain reaction identifiers after corrections
+* add a visible close button and Close/Minimize actions to the media viewer; return to the chat without removing its task
+* captions are sent as companion chat messages using the conversation encryption; codec-dependent playback and picture-in-picture require device testing
+
 #### Version 3.1.5
 * restrict new profile registration to xmpp.de, complete the domain after typing @, and clarify that the form creates a server-side user
 * add quote to text formatting bar (blabber.im)

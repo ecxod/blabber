@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/media_send_screen"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="?android:colorBackground">
+    <androidx.appcompat.widget.Toolbar android:id="@+id/media_send_toolbar"
+        android:layout_width="match_parent" android:layout_height="?attr/actionBarSize"
+        android:background="?attr/colorPrimary" />
+    <FrameLayout android:id="@+id/media_send_preview"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:background="@android:color/black">
+        <com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView
+            android:id="@+id/media_send_photo" android:layout_width="match_parent" android:layout_height="match_parent" />
+        <com.google.android.exoplayer2.ui.PlayerView android:id="@+id/media_send_video"
+            android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" />
+    </FrameLayout>
+    <HorizontalScrollView android:id="@+id/media_send_thumbnail_scroll"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:fillViewport="true">
+        <LinearLayout android:id="@+id/media_send_thumbnails" android:orientation="horizontal"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:padding="8dp" />
+    </HorizontalScrollView>
+    <RadioGroup android:id="@+id/media_send_quality" android:orientation="horizontal"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="12dp" android:paddingEnd="12dp"
+        android:checkedButton="@id/media_send_standard">
+        <RadioButton android:id="@+id/media_send_standard" android:layout_width="0dp"
+            android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="48dp"
+            android:text="@string/media_quality_standard" />
+        <RadioButton android:id="@+id/media_send_hd" android:layout_width="0dp"
+            android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="48dp"
+            android:text="@string/media_quality_hd" />
+    </RadioGroup>
+    <TextView android:id="@+id/media_send_quality_hint" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:paddingStart="16dp" android:paddingEnd="16dp" android:text="@string/media_standard_hint" />
+    <LinearLayout android:id="@+id/media_send_actions" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical"
+        android:padding="8dp">
+        <EditText android:id="@+id/media_send_caption" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:minHeight="48dp" android:maxLines="4" android:maxLength="4096"
+            android:inputType="textCapSentences|textMultiLine" android:hint="@string/media_caption_hint" />
+        <Button android:id="@+id/media_send_confirm" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/media_send" />
+    </LinearLayout>
+</LinearLayout>

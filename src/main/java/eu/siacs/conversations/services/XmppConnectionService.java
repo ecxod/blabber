@@ -112,6 +112,8 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import eu.siacs.conversations.BuildConfig;
 import eu.siacs.conversations.Config;
+import eu.siacs.conversations.utils.MediaQuality;
+import eu.siacs.conversations.reactions.ReactionManager;
 import eu.siacs.conversations.R;
 import eu.siacs.conversations.android.JabberIdContact;
 import eu.siacs.conversations.crypto.OmemoSetting;
@@ -553,6 +555,12 @@ public class XmppConnectionService extends Service {
         }
     }
 
+    private ReactionManager reactionManager;
+    public synchronized ReactionManager getReactionManager() {
+        if (reactionManager == null) reactionManager = new ReactionManager(this);
+        return reactionManager;
+    }
+
     public FileBackend getFileBackend() {
         return this.fileBackend;
     }
@@ -562,6 +570,11 @@ public class XmppConnectionService extends Service {
     }
 
     public void attachFileToConversation(final Conversation conversation, final Uri uri, final String type, final UiCallback<Message> callback) {
+        attachFileToConversation(conversation, uri, type, null, callback);
+    }
+
+    public void attachFileToConversation(final Conversation conversation, final Uri uri, final String type,
+                                         final MediaQuality quality, final UiCallback<Message> callback) {
         final Message message;
         if (conversation.getNextEncryption() == Message.ENCRYPTION_PGP) {
             message = new Message(conversation, "", Message.ENCRYPTION_DECRYPTED);
@@ -574,7 +587,7 @@ public class XmppConnectionService extends Service {
         }
         Log.d(Config.LOGTAG, "attachFile: type=" + message.getType());
         Log.d(Config.LOGTAG, "counterpart=" + message.getCounterpart());
-        final AttachFileToConversationRunnable runnable = new AttachFileToConversationRunnable(this, uri, type, message, conversation, callback, getMaxHttpUploadSize(conversation));
+        final AttachFileToConversationRunnable runnable = new AttachFileToConversationRunnable(this, uri, type, message, conversation, callback, getMaxHttpUploadSize(conversation), quality);
         if (runnable.isVideoMessage()) {
             VIDEO_COMPRESSION_EXECUTOR.execute(runnable);
         } else {
@@ -588,14 +601,19 @@ public class XmppConnectionService extends Service {
     }
 
     public void attachImageToConversation(final Conversation conversation, final Uri uri, final String type, final UiCallback<Message> callback) {
+        attachImageToConversation(conversation, uri, type, null, callback);
+    }
+
+    public void attachImageToConversation(final Conversation conversation, final Uri uri, final String type,
+                                          final MediaQuality quality, final UiCallback<Message> callback) {
         final String mimeType = MimeUtils.guessMimeTypeFromUriAndMime(this, uri, type);
-        final boolean compressPictures = getCompressImageResolutionPreference() != 0;
+        final boolean compressPictures = quality != null || getCompressImageResolutionPreference() != 0;
         if (!compressPictures
-                || getFileBackend().useImageAsIs(uri)
+                || (quality == null && getFileBackend().useImageAsIs(uri))
                 || (mimeType != null && mimeType.endsWith("/gif"))
                 || getFileBackend().unusualBounds(uri)) {
             Log.d(Config.LOGTAG, conversation.getAccount().getJid().asBareJid() + ": not compressing picture. sending as file");
-            attachFileToConversation(conversation, uri, mimeType, callback);
+            attachFileToConversation(conversation, uri, mimeType, quality, callback);
             return;
         }
         final Message message;
@@ -611,10 +629,10 @@ public class XmppConnectionService extends Service {
         Log.d(Config.LOGTAG, "attachImage: type=" + message.getType());
         FILE_ATTACHMENT_EXECUTOR.execute(() -> {
             try {
-                getFileBackend().copyImageToPrivateStorage(message, uri);
+                getFileBackend().copyImageToPrivateStorage(message, uri, quality);
             } catch (FileBackend.ImageCompressionException e) {
                 Log.d(Config.LOGTAG, "unable to compress image. fall back to file transfer", e);
-                attachFileToConversation(conversation, uri, mimeType, callback);
+                attachFileToConversation(conversation, uri, mimeType, quality, callback);
                 return;
             } catch (final FileBackend.FileCopyException e) {
                 callback.error(e.getResId(), message);

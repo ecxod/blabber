@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <RelativeLayout
+        android:id="@+id/media_viewer_screen"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@android:color/black"
@@ -44,6 +45,15 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:background="?color_background_overlay" />
+
+        <ImageButton
+            android:id="@+id/media_viewer_close"
+            android:layout_width="48dp" android:layout_height="48dp"
+            android:layout_alignParentTop="true" android:layout_alignParentEnd="true"
+            android:layout_margin="12dp" android:padding="12dp"
+            android:background="@drawable/media_close_background"
+            android:src="@drawable/ic_close_white_24dp"
+            android:contentDescription="@string/close" />
 
         <com.leinardi.android.speeddial.SpeedDialView
             android:id="@+id/speed_dial"

@@ -1215,4 +1215,22 @@
     <string name="open">Open</string>
     <string name="copy">Copy</string>
     <string name="unable_to_play_audio">Unable to play this audio message</string>
+    <string name="media_quality_standard">Standard</string>
+    <string name="media_quality_hd">HD</string>
+    <string name="media_standard_hint">Smaller files for quick sharing</string>
+    <string name="media_hd_hint">Higher resolution; larger files</string>
+    <string name="media_caption_hint">Add a caption…</string>
+    <string name="media_item_number">%1$d / %2$d</string>
+    <string name="media_send">Send</string>
+    <string name="minimize_media">Minimize</string>
+    <string name="minimize_media_unavailable">Picture-in-picture is not available. You can close the viewer to return to the chat.</string>
+    <string name="reactions">Reactions</string>
+    <string name="reaction_you">You</string>
+    <string name="reaction_first">Be the first to react</string>
+    <string name="reaction_more_actions">More actions</string>
+    <string name="reaction_choose_emoji">Choose another emoji…</string>
+    <string name="reaction_remove">Remove my reactions</string>
+    <string name="reaction_search">Search emojis</string>
+    <string name="reaction_send_failed">The reaction could not be sent. Check your connection and try again.</string>
+    <string name="media_preview_failed">This video cannot be previewed on this device. You can still send it or remove it from the selection.</string>
 </resources>

@@ -557,6 +557,11 @@ public class Conversation extends AbstractEntity implements Blockable, Comparabl
                 }
             }
         }
+        if (getAccount() != null && getAccount().getXmppConnection() != null
+                && getAccount().getXmppConnection().getXmppConnectionService() != null) {
+            getAccount().getXmppConnection().getXmppConnectionService().getReactionManager()
+                    .store().markMessages(messages);
+        }
         for (Iterator<Message> iterator = messages.iterator(); iterator.hasNext(); ) {
             if (iterator.next().wasMergedIntoPrevious()) {
                 iterator.remove();

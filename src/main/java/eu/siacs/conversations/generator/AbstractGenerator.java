@@ -38,6 +38,7 @@ public abstract class AbstractGenerator {
             "http://jabber.org/protocol/muc",
             "jabber:x:conference",
             Namespace.OOB,
+            "urn:xmpp:reactions:0",
             "http://jabber.org/protocol/caps",
             "http://jabber.org/protocol/disco#info",
             "urn:xmpp:avatar:metadata+notify",

@@ -129,6 +129,8 @@
         </receiver>
         <receiver android:name=".services.AlarmReceiver"></receiver>
 
+        <activity android:name=".ui.MediaSendActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name="de.pixart.messenger.ui.StartUI"
             android:configChanges="orientation|screenSize"
@@ -369,9 +371,7 @@
             android:windowSoftInputMode="stateVisible" />
         <activity
             android:name=".ui.MediaViewerActivity"
-            android:autoRemoveFromRecents="true"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
-            android:launchMode="singleInstance"
             android:supportsPictureInPicture="true"
             android:theme="@style/ConversationsTheme.FullScreen" />
         <activity
