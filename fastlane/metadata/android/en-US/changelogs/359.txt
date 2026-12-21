@@ -1,0 +1,1 @@
+Fixed call initialization by using WebRTC-compatible STUN addresses. Relay configurations are validated and TLS certificates are verified. Includes native incoming call notifications, media import through the Android folder picker, document export, and support for 16 KB memory pages.

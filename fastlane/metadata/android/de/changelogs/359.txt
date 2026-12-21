@@ -1,0 +1,1 @@
+Anrufverbindungen korrigiert: STUN-Adressen verwenden jetzt das von WebRTC erwartete Format. Relay-Konfigurationen werden geprüft und TLS-Zertifikate verifiziert. Native Anrufanzeige, Medienübernahme über die Android-Ordnerauswahl, Dateiexport und Unterstützung für 16-KB-Speicherseiten.

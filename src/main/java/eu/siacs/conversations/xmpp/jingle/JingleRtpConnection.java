@@ -795,7 +795,7 @@ public class JingleRtpConnection extends AbstractJingleConnection
         try {
             setupWebRTC(media, iceServers);
         } catch (final WebRTCWrapper.InitializationException e) {
-            Log.d(Config.LOGTAG, id.account.getJid().asBareJid() + ": unable to initialize WebRTC");
+            Log.d(Config.LOGTAG, "unable to initialize WebRTC: " + e.getMessage());
             webRTCWrapper.close();
             sendSessionTerminate(Reason.FAILED_APPLICATION, e.getMessage());
             return;
@@ -1245,7 +1245,7 @@ public class JingleRtpConnection extends AbstractJingleConnection
         try {
             setupWebRTC(media, iceServers);
         } catch (final WebRTCWrapper.InitializationException e) {
-            Log.d(Config.LOGTAG, id.account.getJid().asBareJid() + ": unable to initialize WebRTC");
+            Log.d(Config.LOGTAG, "unable to initialize WebRTC: " + e.getMessage());
             webRTCWrapper.close();
             sendRetract(Reason.ofThrowable(e));
             return;
@@ -2083,66 +2083,17 @@ public class JingleRtpConnection extends AbstractJingleConnection
                                     final String type = child.getAttribute("type");
                                     final String host = child.getAttribute("host");
                                     final String sport = child.getAttribute("port");
-                                    final Integer port =
-                                            sport == null ? null : Ints.tryParse(sport);
                                     final String transport = child.getAttribute("transport");
                                     final String username = child.getAttribute("username");
                                     final String password = child.getAttribute("password");
-                                    if (Strings.isNullOrEmpty(host) || port == null) {
-                                        continue;
-                                    }
-                                    if (port < 0 || port > 65535) {
-                                        continue;
-                                    }
-                                    if (Arrays.asList("stun", "stuns", "turn", "turns")
-                                                    .contains(type)
-                                            && Arrays.asList("udp", "tcp").contains(transport)) {
-                                        if (Arrays.asList("stuns", "turns").contains(type)
-                                                && "udp".equals(transport)) {
-                                            Log.d(
-                                                    Config.LOGTAG,
-                                                    id.account.getJid().asBareJid()
-                                                            + ": skipping invalid combination of udp/tls in external services");
-                                            continue;
-                                        }
-                                        final PeerConnection.IceServer.Builder iceServerBuilder =
-                                                PeerConnection.IceServer.builder(
-                                                        String.format(
-                                                                "%s:%s:%s?transport=%s",
-                                                                type,
-                                                                IP.wrapIPv6(host),
-                                                                port,
-                                                                transport));
-                                        iceServerBuilder.setTlsCertPolicy(
-                                                PeerConnection.TlsCertPolicy
-                                                        .TLS_CERT_POLICY_INSECURE_NO_CHECK);
-                                        if (username != null && password != null) {
-                                            iceServerBuilder.setUsername(username);
-                                            iceServerBuilder.setPassword(password);
-                                        } else if (Arrays.asList("turn", "turns").contains(type)) {
-                                            // The WebRTC spec requires throwing an
-                                            // InvalidAccessError when username (from libwebrtc
-                                            // source coder)
-                                            // https://chromium.googlesource.com/external/webrtc/+/master/pc/ice_server_parsing.cc
-                                            Log.d(
-                                                    Config.LOGTAG,
-                                                    id.account.getJid().asBareJid()
-                                                            + ": skipping "
-                                                            + type
-                                                            + "/"
-                                                            + transport
-                                                            + " without username and password");
-                                            continue;
-                                        }
-                                        final PeerConnection.IceServer iceServer =
-                                                iceServerBuilder.createIceServer();
-                                        Log.d(
-                                                Config.LOGTAG,
-                                                id.account.getJid().asBareJid()
-                                                        + ": discovered ICE Server: "
-                                                        + iceServer);
+                                    final PeerConnection.IceServer iceServer = IceServerFactory.create(
+                                            type, host, sport, transport, username, password);
+                                    if (iceServer != null) {
+                                        // Never log IceServer.toString(): it includes relay credentials.
+                                        Log.d(Config.LOGTAG, "discovered ICE service: " + type + "/" + transport);
                                         listBuilder.add(iceServer);
                                     }
+
                                 }
                             }
                         }
@@ -2150,9 +2101,7 @@ public class JingleRtpConnection extends AbstractJingleConnection
                         if (iceServers.size() == 0) {
                             Log.w(
                                     Config.LOGTAG,
-                                    id.account.getJid().asBareJid()
-                                            + ": no ICE server found "
-                                            + response);
+                                    "no supported ICE services in discovery response");
                         }
                         onIceServersDiscovered.onIceServersDiscovered(iceServers);
                     });

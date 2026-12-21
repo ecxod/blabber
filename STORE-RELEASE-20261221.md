@@ -1,10 +1,26 @@
-# Google Play: Blabber 3.1.13 (358)
+# Google Play: Blabber 3.1.14 (359)
 
-Build 358 wurde am 21. Dezember 2026 im internen Google-Play-Test veröffentlicht
-und als Produktionsentwurf gespeichert. Google bestätigte intern
-`RELEASE_LIFECYCLE_STATE_PUBLISHED` und für Production
-`RELEASE_LIFECYCLE_STATE_DRAFT`. Die erste öffentliche Einreichung steht noch aus: Für
-die Vordergrunddienst-Erklärung werden die Demonstrationsvideos vervollständigt.
+Build 359 behebt einen beim Gerätetest von Build 358 gefundenen Fehler der
+Anrufinitialisierung. Die öffentliche Einreichung bleibt bis zum Abschluss der
+Gerätetests und Vordergrunddienst-Erklärung offen. Intern ist derzeit noch
+Build 358 veröffentlicht; er wird durch diesen korrigierten Build ersetzt.
+
+## Anrufinitialisierung
+
+Der native Gerätetest zeigte: Ein STUN-URI mit `?transport=…` wird von WebRTC
+123 mit `Invalid stun url with query parameters` zurückgewiesen. Dadurch konnte
+keine PeerConnection erzeugt werden. Der neue gemeinsame `IceServerFactory`
+verwendet abfragefreie STUN/UDP-Adressen und erhält Transportparameter bei TURN.
+Nicht unterstützte Dienste, ungültige Endpunkte und unvollständige
+Relay-Zugangsdaten werden ausgeschlossen. Verschlüsselte STUN-Dienste werden dabei nicht in unverschlüsselte UDP-Dienste
+umgeschrieben. TURN/TLS behält sein verschlüsseltes URI-Schema und
+verifiziert Serverzertifikate. Relay-Zugangsdaten und Discovery-Antworten werden
+nicht mehr in das Diagnoseprotokoll geschrieben.
+
+`Tools/rtc-probe` prüft die tatsächliche native Bibliothek auf einem getrennten
+Diagnose-Paket ohne Konten oder Medien-Tracks. Der Test reproduzierte den alten
+URI-Fehler und bestätigte acht mit dem neuen Produktionscode erzeugte
+STUN-/TURN-Konfigurationen auf dem Lenovo TB336FU mit Android 16.
 
 ## Verhalten der Play-Version
 
@@ -44,7 +60,7 @@ im fertigen Bundle. Zusätzlich wird das APK mit `zipalign -c -P 16 4` geprüft.
 
 Die Release-Artefakte enthalten Prüfsummen, den Quellstand und `validation.json`.
 
-- Jeweils 64 Tests für das Play- und das Direkt-Profil bestanden, ohne Fehler
+- Jeweils 70 Tests für das Play- und das Direkt-Profil bestanden, ohne Fehler
   oder übersprungene Tests.
 - Alle 2.014 Dateien des Binär-Quellstands wurden zwischen Workspace und obsi
   per SHA-256 verglichen.
@@ -54,10 +70,8 @@ Die Release-Artefakte enthalten Prüfsummen, den Quellstand und `validation.json
 - 150 bestehende Lint-Fehler, keine zusätzlichen Fehler; keine NewApi- oder
   MissingPermission-Fehler.
 
-Binär-Quellstand: `0440ef4e160412c4bd936ef64a051d338f9943b2`.
-
-Signiertes AAB, SHA-256:
-`44d654ecb4b606d4ddc65f13940c3708ce484a3403b873c055b30bec04317c88`.
+Der neue Binär-Quellstand und die Prüfsumme werden nach dem signierten Build
+zusammen mit den Release-Artefakten dokumentiert.
 
 Die funktionalen Tests prüfen unter anderem Medienimport, unveränderte
 Quelldateien, Konflikte, Abbruch, unvollständige Dateien, Dateipfade,
@@ -66,13 +80,14 @@ Kamera-/Freigabe-URIs, Audio-Wiedergabe und die getrennten Systemaktionen zum
 geprüft; Android-Builds entstehen auf obsi.
 
 Mit Build 357 bestätigte der Nutzer Audioanrufe vom iPhone zum gesperrten
-Android-Tablet sowie Videoanrufe von Android zum iPhone. Ein Gerätetest der
-zusätzlichen Änderungen aus Build 358 steht noch aus. Ein Gerät mit nativen
+Android-Tablet sowie Videoanrufe von Android zum iPhone. Die vollständigen Audio-/Video-Gerätetests von Build 359 stehen noch aus. Ein Gerät mit nativen
 16-KB-Speicherseiten stand für einen zusätzlichen Laufzeittest nicht bereit.
 
 ## Store-Status
 
-Der vorherige Produktionsentwurf mit Build 357 wurde durch Build 358 ersetzt. Die Play-API erlaubt bei dieser noch nicht
+Build 358 ist intern veröffentlicht und als Produktionsentwurf gespeichert.
+Sein Gerätetest zeigte den Initialisierungsfehler; Build 358 wird nicht öffentlich
+eingereicht. Der neue Produktionsentwurf wird Build 359 verwenden. Die Play-API erlaubt bei dieser noch nicht
 öffentlich freigegebenen App nur Produktionsentwürfe; die erste Einreichung
 muss in der Play Console erfolgen. Die Console ist für die Freigabe zugänglich.
 Länder/Regionen und die Erklärung zur Vollbild-Anrufanzeige wurden dort bereits

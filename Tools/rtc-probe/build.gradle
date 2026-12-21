@@ -1,0 +1,22 @@
+plugins { id 'com.android.application' version '8.10.1' }
+android {
+    namespace 'de.xmpp.blabber.rtcprobe'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'de.xmpp.blabber.rtcprobe'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '1'
+        ndk { abiFilters 'arm64-v8a' }
+    }
+    sourceSets.main.java.srcDirs = ['src/main/java', "$buildDir/generated/rtc-source"]
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+}
+dependencies { implementation 'com.dafruits:webrtc:123.0.0' }
+
+tasks.register('copyRtcCompatibilitySource', Copy) {
+    from '../../src/main/java/eu/siacs/conversations/xmpp/jingle/IceServerFactory.java'
+    into "$buildDir/generated/rtc-source/eu/siacs/conversations/xmpp/jingle"
+}
+tasks.named('preBuild').configure { dependsOn 'copyRtcCompatibilitySource' }
