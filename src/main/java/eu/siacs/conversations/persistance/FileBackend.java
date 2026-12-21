@@ -422,7 +422,8 @@ public class FileBackend {
                 file = new DownloadableFile(getConversationsDirectory(mXmppConnectionService, FILES) + File.separator + path);
             }
         }
-        return file;
+        final File resolved = eu.siacs.conversations.utils.ScopedStorage.resolve(mXmppConnectionService, file);
+        return resolved == file ? file : new DownloadableFile(resolved.getAbsolutePath());
     }
 
     public boolean isInternalFile(final File file) {
@@ -1196,7 +1197,7 @@ public class FileBackend {
     public Uri getTakePhotoUri() {
         final String filename = String.format("IMG_%s.%s", fileDateFormat.format(new Date()), "jpg");
         final File directory;
-        if (STORAGE_INDEX.get() == 1) {
+        if (STORAGE_INDEX.get() == 1 || eu.siacs.conversations.BuildConfig.PLAY_SCOPED_STORAGE) {
             directory = new File(mXmppConnectionService.getCacheDir(), "Camera");
         } else {
             directory = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM), "Camera");
@@ -1235,7 +1236,9 @@ public class FileBackend {
     }
 
     public Uri getTakeVideoUri() {
-        File file = new File(getTakeFromCameraPath() + "VID_" + fileDateFormat.format(new Date()) + ".mp4");
+        File directory = (STORAGE_INDEX.get() == 1 || eu.siacs.conversations.BuildConfig.PLAY_SCOPED_STORAGE)
+                ? new File(mXmppConnectionService.getCacheDir(), "Camera") : new File(getTakeFromCameraPath());
+        File file = new File(directory, "VID_" + fileDateFormat.format(new Date()) + ".mp4");
         file.getParentFile().mkdirs();
         return getUriForFile(mXmppConnectionService, file);
     }
@@ -2124,6 +2127,14 @@ public class FileBackend {
     }
 
     public void saveFile(final Message message, final Activity activity) {
+        if (eu.siacs.conversations.BuildConfig.PLAY_SCOPED_STORAGE) {
+            final File source = getFile(message);
+            activity.startActivity(new Intent(activity, eu.siacs.conversations.ui.MediaExportActivity.class)
+                    .putExtra("source", source.getAbsolutePath())
+                    .putExtra("mime", getFile(message).getMimeType())
+                    .putExtra("name", new File(getDestinationToSaveFile(message)).getName()));
+            return;
+        }
         new Thread(new SaveFileFinisher(getFile(message), new File(getDestinationToSaveFile(message)), activity, this)).start();
     }
 

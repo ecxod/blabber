@@ -120,6 +120,8 @@ ext {
 // Play automatic protection requires API 24. Keep API 23 for direct downloads.
 def playInternalTest = providers.gradleProperty("playInternalTest")
         .map { it.toBoolean() }.getOrElse(false)
+def playScopedStorage = providers.gradleProperty("playScopedStorage")
+        .map { it.toBoolean() }.getOrElse(false)
 
 android {
     namespace 'eu.siacs.conversations'
@@ -131,8 +133,8 @@ android {
         minSdkVersion(playInternalTest ? 24 : 23)
         targetSdkVersion 36
 
-        versionCode 357
-        versionName "3.1.12"
+        versionCode 358
+        versionName "3.1.13"
         //resConfigs "en"
 
         archivesBaseName = "Blabber-$versionName"
@@ -142,6 +144,7 @@ android {
         buildConfigField("String", "LOGTAG", '"blabber.im"')
         buildConfigField("String", "DOMAIN_LOCK", 'null')
         buildConfigField("boolean", "SHOW_INTRO", 'true')
+        buildConfigField("boolean", "PLAY_SCOPED_STORAGE", playScopedStorage.toString())
         buildConfigField("String", "UPDATE_URL", '"https://api.github.com/repos/ecxod/blabber/releases/latest"')
         resValue "string", "applicationId", applicationId
         resValue "string", "app_name", "Blabber"
@@ -186,6 +189,9 @@ android {
             dimension "distribution"
             buildConfigField("boolean", "SHOW_MIGRATION_INFO", 'true')
         }
+    }
+    if (playScopedStorage) {
+        sourceSets.git.manifest.srcFile 'src/gitPlay/AndroidManifest.xml'
     }
     if (project.hasProperty('mStoreFile') &&
             project.hasProperty('mStorePassword') &&

@@ -3,6 +3,7 @@ package eu.siacs.conversations.utils;
 import static org.junit.Assert.*;
 
 import android.Manifest;
+import eu.siacs.conversations.BuildConfig;
 import android.app.Activity;
 import android.app.Application;
 import android.content.ComponentName;
@@ -78,9 +79,9 @@ public class Android36CompatibilityTest {
         Application app = RuntimeEnvironment.getApplication();
         Shadows.shadowOf(app).denyPermissions(Manifest.permission.READ_EXTERNAL_STORAGE,
                 Manifest.permission.WRITE_EXTERNAL_STORAGE);
-        assertFalse(Compatibility.hasStoragePermission(app));
+        assertEquals(BuildConfig.PLAY_SCOPED_STORAGE, Compatibility.hasStoragePermission(app));
         Shadows.shadowOf(app).grantPermissions(Manifest.permission.WRITE_EXTERNAL_STORAGE);
-        assertFalse(Compatibility.hasStoragePermission(app));
+        assertEquals(BuildConfig.PLAY_SCOPED_STORAGE, Compatibility.hasStoragePermission(app));
         Shadows.shadowOf(app).grantPermissions(Manifest.permission.READ_EXTERNAL_STORAGE);
         assertTrue(Compatibility.hasStoragePermission(app));
     }

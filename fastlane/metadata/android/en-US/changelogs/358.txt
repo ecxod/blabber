@@ -1,0 +1,1 @@
+Storage adapted for Google Play: app-owned media, import of existing media through the Android folder picker, and saving through the document picker. Fixed duplicate incoming call displays. Supports 16 KB memory pages, improved media previews, and reactions.

@@ -1237,4 +1237,18 @@
     <string name="pref_system_call_notifications_summary">Allow notifications, sound and the Calls category in Android settings</string>
     <string name="pref_system_fullscreen_calls">Full-screen incoming calls</string>
     <string name="pref_system_fullscreen_calls_summary">Allow Android to show incoming calls over the lock screen</string>
+    <string name="media_file_unavailable">This file is unavailable. Download it again or select it again.</string>
+    <string name="legacy_media_import_title">Import previous media</string>
+    <string name="legacy_media_import_description">Select the media folder from your previous Blabber version. Files are copied; the originals remain unchanged.</string>
+    <string name="legacy_media_import_offer">This version uses its own media folder. You can import your existing photos, videos, voice messages and files now, or later in Settings.</string>
+    <string name="legacy_media_select_folder">Select media folder</string>
+    <string name="legacy_media_import_running">Importing media… Original files remain unchanged.</string>
+    <string name="legacy_media_import_done">Imported %1$d files. The originals remain unchanged.</string>
+    <string name="legacy_media_import_failed">The import could not be completed. Original files and existing files were preserved. Select the previous Blabber media folder to try again.</string>
+    <string name="media_export_title">Save file</string>
+    <string name="media_export_choose_destination">Choose where to save this file.</string>
+    <string name="media_export_running">Saving file…</string>
+    <string name="media_export_done">File saved.</string>
+    <string name="media_export_failed">The file could not be saved.</string>
+    <string name="play_updates_managed">This version receives updates through Google Play.</string>
 </resources>

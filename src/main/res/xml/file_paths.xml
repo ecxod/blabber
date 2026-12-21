@@ -18,6 +18,13 @@
     <files-path
         name="camera"
         path="Camera/" />
+    <files-path name="private_images" path="blabber.im Images/" />
+    <files-path name="private_videos" path="blabber.im Videos/" />
+    <files-path name="private_audios" path="blabber.im Audios/" />
+    <files-path name="private_files" path="blabber.im Files/" />
+    <files-path
+        name="scoped_media"
+        path="Media/" />
     <cache-path
         name="cache"
         path="." />

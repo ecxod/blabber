@@ -27,10 +27,15 @@ public class PermissionUtils {
 
     /** App-owned files and existing file access do not need legacy runtime grants. */
     public static boolean canReadMedia(final Context context, final File file) {
+        if (eu.siacs.conversations.BuildConfig.PLAY_SCOPED_STORAGE) return file.canRead() || !file.exists();
         return file.canRead() || Compatibility.hasStoragePermission(context);
     }
 
     public static void requestMediaStoragePermission(final Activity activity, final int requestCode) {
+        if (eu.siacs.conversations.BuildConfig.PLAY_SCOPED_STORAGE) {
+            android.widget.Toast.makeText(activity, R.string.media_file_unavailable, android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             new AlertDialog.Builder(activity)
                     .setTitle(R.string.intro_required_permissions)
@@ -68,7 +73,7 @@ public class PermissionUtils {
         }
         for (final String permission : permissions) {
             if (isLegacyStoragePermission(permission)) {
-                if (internalStorage) {
+                if (internalStorage || eu.siacs.conversations.BuildConfig.PLAY_SCOPED_STORAGE) {
                     continue;
                 }
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

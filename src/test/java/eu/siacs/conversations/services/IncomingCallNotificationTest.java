@@ -39,4 +39,29 @@ public class IncomingCallNotificationTest {
         assertFalse(NotificationService.applyIncomingCallStyle(new NotificationCompat.Builder(app,"calls"),
                 "Peer",false,null,null));
     }
+    @Test @Config(sdk={30,34,36})
+    public void systemCallActionsOpenTheSameSessionAndOnlyAnswerAcceptsIt() throws Exception {
+        XmppConnectionService service=org.robolectric.Robolectric.buildService(XmppConnectionService.class).get();
+        eu.siacs.conversations.entities.Account account=new eu.siacs.conversations.entities.Account(
+                eu.siacs.conversations.xmpp.Jid.of("own@example.invalid"), "");
+        eu.siacs.conversations.xmpp.jingle.AbstractJingleConnection.Id id=
+                eu.siacs.conversations.xmpp.jingle.AbstractJingleConnection.Id.of(account,
+                        eu.siacs.conversations.xmpp.Jid.of("peer@example.invalid/iphone"), "incoming-session");
+        java.lang.reflect.Method create=NotificationService.class.getDeclaredMethod("createPendingRtpSession",
+                eu.siacs.conversations.xmpp.jingle.AbstractJingleConnection.Id.class, String.class, int.class);
+        create.setAccessible(true);
+        for (String action : new String[]{Intent.ACTION_VIEW, RtpSessionActivity.ACTION_ACCEPT_CALL}) {
+            PendingIntent pending=(PendingIntent) create.invoke(service.getNotificationService(),id,action,
+                    Intent.ACTION_VIEW.equals(action) ? 101 : 103);
+            pending.send();
+            Intent opened=org.robolectric.Shadows.shadowOf(service.getApplication()).getNextStartedActivity();
+            assertEquals(RtpSessionActivity.class.getName(),opened.getComponent().getClassName());
+            assertEquals(action,opened.getAction());
+            assertEquals("incoming-session",opened.getStringExtra(RtpSessionActivity.EXTRA_SESSION_ID));
+            assertEquals("peer@example.invalid/iphone",opened.getStringExtra(RtpSessionActivity.EXTRA_WITH));
+            assertEquals("own@example.invalid",opened.getStringExtra(RtpSessionActivity.EXTRA_ACCOUNT));
+            assertNull(org.robolectric.Shadows.shadowOf(service.getApplication()).getNextStartedActivity());
+        }
+    }
+
 }

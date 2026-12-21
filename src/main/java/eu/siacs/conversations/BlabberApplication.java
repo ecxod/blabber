@@ -13,6 +13,7 @@ public class BlabberApplication extends MultiDexApplication {
     @Override
     public void onCreate() {
         super.onCreate();
+        eu.siacs.conversations.utils.ScopedStorage.initialize(this);
         SentryManager.applyConfiguration(this);
         registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
             @Override public void onActivityStarted(Activity activity) {

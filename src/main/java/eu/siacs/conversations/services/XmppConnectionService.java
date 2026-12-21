@@ -1382,6 +1382,9 @@ public class XmppConnectionService extends Service {
     @SuppressLint("TrulyRandom")
     @Override
     public void onCreate() {
+        if (eu.siacs.conversations.BuildConfig.PLAY_SCOPED_STORAGE) {
+            fileObserver.setRootPath(eu.siacs.conversations.utils.ScopedStorage.mediaRoot(this));
+        }
         updateNotificationChannels();
         if (Compatibility.runsTwentySix()) {
             cleanOldNotificationChannels();

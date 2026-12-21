@@ -3,6 +3,7 @@ package eu.siacs.conversations.utils;
 import static org.junit.Assert.*;
 
 import android.Manifest;
+import eu.siacs.conversations.BuildConfig;
 import android.app.AppOpsManager;
 import android.app.Application;
 import android.os.Environment;
@@ -70,7 +71,7 @@ public class AttachmentPermissionsTest {
                 Manifest.permission.WRITE_EXTERNAL_STORAGE);
         Shadows.shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO);
         assertFalse(Environment.isExternalStorageManager());
-        assertEquals(VOICE_PERMISSIONS.subList(0, 2),
+        assertEquals(BuildConfig.PLAY_SCOPED_STORAGE ? Collections.emptyList() : VOICE_PERMISSIONS.subList(0, 2),
                 PermissionUtils.missingAttachmentPermissions(app, VOICE_PERMISSIONS, false));
     }
 
@@ -90,11 +91,11 @@ public class AttachmentPermissionsTest {
     public void olderAndroidStillRequestsMissingLegacyGrants() {
         Application app = RuntimeEnvironment.getApplication();
         Shadows.shadowOf(app).denyPermissions(VOICE_PERMISSIONS.toArray(new String[0]));
-        assertEquals(VOICE_PERMISSIONS,
+        assertEquals(BuildConfig.PLAY_SCOPED_STORAGE ? Collections.singletonList(Manifest.permission.RECORD_AUDIO) : VOICE_PERMISSIONS,
                 PermissionUtils.missingAttachmentPermissions(app, VOICE_PERMISSIONS, false));
         Shadows.shadowOf(app).grantPermissions(Manifest.permission.WRITE_EXTERNAL_STORAGE,
                 Manifest.permission.RECORD_AUDIO);
-        assertEquals(Collections.singletonList(Manifest.permission.READ_EXTERNAL_STORAGE),
+        assertEquals(BuildConfig.PLAY_SCOPED_STORAGE ? Collections.emptyList() : Collections.singletonList(Manifest.permission.READ_EXTERNAL_STORAGE),
                 PermissionUtils.missingAttachmentPermissions(app, VOICE_PERMISSIONS, false));
     }
 }

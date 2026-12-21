@@ -45,6 +45,10 @@ public class StartUI extends PermissionsActivity
     }
 
     private void requestNeededPermissions() {
+        if (eu.siacs.conversations.BuildConfig.PLAY_SCOPED_STORAGE) {
+            next(this);
+            return;
+        }
         if (Compatibility.runsAndTargetsThirty(this)) {
             requestAllFilesAccess(this);
             return;

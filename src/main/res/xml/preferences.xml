@@ -440,7 +440,10 @@
                 android:summary="@string/pref_export_plain_text_logs_summary"
                 android:title="@string/pref_export_plain_text_logs" />
         </PreferenceCategory>
-        <PreferenceCategory android:title="@string/pref_import_settings">
+        <PreferenceCategory android:key="import_settings_category" android:title="@string/pref_import_settings">
+            <Preference android:key="import_legacy_media"
+                android:title="@string/legacy_media_import_title"
+                android:summary="@string/legacy_media_import_description" />
             <Preference
                 android:key="import_settings"
                 android:summary="@string/pref_import_settings_summary"

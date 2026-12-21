@@ -1,0 +1,1 @@
+Speicherzugriff für Google Play angepasst: Medien im App-Speicher, Übernahme vorhandener Medien über die Android-Ordnerauswahl und Speichern über die Dateiauswahl. Doppelte Anzeige eingehender Anrufe behoben. Unterstützung für 16-KB-Speicherseiten sowie verbesserte Medienvorschau und Reaktionen.

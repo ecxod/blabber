@@ -556,7 +556,7 @@ public abstract class XmppActivity extends ActionBarActivity {
     }
 
     public boolean useInternalUpdater() {
-        return getBooleanPreference(USE_INTERNAL_UPDATER, R.bool.use_internal_updater);
+        return !eu.siacs.conversations.BuildConfig.PLAY_SCOPED_STORAGE && getBooleanPreference(USE_INTERNAL_UPDATER, R.bool.use_internal_updater);
     }
 
     private boolean useTor() {
@@ -1401,6 +1401,16 @@ public abstract class XmppActivity extends ActionBarActivity {
     }
 
     protected void checkForUpdates(final boolean interactive) {
+        if (eu.siacs.conversations.BuildConfig.PLAY_SCOPED_STORAGE) {
+            if (interactive) {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=" + getPackageName())));
+                } catch (android.content.ActivityNotFoundException e) {
+                    startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://play.google.com/store/apps/details?id=" + getPackageName())));
+                }
+            }
+            return;
+        }
         final UpdateService task = new UpdateService(this, xmppConnectionService);
         task.executeOnExecutor(UpdateService.THREAD_POOL_EXECUTOR, Boolean.toString(interactive));
     }

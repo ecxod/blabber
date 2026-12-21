@@ -149,6 +149,21 @@ public class SettingsActivity extends XmppActivity implements OnSharedPreference
         super.onStart();
         PreferenceManager.getDefaultSharedPreferences(this)
                 .registerOnSharedPreferenceChangeListener(this);
+        Preference importMedia = mSettingsFragment.findPreference("import_legacy_media");
+        if (importMedia != null) {
+            if (eu.siacs.conversations.BuildConfig.PLAY_SCOPED_STORAGE) importMedia.setOnPreferenceClickListener(p -> {
+                startActivity(new Intent(this, LegacyMediaImportActivity.class)); return true;
+            });
+            else {
+                android.preference.PreferenceGroup category = (android.preference.PreferenceGroup) mSettingsFragment.findPreference("import_settings_category");
+                if (category != null) category.removePreference(importMedia);
+            }
+        }
+        Preference directUpdater = mSettingsFragment.findPreference(USE_INTERNAL_UPDATER);
+        if (directUpdater != null && eu.siacs.conversations.BuildConfig.PLAY_SCOPED_STORAGE) {
+            directUpdater.setEnabled(false);
+            directUpdater.setSummary(R.string.play_updates_managed);
+        }
         final Preference callNotifications = mSettingsFragment.findPreference("system_call_notifications");
         if (callNotifications != null) callNotifications.setOnPreferenceClickListener(p -> {
             openCallSystemSettings(false); return true;

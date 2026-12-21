@@ -1020,9 +1020,17 @@ public class DatabaseBackend extends SQLiteOpenHelper {
         db.endTransaction();
     }
 
+    public boolean hasStoredMedia() {
+        try (Cursor cursor = getReadableDatabase().rawQuery("SELECT 1 FROM " + Message.TABLENAME
+                + " WHERE type IN (1,2,5) AND " + Message.RELATIVE_FILE_PATH + " IS NOT NULL AND "
+                + Message.DELETED + "=0 LIMIT 1", null)) {
+            return cursor.moveToFirst();
+        }
+    }
+
     public List<FilePathInfo> getFilePathInfo() {
         final SQLiteDatabase db = this.getReadableDatabase();
-        final Cursor cursor = db.query(Message.TABLENAME, new String[]{Message.UUID, Message.RELATIVE_FILE_PATH, Message.DELETED}, "type in (1,2,5) and " + Message.RELATIVE_FILE_PATH + " is not null", null, null, null, null);
+        final Cursor cursor = db.query(Message.TABLENAME, new String[]{Message.UUID, Message.RELATIVE_FILE_PATH, Message.FILE_DELETED}, "type in (1,2,5) and " + Message.RELATIVE_FILE_PATH + " is not null", null, null, null, null);
         final List<FilePathInfo> list = new ArrayList<>();
         while (cursor != null && cursor.moveToNext()) {
             list.add(new FilePathInfo(cursor.getString(0), cursor.getString(1), cursor.getInt(2) > 0));

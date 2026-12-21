@@ -25,12 +25,17 @@ public abstract class ConversationsFileObserver {
     private static final int MASK = FileObserver.DELETE | FileObserver.MOVED_FROM | FileObserver.CREATE;
 
 
-    private final String path;
+    private String path;
     private final List<SingleFileObserver> mObservers = new ArrayList<>();
     private final AtomicBoolean shouldStop = new AtomicBoolean(true);
 
     protected ConversationsFileObserver(String path) {
         this.path = path;
+    }
+
+    public synchronized void setRootPath(File directory) {
+        stopWatching();
+        path = directory.getAbsolutePath();
     }
 
     public void startWatching() {
@@ -58,7 +63,7 @@ public abstract class ConversationsFileObserver {
                 }
                 if (file.isDirectory() && file.getName().charAt(0) != '.') {
                     final String currentPath = file.getAbsolutePath();
-                    if (depth(file) <= 8 && !stack.contains(currentPath) && !observing(file)) {
+                    if (depth(file) <= (eu.siacs.conversations.BuildConfig.PLAY_SCOPED_STORAGE ? depth(new File(this.path)) + 8 : 8) && !stack.contains(currentPath) && !observing(file)) {
                         stack.push(currentPath);
                     }
                 }

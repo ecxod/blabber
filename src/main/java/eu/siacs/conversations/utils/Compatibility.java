@@ -52,6 +52,7 @@ public class Compatibility {
     );
 
     public static boolean hasStoragePermission(Context context) {
+        if (eu.siacs.conversations.BuildConfig.PLAY_SCOPED_STORAGE) return true;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && Environment.isExternalStorageManager()) {
             return true;
         }

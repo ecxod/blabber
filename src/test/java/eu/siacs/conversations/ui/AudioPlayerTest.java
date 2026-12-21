@@ -181,6 +181,11 @@ public class AudioPlayerTest {
         button.performClick();
         assertTrue(players.isEmpty());
         assertNull(Shadows.shadowOf(activity).getLastRequestedPermission());
+        if (eu.siacs.conversations.BuildConfig.PLAY_SCOPED_STORAGE) {
+            assertEquals(activity.getString(R.string.media_file_unavailable), ShadowToast.getTextOfLatestToast());
+            assertNull(Shadows.shadowOf(activity).getNextStartedActivityForResult());
+            return;
+        }
         android.app.Dialog dialog = ShadowAlertDialog.getLatestDialog();
         ((androidx.appcompat.app.AlertDialog) dialog).getButton(
                 androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).performClick();

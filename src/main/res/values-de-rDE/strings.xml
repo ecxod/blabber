@@ -1223,4 +1223,18 @@
     <string name="pref_system_call_notifications_summary">Benachrichtigungen, Ton und die Kategorie Anrufe in Android erlauben</string>
     <string name="pref_system_fullscreen_calls">Eingehende Anrufe im Vollbild</string>
     <string name="pref_system_fullscreen_calls_summary">Android erlauben, eingehende Anrufe über dem Sperrbildschirm anzuzeigen</string>
+    <string name="media_file_unavailable">Diese Datei ist nicht verfügbar. Bitte erneut herunterladen oder auswählen.</string>
+    <string name="legacy_media_import_title">Bisherige Medien übernehmen</string>
+    <string name="legacy_media_import_description">Wähle den Medienordner deiner bisherigen Blabber-Version. Die Dateien werden kopiert; die Originale bleiben unverändert.</string>
+    <string name="legacy_media_import_offer">Diese Version verwendet einen eigenen Medienordner. Du kannst vorhandene Fotos, Videos, Sprachnachrichten und Dateien jetzt übernehmen oder später in den Einstellungen.</string>
+    <string name="legacy_media_select_folder">Medienordner auswählen</string>
+    <string name="legacy_media_import_running">Medien werden übernommen… Die Originaldateien bleiben unverändert.</string>
+    <string name="legacy_media_import_done">%1$d Dateien übernommen. Die Originale bleiben unverändert.</string>
+    <string name="legacy_media_import_failed">Die Übernahme konnte nicht abgeschlossen werden. Originale und vorhandene Dateien wurden erhalten. Wähle zum erneuten Versuch den bisherigen Blabber-Medienordner.</string>
+    <string name="media_export_title">Datei speichern</string>
+    <string name="media_export_choose_destination">Wähle, wo diese Datei gespeichert werden soll.</string>
+    <string name="media_export_running">Datei wird gespeichert…</string>
+    <string name="media_export_done">Datei gespeichert.</string>
+    <string name="media_export_failed">Die Datei konnte nicht gespeichert werden.</string>
+    <string name="play_updates_managed">Diese Version erhält Updates über Google Play.</string>
 </resources>

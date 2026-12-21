@@ -24,18 +24,22 @@ The Git debug variant can be built with:
 
 The APK is written below `build/outputs/apk/git/debug/`.
 
-For an internal Google Play test without Firebase push, build the Git variant
+For Google Play tests and production without Firebase push, build the Git variant
 as an Android App Bundle with Java 21 (required by the Android 16 unit tests):
 
 ```bash
-./gradlew -PplayInternalTest=true bundleGitRelease
-./gradlew testGitDebugUnitTest lintGitDebug
+./gradlew -PplayInternalTest=true -PplayScopedStorage=true bundleGitRelease
+./gradlew -PplayScopedStorage=true testGitDebugUnitTest lintGitDebug
 ```
 
 The bundle is written below `build/outputs/bundle/gitRelease/`. Sign it with the
-deployment keystore before uploading. The property raises the minimum SDK to
+deployment keystore before uploading. `playInternalTest` raises the minimum SDK to
 API 24 to satisfy the enabled Play automatic protection requirement; builds
-without the property retain API 23. Both variants compile and target API 36.
+without that property retain API 23. `playScopedStorage` uses app-owned media
+storage and Android document pickers, removes all-files access, and routes app
+updates through Google Play. Existing shared media can be copied into the new
+folder from Settings; original files are preserved. Direct-download Git builds
+keep their existing storage behavior. All variants compile and target API 36.
 Release builds always run R8 and produce `build/outputs/mapping/gitRelease/mapping.txt`,
 also embedded in the bundle for Play crash reports. Native symbol extraction is
 enabled at `SYMBOL_TABLE` level; the prebuilt WebRTC, Conscrypt and GIF libraries

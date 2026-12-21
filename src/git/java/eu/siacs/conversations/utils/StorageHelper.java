@@ -5,6 +5,7 @@ import static eu.siacs.conversations.persistance.FileBackend.STORAGE_INDEX;
 
 import android.content.Context;
 import android.os.Environment;
+import eu.siacs.conversations.BuildConfig;
 
 import androidx.annotation.Nullable;
 
@@ -38,11 +39,13 @@ public class StorageHelper {
         } else if (app != null && (app.equalsIgnoreCase("Pix-Art Messenger"))) {
             return Environment.getExternalStorageDirectory().getAbsolutePath() + File.separator + app + File.separator + "Database" + File.separator;
         } else {
+            if (BuildConfig.PLAY_SCOPED_STORAGE) return ScopedStorage.exportDirectory("Database").getAbsolutePath() + File.separator;
             return Environment.getExternalStorageDirectory().getAbsolutePath() + File.separator + APP_DIRECTORY + File.separator + "Database" + File.separator;
         }
     }
 
     private static String getData(Context context, String APP_DIRECTORY, String type) {
+        if (BuildConfig.PLAY_SCOPED_STORAGE) return ScopedStorage.mediaRoot(context).getAbsolutePath() + File.separator;
         return Environment.getExternalStorageDirectory().getAbsolutePath() + File.separator + APP_DIRECTORY + File.separator + "Media" + File.separator;
     }
 
@@ -67,10 +70,12 @@ public class StorageHelper {
     }
 
     public static String getAppUpdateDirectory() {
+        if (BuildConfig.PLAY_SCOPED_STORAGE) return ScopedStorage.exportDirectory("Update").getAbsolutePath() + File.separator;
         return Environment.getExternalStorageDirectory().getAbsolutePath() + File.separator + APP_DIRECTORY + File.separator + "Update" + File.separator;
     }
 
     public static String getAppLogsDirectory() {
+        if (BuildConfig.PLAY_SCOPED_STORAGE) return ScopedStorage.exportDirectory("Chats").getAbsolutePath() + File.separator;
         return Environment.getExternalStorageDirectory().getAbsolutePath() + File.separator + APP_DIRECTORY + File.separator + "Chats" + File.separator;
     }
 
