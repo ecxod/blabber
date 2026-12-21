@@ -65,6 +65,25 @@ public class ScopedStorageTest {
         assertSame(missing, ScopedStorage.resolve(app, missing));
     }
 
+    @Test public void revokedLegacyAccessAndSdcardAliasesStillResolveTheImportedCopy() throws Exception {
+        File imported=new File(ScopedStorage.mediaRoot(app), "blabber.im Audios/old.m4a");
+        assertTrue(imported.getParentFile().isDirectory() || imported.getParentFile().mkdirs());
+        Files.write(imported.toPath(), new byte[]{7});
+        File denied=new File(ScopedStorage.legacyRoot(), "blabber.im Audios/old.m4a") {
+            @Override public String getCanonicalPath() throws java.io.IOException { throw new java.io.IOException("Legacy access revoked"); }
+        };
+        assertEquals(BuildConfig.PLAY_SCOPED_STORAGE ? imported : denied, ScopedStorage.resolve(app, denied));
+        File alias=new File("/sdcard/blabber.im/Media/blabber.im Audios/old.m4a");
+        assertEquals(BuildConfig.PLAY_SCOPED_STORAGE ? imported : alias, ScopedStorage.resolve(app, alias));
+    }
+
+    @Test public void malformedLegacyReferencesCannotEscapeTheMediaFolder() throws Exception {
+        File outside=new File(ScopedStorage.mediaRoot(app).getParentFile(), "outside.m4a");
+        Files.write(outside.toPath(), new byte[]{9});
+        File invalid=new File(ScopedStorage.legacyRoot(), "../outside.m4a");
+        assertSame(invalid, ScopedStorage.resolve(app, invalid));
+    }
+
     @Test public void privateMediaStillSupportsPlaybackAndSharing() throws Exception {
         FileBackend.STORAGE_INDEX.set(1);
         File voice = new File(StorageHelper.getConversationsDirectory(app, "Audios"), "private.m4a");

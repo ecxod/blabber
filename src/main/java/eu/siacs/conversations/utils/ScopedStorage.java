@@ -38,19 +38,37 @@ public final class ScopedStorage {
         if (!BuildConfig.PLAY_SCOPED_STORAGE || file == null) return file;
         File currentRoot = StorageHelper.getConversationsDirectory(context, "null");
         try {
-            String legacy = legacyRoot().getCanonicalPath() + File.separator;
-            String current = currentRoot.getCanonicalPath() + File.separator;
-            String path = file.getCanonicalPath();
+            String legacy = legacyRoot().getAbsolutePath() + File.separator;
+            String current = currentRoot.getAbsolutePath() + File.separator;
+            // Revoked shared-storage access must not prevent resolving a reference
+            // to a readable imported copy. Only canonicalize the app-owned target.
+            String path = file.getAbsolutePath();
+            for (String alias : new String[]{"/sdcard/", "/storage/self/primary/"}) {
+                if (path.startsWith(alias)) path = Environment.getExternalStorageDirectory().getAbsolutePath()
+                        + File.separator + path.substring(alias.length());
+            }
             if (path.startsWith(legacy)) {
-                File imported = new File(currentRoot, path.substring(legacy.length()));
-                if (imported.isFile() && imported.canRead()) return imported;
+                String relative = path.substring(legacy.length());
+                if (!safeRelativePath(relative)) return file;
+                File imported = new File(currentRoot, relative);
+                if (imported.isFile() && imported.canRead()
+                        && imported.getCanonicalPath().startsWith(currentRoot.getCanonicalPath() + File.separator)) return imported;
             } else if (path.startsWith(current) && !file.exists()) {
-                File previous = new File(legacyRoot(), path.substring(current.length()));
+                String relative = path.substring(current.length());
+                if (!safeRelativePath(relative)) return file;
+                File previous = new File(legacyRoot(), relative);
                 if (previous.isFile() && previous.canRead()) return previous;
             }
         } catch (IOException ignored) {
             // A missing file stays missing; callers retain their normal retry/error handling.
         }
         return file;
+    }
+    private static boolean safeRelativePath(String path) {
+        if (path.isEmpty()) return false;
+        for (String segment : path.split("/", -1)) {
+            if (segment.isEmpty() || segment.equals(".") || segment.equals("..")) return false;
+        }
+        return true;
     }
 }
