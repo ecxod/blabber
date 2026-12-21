@@ -1,0 +1,1 @@
+Blabber for Android: chats, photos, videos, voice messages, and audio and video calls on the open XMPP network. Media previews with Standard/HD selection, emoji reactions, and modern incoming call notifications. Updated native libraries for devices using 16 KB memory pages.
