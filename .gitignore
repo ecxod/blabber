@@ -37,6 +37,9 @@ proguard/
 # Log Files
 *.log
 
+# Host-side release verification tools
+__pycache__/
+
 *.iml
 .idea
 

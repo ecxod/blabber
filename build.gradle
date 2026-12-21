@@ -90,8 +90,9 @@ dependencies {
     implementation 'com.googlecode.ez-vcard:ez-vcard:0.11.3'
     implementation 'org.jxmpp:jxmpp-jid:1.0.2'
     implementation 'org.hsluv:hsluv:0.2'
-    implementation 'org.conscrypt:conscrypt-android:2.5.2'
-    implementation 'pl.droidsonroids.gif:android-gif-drawable:1.2.25'
+    // These native artifacts support 16 KB pages required for Google Play.
+    implementation 'org.conscrypt:conscrypt-android:2.10.0'
+    implementation 'pl.droidsonroids.gif:android-gif-drawable:1.2.34'
     implementation 'me.drakeet.support:toastcompat:1.1.0'
     implementation 'com.leinardi.android:speed-dial:3.3.0'
     implementation 'com.squareup.picasso:picasso:2.8'
@@ -104,11 +105,11 @@ dependencies {
     implementation 'io.sentry:sentry-android-core:8.38.0'
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.16'
-    testImplementation 'org.conscrypt:conscrypt-openjdk-uber:2.5.2'
+    testImplementation 'org.conscrypt:conscrypt-openjdk-uber:2.10.0'
     implementation 'com.otaliastudios:transcoder:0.9.1' // 0.10.4 seems to be buggy
     implementation project(':libs:AXML')
     //implementation 'ch.threema:webrtc-android:100.0.0' // has missing codecs
-    implementation 'com.dafruits:webrtc:105.0.1'
+    implementation 'com.dafruits:webrtc:123.0.0'
 }
 
 ext {
@@ -130,8 +131,8 @@ android {
         minSdkVersion(playInternalTest ? 24 : 23)
         targetSdkVersion 36
 
-        versionCode 356
-        versionName "3.1.11"
+        versionCode 357
+        versionName "3.1.12"
         //resConfigs "en"
 
         archivesBaseName = "Blabber-$versionName"
