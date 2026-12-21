@@ -1,9 +1,11 @@
 # Google Play: Blabber 3.1.15 (360)
 
-Build 360 ist für den internen Test und den anschließenden Produktionsentwurf
-vorbereitet. Release-Build, vollständige Tests beider Speicherprofile, Signierung
-und Upload stehen zu diesem Quellstand noch aus. Die öffentliche Einreichung
-folgt nach erfolgreichem Gerätetest und fertiger Vordergrunddienst-Erklärung.
+Build 360 wurde am 21. Dezember 2026 im internen Test veröffentlicht und ersetzt
+Build 359 im Produktionsentwurf. Google bestätigt intern
+`RELEASE_LIFECYCLE_STATE_PUBLISHED` und für Production
+`RELEASE_LIFECYCLE_STATE_DRAFT`. Der vollständige Anruftest und die
+Vordergrunddienst-Erklärung samt Demonstrationsvideos stehen noch aus; die
+öffentliche Store-Einreichung ist deshalb noch nicht erfolgt.
 
 ## Video-Kompatibilität zwischen iPhone und Android
 
@@ -77,8 +79,21 @@ Direkte Git-Downloads behalten ihre bisherige Speicher- und Update-Auswahl.
 Die neuen Regressionstests prüfen die FID-Normalisierung sowie eine echte
 SDP/Jingle-XML/SDP-Rundreise mit unveränderten Quellen, Codec- und
 Transportangaben. Build 359 wurde nicht öffentlich eingereicht. Der Release-Build
-360 wird nach Abschluss der Tests mit Prüfsummen, Binär-Quellstand und nativer
-16-KB-ELF-/APK-Prüfung dokumentiert.
+360 ist signiert und geprüft:
+
+- Jeweils 78 Tests im Play- und Direkt-Profil bestanden, ohne Fehler oder
+  übersprungene Tests.
+- Alle 2.026 Dateien des Binär-Quellstands wurden mit obsi per SHA-256 verglichen.
+- Alle drei ARM64-Bibliotheken bestehen die 16-KB-ELF-Prüfung, das erzeugte APK
+  die 16-KB-ZIP-Ausrichtungsprüfung.
+- R8-Zuordnungsdatei und Emoji-Katalog sind im Bundle enthalten.
+- 150 bestehende Lint-Fehler, keine zusätzlichen Fehler; keine NewApi- oder
+  MissingPermission-Fehler.
+
+Binär-Quellstand: `abaaa6cf122fc155f76f9065ef197843145683c8`.
+
+Signiertes AAB, SHA-256:
+`5925324cd6dc39fb46ae38e2e03d0bf3fbb09495ce0efa690704bdced3ac00ba`.
 
 In der Play Console sind Länder/Regionen und die Vollbild-Anruferklärung bereits
 gespeichert. Aktuell blockiert die Vordergrunddienst-Erklärung samt tatsächlichen

@@ -1,0 +1,4 @@
+Improves video calls between iPhone and Android and prevents calls from failing after answering.
+Corrected STUN server addresses and native Android incoming-call presentation without duplicate windows.
+App-owned media storage with import of existing media through the Android folder picker and file export.
+Improved media previews, playback and reactions; Android 16 and 16 KB page-size support.

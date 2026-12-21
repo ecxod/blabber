@@ -1,0 +1,4 @@
+Verbessert Videoanrufe zwischen iPhone und Android und verhindert einen Abbruch nach der Annahme.
+Korrigierte STUN-Server-Adressen und native Android-Anrufanzeige ohne doppeltes Fenster.
+App-eigener Medienspeicher mit Übernahme älterer Medien über die Android-Ordnerauswahl sowie Dateiexport.
+Optimierte Medienvorschau, Wiedergabe und Reaktionen; Unterstützung für Android 16 und 16-KB-Speicherseiten.
