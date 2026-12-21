@@ -1,9 +1,10 @@
 # Google Play: Blabber 3.1.13 (358)
 
-Diese Version bereitet die erste öffentliche Google-Play-Freigabe vor. Der
-Produktionsrelease bleibt bis zum Abschluss der Berechtigungserklärungen und
-der Store-Prüfung ein Entwurf. Interne Tester können die bisher veröffentlichten
-Testversionen weiter verwenden.
+Build 358 wurde am 21. Dezember 2026 im internen Google-Play-Test veröffentlicht
+und als Produktionsentwurf gespeichert. Google bestätigte intern
+`RELEASE_LIFECYCLE_STATE_PUBLISHED` und für Production
+`RELEASE_LIFECYCLE_STATE_DRAFT`. Die erste öffentliche Einreichung steht noch aus: Für
+die Vordergrunddienst-Erklärung werden die Demonstrationsvideos vervollständigt.
 
 ## Verhalten der Play-Version
 
@@ -42,6 +43,22 @@ für Echounterdrückung verwendet die öffentliche JavaAudioDeviceModule-API.
 im fertigen Bundle. Zusätzlich wird das APK mit `zipalign -c -P 16 4` geprüft.
 
 Die Release-Artefakte enthalten Prüfsummen, den Quellstand und `validation.json`.
+
+- Jeweils 64 Tests für das Play- und das Direkt-Profil bestanden, ohne Fehler
+  oder übersprungene Tests.
+- Alle 2.014 Dateien des Binär-Quellstands wurden zwischen Workspace und obsi
+  per SHA-256 verglichen.
+- Alle drei verpackten ARM64-Bibliotheken bestehen die 16-KB-ELF-Prüfung; das
+  erzeugte APK besteht zusätzlich die 16-KB-ZIP-Ausrichtungsprüfung.
+- R8-Zuordnungsdatei und Emoji-Katalog sind im Bundle enthalten.
+- 150 bestehende Lint-Fehler, keine zusätzlichen Fehler; keine NewApi- oder
+  MissingPermission-Fehler.
+
+Binär-Quellstand: `0440ef4e160412c4bd936ef64a051d338f9943b2`.
+
+Signiertes AAB, SHA-256:
+`44d654ecb4b606d4ddc65f13940c3708ce484a3403b873c055b30bec04317c88`.
+
 Die funktionalen Tests prüfen unter anderem Medienimport, unveränderte
 Quelldateien, Konflikte, Abbruch, unvollständige Dateien, Dateipfade,
 Kamera-/Freigabe-URIs, Audio-Wiedergabe und die getrennten Systemaktionen zum
@@ -55,8 +72,7 @@ zusätzlichen Änderungen aus Build 358 steht noch aus. Ein Gerät mit nativen
 
 ## Store-Status
 
-Build 357 wurde am 21. Dezember 2026 intern veröffentlicht und als
-Produktionsentwurf gespeichert. Die Play-API erlaubt bei dieser noch nicht
+Der vorherige Produktionsentwurf mit Build 357 wurde durch Build 358 ersetzt. Die Play-API erlaubt bei dieser noch nicht
 öffentlich freigegebenen App nur Produktionsentwürfe; die erste Einreichung
 muss in der Play Console erfolgen. Die Console ist für die Freigabe zugänglich.
 Länder/Regionen und die Erklärung zur Vollbild-Anrufanzeige wurden dort bereits
