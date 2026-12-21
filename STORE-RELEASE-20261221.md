@@ -62,8 +62,8 @@ Die Release-Artefakte enthalten Prüfsummen, den Quellstand und `validation.json
 
 - Jeweils 70 Tests für das Play- und das Direkt-Profil bestanden, ohne Fehler
   oder übersprungene Tests.
-- Alle 2.014 Dateien des Binär-Quellstands wurden zwischen Workspace und obsi
-  per SHA-256 verglichen.
+- Der Binär-Quellstand wird vor der Veröffentlichung vollständig zwischen
+  Workspace und obsi per SHA-256 verglichen.
 - Alle drei verpackten ARM64-Bibliotheken bestehen die 16-KB-ELF-Prüfung; das
   erzeugte APK besteht zusätzlich die 16-KB-ZIP-Ausrichtungsprüfung.
 - R8-Zuordnungsdatei und Emoji-Katalog sind im Bundle enthalten.

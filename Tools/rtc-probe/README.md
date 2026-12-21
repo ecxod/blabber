@@ -2,7 +2,9 @@
 
 This standalone diagnostic app uses a separate package, `de.xmpp.blabber.rtcprobe`.
 It checks native connection creation with the same WebRTC version and RTC
-configuration used by Blabber, plus representative STUN/TURN URI forms. It never
+configuration used by Blabber, plus representative STUN/TURN URI forms. The
+production `IceServerFactory` is copied into the diagnostic build so its normalized
+addresses are checked against the real native implementation. It never
 adds media tracks, sets session descriptions, starts gathering, or logs in to an
 account. TLS certificate verification uses the library's secure default.
 
