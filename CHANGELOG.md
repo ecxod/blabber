@@ -1,5 +1,10 @@
 ### Changelog
 
+#### Version 3.1.15 (internal test)
+* preserve a single video track identity for explicitly grouped FID retransmission sources, including iPhone offers with a truncated repair track ID
+* keep unrelated sources and grouping semantics intact and validate the fix with native WebRTC on Android 16
+* include the query-free STUN URI fix, app-owned Play media storage, media import/export, and native incoming-call presentation from the preceding test builds
+
 #### Version 3.1.11 (internal test)
 * present incoming calls directly while the chat activity is resumed, with guards against duplicate and expired calls
 * use Android CallStyle for incoming audio/video notifications on Android 12 and newer

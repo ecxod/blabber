@@ -17,6 +17,7 @@ dependencies { implementation 'com.dafruits:webrtc:123.0.0' }
 
 tasks.register('copyRtcCompatibilitySource', Copy) {
     from '../../src/main/java/eu/siacs/conversations/xmpp/jingle/IceServerFactory.java'
+    from '../../src/main/java/eu/siacs/conversations/xmpp/jingle/RtpSourceGroups.java'
     into "$buildDir/generated/rtc-source/eu/siacs/conversations/xmpp/jingle"
 }
 tasks.named('preBuild').configure { dependsOn 'copyRtcCompatibilitySource' }

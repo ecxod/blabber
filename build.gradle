@@ -133,8 +133,8 @@ android {
         minSdkVersion(playInternalTest ? 24 : 23)
         targetSdkVersion 36
 
-        versionCode 359
-        versionName "3.1.14"
+        versionCode 360
+        versionName "3.1.15"
         //resConfigs "en"
 
         archivesBaseName = "Blabber-$versionName"

@@ -10,8 +10,11 @@ import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.ImmutableList;
 
 import java.util.List;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 
 import eu.siacs.conversations.Config;
 import eu.siacs.conversations.xml.Namespace;
@@ -223,6 +226,7 @@ public class SessionDescription {
                 mediaAttributes.put("extmap-allow-mixed", "");
             }
 
+            final List<List<String>> fidGroups = new ArrayList<>();
             for (final RtpDescription.SourceGroup sourceGroup : description.getSourceGroups()) {
                 final String semantics = sourceGroup.getSemantics();
                 final List<String> groups = sourceGroup.getSsrcs();
@@ -234,12 +238,36 @@ public class SessionDescription {
                     throw new IllegalArgumentException("A SSRC group is missing SSRC ids");
                 }
                 mediaAttributes.put("ssrc-group", String.format("%s %s", semantics, Joiner.on(' ').join(groups)));
+                if ("FID".equals(semantics)) fidGroups.add(groups);
             }
+            final Map<String, String> sourceMsids = new LinkedHashMap<>();
             for (final RtpDescription.Source source : description.getSources()) {
+                int msidCount = 0;
+                String msid = null;
+                for (final RtpDescription.Source.Parameter parameter : source.getParameters()) {
+                    if ("msid".equals(parameter.getParameterName())) {
+                        msidCount++;
+                        msid = parameter.getParameterValue();
+                    }
+                }
+                // Multiple identities must retain native validation rather than
+                // choosing one of them as the retransmission group's authority.
+                if (msidCount <= 1) sourceMsids.put(source.getSsrcId(), msid);
+            }
+            final Map<String, String> normalizedMsids = RtpSourceGroups.normalizeFidMsids(sourceMsids, fidGroups);
+            for (final RtpDescription.Source source : description.getSources()) {
+                boolean hasMsid = false;
                 for (final RtpDescription.Source.Parameter parameter : source.getParameters()) {
                     final String id = source.getSsrcId();
                     final String parameterName = parameter.getParameterName();
-                    final String parameterValue = parameter.getParameterValue();
+                    final String parameterValue;
+                    if ("msid".equals(parameterName)) {
+                        hasMsid = true;
+                        parameterValue = Objects.equals(sourceMsids.get(id), normalizedMsids.get(id))
+                                ? parameter.getParameterValue() : normalizedMsids.get(id);
+                    } else {
+                        parameterValue = parameter.getParameterValue();
+                    }
                     if (Strings.isNullOrEmpty(id)) {
                         throw new IllegalArgumentException("A source specific media attribute is missing the id");
                     }
@@ -251,6 +279,9 @@ public class SessionDescription {
                         throw new IllegalArgumentException("A source specific media attribute is missing its value");
                     }
                     mediaAttributes.put("ssrc", id + " " + parameterName + ":" + parameterValue);
+                }
+                if (!hasMsid && normalizedMsids.get(source.getSsrcId()) != null) {
+                    mediaAttributes.put("ssrc", source.getSsrcId() + " msid:" + normalizedMsids.get(source.getSsrcId()));
                 }
             }
 
