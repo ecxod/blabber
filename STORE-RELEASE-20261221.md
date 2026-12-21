@@ -3,9 +3,10 @@
 Build 360 wurde am 21. Dezember 2026 im internen Test veröffentlicht und ersetzt
 Build 359 im Produktionsentwurf. Google bestätigt intern
 `RELEASE_LIFECYCLE_STATE_PUBLISHED` und für Production
-`RELEASE_LIFECYCLE_STATE_DRAFT`. Der vollständige Anruftest und die
-Vordergrunddienst-Erklärung samt Demonstrationsvideos stehen noch aus; die
-öffentliche Store-Einreichung ist deshalb noch nicht erfolgt.
+`RELEASE_LIFECYCLE_STATE_IN_REVIEW`. Am 2026-12-21 um 13:37:35 UTC
+wurde der vollständige Produktionsrelease mit 13 Änderungen über die Play
+Console zur Prüfung gesendet. Die verwaltete Veröffentlichung ist ausgeschaltet;
+nach Googles Freigabe erfolgt die reguläre Veröffentlichung automatisch.
 
 ## Video-Kompatibilität zwischen iPhone und Android
 
@@ -19,7 +20,7 @@ Spurkennungen für die primäre Videoquelle und ihre ausdrücklich durch FID
 zugeordnete Wiederholungsquelle. Bei der Wiederholungsquelle fehlte das letzte
 Zeichen. Der iPhone-SDK-Parser Martin 3.2.4 entfernt mit `dropLast(2)` neben dem
 abschließenden CRLF auch das letzte Zeichen der letzten SDP-Zeile. Der
-Producer-Fix ist im iPhone-Projekt für Build 149 vorbereitet.
+Producer-Fix ist in iPhone 7.7.1 (149) enthalten und am Gerät bestätigt.
 
 Android verwendet für eine eindeutig zugeordnete FID-Wiederholungsquelle die
 Spurkennung ihrer primären Quelle. So bleiben bereits ausgelieferte iPhones
@@ -95,11 +96,27 @@ Binär-Quellstand: `abaaa6cf122fc155f76f9065ef197843145683c8`.
 Signiertes AAB, SHA-256:
 `5925324cd6dc39fb46ae38e2e03d0bf3fbb09495ce0efa690704bdced3ac00ba`.
 
-In der Play Console sind Länder/Regionen und die Vollbild-Anruferklärung bereits
-gespeichert. Aktuell blockiert die Vordergrunddienst-Erklärung samt tatsächlichen
-Demonstrationsvideos die erste öffentliche Einreichung. Die Erklärung betrifft
-Kamera, Mikrofon, lokalen Backup-Import/-Export und die dauerhafte
-XMPP-Verbindung. Unbearbeitete Aufnahmen, API-Journale und Zugangsdaten werden
-nicht als Release-Artefakte veröffentlicht.
+Reale Gerätetests bestätigten Videoanrufe von iPhone 148 und 149 zu Android
+360. Für den älteren iPhone-Build bestätigte der Nutzer Bild und Ton; der neue
+Build bestätigte zusätzlich die korrigierten, identischen FID-Spurkennungen auf
+dem Übertragungsweg. Beim Minimieren blieb der Anruf im Bildfenster aktiv; über
+die Android-Anrufbenachrichtigung wurde derselbe Anruf wieder geöffnet und beendet.
+Eine lokale Backup-Erstellung wurde über die Oberfläche gestartet und von der
+Erfolgsbenachrichtigung bestätigt. Vorhandene Sicherungen blieben erhalten.
+
+Die Erklärungen für Vollbild-Anrufe, Kamera, Mikrofon, lokalen Backup-Import/-Export
+und die dauerhafte XMPP-Verbindung sind gespeichert. Zwei ohne Ton aufgenommene,
+auf persönliche Angaben und Kamerabilder geprüfte Demovideos sind für Google
+frei erreichbar. HTTPS-Zugriff, MP4-Inhaltstyp und HTTP-Range wurden geprüft;
+unbearbeitete Aufnahmen wurden nicht hochgeladen. Die Videobearbeitung beschneidet
+Kameravorschauen, verdeckt persönliche Angaben und hält einen kurzen statischen
+Ausschnitt zur besseren Lesbarkeit. Diese Bearbeitung ist im Video bzw. auf der
+Prüfseite erklärt.
+
+Google bestätigt für Build 360 im Produktions-Track
+`RELEASE_LIFECYCLE_STATE_IN_REVIEW`. Der Roll-out ist vollständig vorbereitet:
+177 Länder/Regionen und „Rest der Welt“. Die Standardbeschreibung ist englisch,
+die App-Kategorie Kommunikation. Eine Einreichung ist noch keine Freigabe.
+API-Journale und Zugangsdaten bleiben außerhalb des Repositories.
 
 [Interner Testlink](https://play.google.com/apps/internaltest/4699749040927697467).
