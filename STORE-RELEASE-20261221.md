@@ -1,9 +1,11 @@
 # Google Play: Blabber 3.1.14 (359)
 
-Build 359 behebt einen beim Gerätetest von Build 358 gefundenen Fehler der
-Anrufinitialisierung. Die öffentliche Einreichung bleibt bis zum Abschluss der
-Gerätetests und Vordergrunddienst-Erklärung offen. Intern ist derzeit noch
-Build 358 veröffentlicht; er wird durch diesen korrigierten Build ersetzt.
+Build 359 wurde am 21. Dezember 2026 im internen Google-Play-Test veröffentlicht
+und als Produktionsentwurf gespeichert. Google bestätigte intern
+`RELEASE_LIFECYCLE_STATE_PUBLISHED` und für Production
+`RELEASE_LIFECYCLE_STATE_DRAFT`. Er ersetzt den beim Gerätetest fehlgeschlagenen
+Build 358. Die öffentliche Einreichung bleibt bis zum Abschluss der vollständigen
+Gerätetests und Vordergrunddienst-Erklärung offen.
 
 ## Anrufinitialisierung
 
@@ -16,6 +18,11 @@ Relay-Zugangsdaten werden ausgeschlossen. Verschlüsselte STUN-Dienste werden da
 umgeschrieben. TURN/TLS behält sein verschlüsseltes URI-Schema und
 verifiziert Serverzertifikate. Relay-Zugangsdaten und Discovery-Antworten werden
 nicht mehr in das Diagnoseprotokoll geschrieben.
+
+Derselbe URI-Fehler wurde im iPhone-Projekt bereits am 6. Dezember 2026 in
+[Commit 6359da0](https://github.com/ecxod/blabber-ios/commit/6359da0) behoben. Diese
+Korrektur ist im Quellstand von iPhone-Build 148 enthalten und wird nun für
+Android durch einen eigenen Builder und native Regressionstests abgesichert.
 
 `Tools/rtc-probe` prüft die tatsächliche native Bibliothek auf einem getrennten
 Diagnose-Paket ohne Konten oder Medien-Tracks. Der Test reproduzierte den alten
@@ -62,16 +69,18 @@ Die Release-Artefakte enthalten Prüfsummen, den Quellstand und `validation.json
 
 - Jeweils 70 Tests für das Play- und das Direkt-Profil bestanden, ohne Fehler
   oder übersprungene Tests.
-- Der Binär-Quellstand wird vor der Veröffentlichung vollständig zwischen
-  Workspace und obsi per SHA-256 verglichen.
+- Alle 2.023 Dateien des Binär-Quellstands wurden zwischen Workspace und obsi
+  per SHA-256 verglichen.
 - Alle drei verpackten ARM64-Bibliotheken bestehen die 16-KB-ELF-Prüfung; das
   erzeugte APK besteht zusätzlich die 16-KB-ZIP-Ausrichtungsprüfung.
 - R8-Zuordnungsdatei und Emoji-Katalog sind im Bundle enthalten.
 - 150 bestehende Lint-Fehler, keine zusätzlichen Fehler; keine NewApi- oder
   MissingPermission-Fehler.
 
-Der neue Binär-Quellstand und die Prüfsumme werden nach dem signierten Build
-zusammen mit den Release-Artefakten dokumentiert.
+Binär-Quellstand: `e94e4fe58528a6964656b6eb697ee6e13b2591df`.
+
+Signiertes AAB, SHA-256:
+`11547516f4f33f81a60286995afb14c9abca72e77e13b3b81d3ea55db5518785`.
 
 Die funktionalen Tests prüfen unter anderem Medienimport, unveränderte
 Quelldateien, Konflikte, Abbruch, unvollständige Dateien, Dateipfade,
@@ -85,9 +94,9 @@ Android-Tablet sowie Videoanrufe von Android zum iPhone. Die vollständigen Audi
 
 ## Store-Status
 
-Build 358 ist intern veröffentlicht und als Produktionsentwurf gespeichert.
-Sein Gerätetest zeigte den Initialisierungsfehler; Build 358 wird nicht öffentlich
-eingereicht. Der neue Produktionsentwurf wird Build 359 verwenden. Die Play-API erlaubt bei dieser noch nicht
+Build 359 ist intern veröffentlicht und als Produktionsentwurf gespeichert.
+Der Gerätetest von Build 358 zeigte den Initialisierungsfehler; Build 358 wird
+nicht öffentlich eingereicht. Die Play-API erlaubt bei dieser noch nicht
 öffentlich freigegebenen App nur Produktionsentwürfe; die erste Einreichung
 muss in der Play Console erfolgen. Die Console ist für die Freigabe zugänglich.
 Länder/Regionen und die Erklärung zur Vollbild-Anrufanzeige wurden dort bereits
