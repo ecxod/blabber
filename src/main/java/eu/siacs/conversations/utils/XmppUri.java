@@ -145,16 +145,17 @@ public class XmppUri {
         final String scheme = uri.getScheme();
         final String host = uri.getHost();
         List<String> segments = uri.getPathSegments();
-        if ("https".equalsIgnoreCase(scheme) && Config.INVITE_DOMAIN.equalsIgnoreCase(host)) {
+        if ("https".equalsIgnoreCase(scheme) && Config.INVITE_DOMAIN.equalsIgnoreCase(host)
+                && segments.size() >= 2 && Arrays.asList("i", "j").contains(segments.get(0))) {
             if (segments.size() >= 2 && segments.get(1).contains("@")) {
-                // sample : https://conversations.im/i/foo@bar.com
+                // sample : https://xmpp.de/i/foo@bar.com
                 try {
                     jid = Jid.ofEscaped(lameUrlDecode(segments.get(1))).toEscapedString();
                 } catch (Exception e) {
                     jid = null;
                 }
             } else if (segments.size() >= 3) {
-                // sample : https://conversations.im/i/foo/bar.com
+                // sample : https://xmpp.de/i/foo/bar.com
                 jid = segments.get(1) + "@" + segments.get(2);
             }
             if (segments.size() > 1 && "j".equalsIgnoreCase(segments.get(0))) {

@@ -1,5 +1,10 @@
 ### Changelog
 
+#### Version 3.1.16 (internal test)
+* generate contact and group invitations on xmpp.de and verify Android App Links for /i/ and /j/ on that domain
+* open the fork's Android privacy policy on xmpp.de
+* restrict HTTPS invitation parsing to the intended invitation paths
+
 #### Version 3.1.15 (internal test)
 * preserve a single video track identity for explicitly grouped FID retransmission sources, including iPhone offers with a truncated repair track ID
 * keep unrelated sources and grouping semantics intact and validate the fix with native WebRTC on Android 16

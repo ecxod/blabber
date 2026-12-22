@@ -9,6 +9,8 @@ This repository is a privacy-focused fork of [kriztan/blabber.im](https://codebe
   internal Play test builds use Android 7.0 (API 24)
 - New-account registration is limited to `xmpp.de`
 - Existing XMPP accounts from any server can be added and used
+- Contact/group invitation links use `https://xmpp.de/i/…` and `/j/…`;
+  the website publishes the Play signing certificate in `/.well-known/assetlinks.json`
 - Location sharing, map display, location permissions, and automatic map-preview requests are removed
 - Sentry error reporting is optional and disabled by default
 - No Sentry DSN is built into the app; users may enter their own HTTPS DSN in Settings
