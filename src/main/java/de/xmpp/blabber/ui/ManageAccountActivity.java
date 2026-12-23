@@ -44,6 +44,7 @@ public class ManageAccountActivity extends XmppActivity implements OnAccountUpda
 
     private static final int REQUEST_IMPORT_BACKUP = 0x63fb;
 
+    private boolean mainNavigationMode;
     protected Account selectedAccount = null;
     protected Jid selectedAccountJid = null;
 
@@ -67,8 +68,8 @@ public class ManageAccountActivity extends XmppActivity implements OnAccountUpda
         }
         ActionBar actionBar = getSupportActionBar();
         if (actionBar != null) {
-            actionBar.setHomeButtonEnabled(this.accountList.size() > 0);
-            actionBar.setDisplayHomeAsUpEnabled(this.accountList.size() > 0);
+            actionBar.setHomeButtonEnabled(!mainNavigationMode && this.accountList.size() > 0);
+            actionBar.setDisplayHomeAsUpEnabled(!mainNavigationMode && this.accountList.size() > 0);
         }
         invalidateOptionsMenu();
         mAccountAdapter.notifyDataSetChanged();
@@ -79,6 +80,7 @@ public class ManageAccountActivity extends XmppActivity implements OnAccountUpda
 
         super.onCreate(savedInstanceState);
 
+        mainNavigationMode = getIntent().getBooleanExtra(FloatingNavigation.EXTRA_ROOT, false);
         setContentView(R.layout.activity_manage_accounts);
         setSupportActionBar(findViewById(R.id.toolbar));
         configureActionBar(getSupportActionBar());
@@ -94,10 +96,19 @@ public class ManageAccountActivity extends XmppActivity implements OnAccountUpda
         }
 
         accountListView = findViewById(R.id.account_list);
-        this.mAccountAdapter = new AccountAdapter(this, accountList);
+        this.mAccountAdapter = new AccountAdapter(this, accountList, !mainNavigationMode);
         accountListView.setAdapter(this.mAccountAdapter);
         accountListView.setOnItemClickListener((arg0, view, position, arg3) -> switchToAccount(accountList.get(position)));
         registerForContextMenu(accountListView);
+        if (mainNavigationMode) {
+            FloatingNavigation.attach(this, R.id.main_nav_you);
+            if (getSupportActionBar() != null) {
+                getSupportActionBar().setTitle(R.string.main_nav_you);
+                getSupportActionBar().setDisplayHomeAsUpEnabled(false);
+            }
+            findViewById(R.id.profile_settings).setVisibility(View.VISIBLE);
+            findViewById(R.id.profile_settings).setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
+        }
     }
 
     @Override

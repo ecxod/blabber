@@ -1,0 +1,8 @@
+<resources>
+    <string name="main_nav_calls">Apeluri</string>
+    <string name="main_nav_chats">Conversații</string>
+    <string name="main_nav_contacts">Contacte</string>
+    <string name="main_nav_you">Tu</string>
+    <string name="main_nav_no_calls">Încă niciun apel</string>
+    <string name="main_nav_call_contact">Apelează %s</string>
+</resources>

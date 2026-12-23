@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/main_nav_calls" android:title="@string/main_nav_calls" android:icon="@drawable/ic_call_white_24dp" />
+    <item android:id="@+id/main_nav_chats" android:title="@string/main_nav_chats" android:icon="@drawable/ic_chat_white_24dp" />
+    <item android:id="@+id/main_nav_contacts" android:title="@string/main_nav_contacts" android:icon="@drawable/ic_contacts_white_24dp" />
+    <item android:id="@+id/main_nav_you" android:title="@string/main_nav_you" android:icon="@drawable/ic_person_white_48dp" />
+</menu>

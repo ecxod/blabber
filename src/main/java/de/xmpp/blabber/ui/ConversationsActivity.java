@@ -144,6 +144,8 @@ public class ConversationsActivity extends XmppActivity implements OnConversatio
     private final PendingItem<Intent> pendingViewIntent = new PendingItem<>();
     private final PendingItem<ActivityResult> postponedActivityResult = new PendingItem<>();
     private ActivityConversationsBinding binding;
+    private FloatingNavigation mainNavigation;
+    private boolean navigationOverviewRequested;
     private boolean mActivityPaused = true;
     private AtomicBoolean mRedirectInProcess = new AtomicBoolean(false);
 
@@ -571,6 +573,7 @@ public class ConversationsActivity extends XmppActivity implements OnConversatio
         configureActionBar(getSupportActionBar());
         this.getFragmentManager().addOnBackStackChangedListener(this::invalidateActionBarTitle);
         this.getFragmentManager().addOnBackStackChangedListener(this::showDialogsIfMainIsOverview);
+        mainNavigation = FloatingNavigation.attach(this, R.id.main_nav_chats);
         this.initializeFragments();
         this.invalidateActionBarTitle();
         final Intent intent;
@@ -778,7 +781,10 @@ public class ConversationsActivity extends XmppActivity implements OnConversatio
     @Override
     protected void onNewIntent(final Intent intent) {
         super.onNewIntent(intent);
-        if (isViewOrShareIntent(intent)) {
+        if (intent != null && intent.getBooleanExtra(FloatingNavigation.EXTRA_OVERVIEW, false)) {
+            clearPendingViewIntent();
+            navigationOverviewRequested = true;
+        } else if (isViewOrShareIntent(intent)) {
             if (xmppConnectionService != null) {
                 clearPendingViewIntent();
                 processViewIntent(intent);
@@ -823,6 +829,10 @@ public class ConversationsActivity extends XmppActivity implements OnConversatio
     @Override
     public void onResume() {
         super.onResume();
+        if (navigationOverviewRequested) {
+            navigationOverviewRequested = false;
+            getFragmentManager().popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        }
         invalidateActionBarTitle();
         this.mActivityPaused = false;
     }
@@ -870,6 +880,9 @@ public class ConversationsActivity extends XmppActivity implements OnConversatio
     }
 
     private void invalidateActionBarTitle() {
+        if (mainNavigation != null) {
+            mainNavigation.setVisible(!(getFragmentManager().findFragmentById(R.id.main_fragment) instanceof ConversationFragment));
+        }
         final ActionBar actionBar = getSupportActionBar();
         if (actionBar == null) {
             return;

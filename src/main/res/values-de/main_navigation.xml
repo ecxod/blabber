@@ -1,0 +1,8 @@
+<resources>
+    <string name="main_nav_calls">Anrufe</string>
+    <string name="main_nav_chats">Chats</string>
+    <string name="main_nav_contacts">Kontakte</string>
+    <string name="main_nav_you">Du</string>
+    <string name="main_nav_no_calls">Noch keine Anrufe</string>
+    <string name="main_nav_call_contact">%s anrufen</string>
+</resources>

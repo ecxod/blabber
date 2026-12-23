@@ -1,0 +1,11 @@
+<resources>
+    <item name="main_navigation_root" type="id" />
+    <item name="main_navigation_card" type="id" />
+    <item name="main_navigation" type="id" />
+    <string name="main_nav_calls">Calls</string>
+    <string name="main_nav_chats">Chats</string>
+    <string name="main_nav_contacts">Contacts</string>
+    <string name="main_nav_you">You</string>
+    <string name="main_nav_no_calls">No calls yet</string>
+    <string name="main_nav_call_contact">Call %s</string>
+</resources>

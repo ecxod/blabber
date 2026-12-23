@@ -883,6 +883,30 @@ public class DatabaseBackend extends SQLiteOpenHelper {
         return list;
     }
 
+    /** Call markers already belong to chat history; reading them needs no schema migration. */
+    public List<de.xmpp.blabber.entities.CallHistoryEntry> getRecentCalls(int limit) {
+        return queryRecentCalls(getReadableDatabase(), limit);
+    }
+
+    static List<de.xmpp.blabber.entities.CallHistoryEntry> queryRecentCalls(SQLiteDatabase db, int limit) {
+        List<de.xmpp.blabber.entities.CallHistoryEntry> result = new ArrayList<>();
+        String sql = "SELECT c." + Conversation.ACCOUNT + ",c." + Conversation.CONTACTJID
+                + ",m." + Message.BODY + ",m." + Message.TIME_SENT + ",m." + Message.STATUS
+                + " FROM " + Message.TABLENAME + " m JOIN " + Conversation.TABLENAME + " c ON m."
+                + Message.CONVERSATION + "=c." + Conversation.UUID + " WHERE m." + Message.TYPE
+                + "=? AND m." + Message.DELETED + "=0 ORDER BY m." + Message.TIME_SENT
+                + " DESC,m." + Message.UUID + " DESC LIMIT ?";
+        try (Cursor cursor = db.rawQuery(sql, new String[]{String.valueOf(Message.TYPE_RTP_SESSION),
+                String.valueOf(Math.max(1, Math.min(1000, limit)))})) {
+            while (cursor.moveToNext()) {
+                if (cursor.isNull(0) || cursor.isNull(1)) continue;
+                result.add(new de.xmpp.blabber.entities.CallHistoryEntry(cursor.getString(0), cursor.getString(1),
+                        cursor.getLong(3), cursor.getInt(4) == Message.STATUS_RECEIVED, cursor.getString(2)));
+            }
+        }
+        return result;
+    }
+
     public ArrayList<Message> getMessages(Conversation conversations, int limit) {
         return getMessages(conversations, limit, -1);
     }

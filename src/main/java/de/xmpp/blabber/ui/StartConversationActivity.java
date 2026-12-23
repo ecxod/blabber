@@ -196,6 +196,7 @@ public class StartConversationActivity extends XmppActivity implements XmppConne
         }
     };
     private ActivityStartConversationBinding binding;
+    private FloatingNavigation mainNavigation;
     private final TextView.OnEditorActionListener mSearchDone = new TextView.OnEditorActionListener() {
         @Override
         public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
@@ -279,6 +280,13 @@ public class StartConversationActivity extends XmppActivity implements XmppConne
         Toolbar toolbar = (Toolbar) binding.toolbar;
         setSupportActionBar(toolbar);
         configureActionBar(getSupportActionBar());
+        if (getIntent().getBooleanExtra(FloatingNavigation.EXTRA_ROOT, false)) {
+            mainNavigation = FloatingNavigation.attach(this, R.id.main_nav_contacts);
+            if (getSupportActionBar() != null) {
+                getSupportActionBar().setTitle(R.string.main_nav_contacts);
+                getSupportActionBar().setDisplayHomeAsUpEnabled(false);
+            }
+        }
 
         inflateFab(binding.speedDial, R.menu.start_conversation_fab_submenu);
         binding.tabLayout.setupWithViewPager(binding.startConversationViewPager);
@@ -316,8 +324,8 @@ public class StartConversationActivity extends XmppActivity implements XmppConne
         if (isViewIntent(intent)) {
             pendingViewIntent.push(intent);
             createdByViewIntent = true;
-            setIntent(createLauncherIntent(this));
-        } else if (startSearching && mInitialSearchValue.peek() == null) {
+            setIntent(createLauncherIntent(this).putExtra(FloatingNavigation.EXTRA_ROOT, mainNavigation != null));
+        } else if (mainNavigation == null && startSearching && mInitialSearchValue.peek() == null) {
             mInitialSearchValue.push("");
         }
         mRequestedContactsPermission.set(savedInstanceState != null && savedInstanceState.getBoolean("requested_contacts_permission", false));
@@ -412,7 +420,7 @@ public class StartConversationActivity extends XmppActivity implements XmppConne
         } else {
             pendingViewIntent.push(intent);
         }
-        setIntent(createLauncherIntent(this));
+        setIntent(createLauncherIntent(this).putExtra(FloatingNavigation.EXTRA_ROOT, mainNavigation != null));
     }
 
     protected void openConversationForContact(int position) {

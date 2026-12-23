@@ -10,8 +10,18 @@
     <ListView
         android:id="@+id/account_list"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:divider="@android:color/transparent"
         android:dividerHeight="0dp" />
 
+    <Button
+        android:id="@+id/profile_settings"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="56dp"
+        android:layout_margin="16dp"
+        android:text="@string/action_settings"
+        android:textAllCaps="false"
+        android:visibility="gone" />
 </LinearLayout>
