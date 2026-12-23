@@ -13,7 +13,12 @@ case "$mode" in
         password_file="${BLABBER_RELEASE_PASSWORD_FILE:-$config_directory/release.pass}"
         key_alias="${BLABBER_RELEASE_KEY_ALIAS:-blabber}"
         test -r "$keystore" && test -r "$password_file"
-        signing_args=(--ks "$keystore" --ks-key-alias "$key_alias" --ks-pass "file:$password_file" --key-pass "file:${BLABBER_RELEASE_KEY_PASSWORD_FILE:-$password_file}")
+        signing_args=(--ks "$keystore" --ks-key-alias "$key_alias" --ks-pass "file:$password_file")
+        # apksigner reuses the store password when key-pass is omitted. Reusing the
+        # same file twice consumes two lines rather than rereading the first one.
+        if [[ -n "${BLABBER_RELEASE_KEY_PASSWORD_FILE:-}" && "$BLABBER_RELEASE_KEY_PASSWORD_FILE" != "$password_file" ]]; then
+            signing_args+=(--key-pass "file:$BLABBER_RELEASE_KEY_PASSWORD_FILE")
+        fi
         ;;
     crypto)
         preview=true; expected_package=de.xmpp.blabber.crypto; asset_name=Blabber-Crypto-Preview.apk
