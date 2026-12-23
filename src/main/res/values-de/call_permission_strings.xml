@@ -1,0 +1,22 @@
+<resources>
+    <string name="call_permission_title">Anrufberechtigungen</string>
+    <string name="call_permission_warning_title">Berechtigungen für Anrufe fehlen</string>
+    <string name="call_permission_setup">Berechtigungen prüfen</string>
+    <string name="call_permission_later">Später</string>
+    <string name="call_permission_request">Fehlende Berechtigungen anfordern</string>
+    <string name="call_permission_fix">Erlauben oder Android-Einstellungen öffnen</string>
+    <string name="call_permission_ready">Die Anrufberechtigungen sind aktiviert</string>
+    <string name="call_permission_missing">Nicht aktiviert</string>
+    <string name="call_permission_allowed">Aktiviert</string>
+    <string name="call_permission_explanation">Benachrichtigungen machen eingehende Anrufe sichtbar. Audio- und Videoanrufe benötigen das Mikrofon, nur Video benötigt die Kamera. Android-Einstellungen können Anrufe auch nach einer früheren Freigabe blockieren.</string>
+    <string name="call_permission_notifications">Benachrichtigungen</string>
+    <string name="call_permission_channel">Benachrichtigungen für eingehende Anrufe</string>
+    <string name="call_permission_microphone">Mikrofon</string>
+    <string name="call_permission_camera">Kamera für Videoanrufe</string>
+    <string name="call_permission_fullscreen">Vollbildanzeige eingehender Anrufe</string>
+    <string name="call_permission_notifications_missing">Benachrichtigungen sind ausgeschaltet. Eingehende Anrufe können unbemerkt bleiben.</string>
+    <string name="call_permission_channel_missing">Ein Benachrichtigungskanal für eingehende Anrufe ist in Android gesperrt.</string>
+    <string name="call_permission_microphone_missing">Der Mikrofonzugriff fehlt. Er wird zum Sprechen bei Audio- und Videoanrufen benötigt.</string>
+    <string name="call_permission_camera_missing">Der Kamerazugriff fehlt. Video ist nicht verfügbar; Audioanrufe benötigen nur das Mikrofon.</string>
+    <string name="call_permission_fullscreen_missing">Die Vollbildanzeige für Anrufe ist ausgeschaltet. Bei gesperrtem Bildschirm erscheinen Anrufe möglicherweise nur als Benachrichtigung.</string>
+</resources>

@@ -129,6 +129,8 @@ public abstract class XmppActivity extends ActionBarActivity {
     protected static final String FRAGMENT_TAG_DIALOG = "dialog";
 
     private boolean isCameraFeatureAvailable = false;
+    private de.xmpp.blabber.ui.util.CallPermissionWarning callPermissionWarning;
+    private Bundle callPermissionSavedState;
 
     protected int mTheme;
     protected boolean mUsingEnterKey = false;
@@ -148,6 +150,7 @@ public abstract class XmppActivity extends ActionBarActivity {
             registerListeners();
             invalidateOptionsMenu();
             onBackendConnected();
+            if(callPermissionWarning!=null)callPermissionWarning.refresh();
         }
 
         @Override
@@ -275,6 +278,7 @@ public abstract class XmppActivity extends ActionBarActivity {
 
     @Override
     protected void onStop() {
+        if(callPermissionWarning!=null)callPermissionWarning.stop();
         super.onStop();
         if (xmppConnectionServiceBound) {
             this.unregisterListeners();
@@ -465,6 +469,7 @@ public abstract class XmppActivity extends ActionBarActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        callPermissionSavedState=savedInstanceState;
         this.mTheme = findTheme();
         setTheme(this.mTheme);
         metrics = getResources().getDisplayMetrics();
@@ -1195,14 +1200,24 @@ public abstract class XmppActivity extends ActionBarActivity {
     public void onResume() {
         super.onResume();
         initializeScreenshotSecurity();
-        if (this instanceof ConversationsActivity && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            final SharedPreferences preferences = getPreferences();
-            if (!preferences.getBoolean("notification_permission_requested", false)) {
-                preferences.edit().putBoolean("notification_permission_requested", true).apply();
-                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 0x4a01);
+        if (this instanceof ConversationsActivity || this instanceof WelcomeActivity) {
+            if(callPermissionWarning==null) {
+                callPermissionWarning=new de.xmpp.blabber.ui.util.CallPermissionWarning(this,
+                        ()->de.xmpp.blabber.utils.CallPermissions.read(this,xmppConnectionService),callPermissionSavedState);
+                callPermissionSavedState=null;
             }
+            callPermissionWarning.refresh();
         }
+    }
+
+    @Override public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if(focused&&callPermissionWarning!=null)callPermissionWarning.refresh();
+    }
+
+    @Override protected void onSaveInstanceState(Bundle out) {
+        if(callPermissionWarning!=null)callPermissionWarning.save(out);
+        super.onSaveInstanceState(out);
     }
 
     protected int findTheme() {

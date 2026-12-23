@@ -88,6 +88,7 @@
         tools:replace="android:label, android:allowBackup"
         tools:targetApi="r">
         <meta-data android:name="de.xmpp.blabber.GITHUB_UPDATES" android:value="${githubUpdatesEnabled}" />
+        <activity android:name=".ui.CallPermissionsActivity" android:exported="false" android:label="@string/call_permission_title" />
         <activity android:name=".ui.AppUpdateActivity" android:exported="false" android:label="@string/github_update_title" />
 
         <meta-data

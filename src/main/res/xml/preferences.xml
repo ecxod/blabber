@@ -2,6 +2,7 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     android:key="main_screen">
     <Preference android:key="app_updates" android:title="@string/github_update_title" />
+    <Preference android:key="call_permissions" android:title="@string/call_permission_title" />
     <!--UI-->
     <PreferenceScreen
         android:key="userinterface"

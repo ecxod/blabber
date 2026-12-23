@@ -1,0 +1,22 @@
+<resources>
+    <string name="call_permission_title">Call permissions</string>
+    <string name="call_permission_warning_title">Call permissions are missing</string>
+    <string name="call_permission_setup">Check permissions</string>
+    <string name="call_permission_later">Later</string>
+    <string name="call_permission_request">Request missing permissions</string>
+    <string name="call_permission_fix">Allow or open Android settings</string>
+    <string name="call_permission_ready">Call permissions are enabled</string>
+    <string name="call_permission_missing">Not enabled</string>
+    <string name="call_permission_allowed">Enabled</string>
+    <string name="call_permission_explanation">Notifications make incoming calls visible. Audio and video calls need the microphone; only video needs the camera. Android settings can block calls even after an earlier permission request.</string>
+    <string name="call_permission_notifications">Notifications</string>
+    <string name="call_permission_channel">Incoming call notifications</string>
+    <string name="call_permission_microphone">Microphone</string>
+    <string name="call_permission_camera">Camera for video calls</string>
+    <string name="call_permission_fullscreen">Full-screen incoming calls</string>
+    <string name="call_permission_notifications_missing">Notifications are off. Incoming calls may not ring or appear.</string>
+    <string name="call_permission_channel_missing">An incoming-call notification channel is blocked in Android settings.</string>
+    <string name="call_permission_microphone_missing">Microphone access is missing. You need it to speak during audio and video calls.</string>
+    <string name="call_permission_camera_missing">Camera access is missing. Video is unavailable; audio calls only need the microphone.</string>
+    <string name="call_permission_fullscreen_missing">Full-screen call display is off. Locked-screen calls may appear only as notifications.</string>
+</resources>

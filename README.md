@@ -18,6 +18,12 @@ This repository is a privacy-focused fork of [kriztan/blabber.im](https://codebe
 - No Sentry DSN is built into the app; users may enter their own HTTPS DSN in Settings
 - Legacy provider-specific service references are removed
 
+## Call permission checks
+
+Startup and Settings show missing notification, microphone, camera and call-screen
+access, with direct Android permission/settings actions. Denial leaves a visible
+warning. See [docs/call-permissions.md](docs/call-permissions.md).
+
 ## Crypto preview 3.1.17
 
 Direct text chats can select OpenPGP/OX (XEP-0373/0374) with OpenKeychain or OTRv2/v3

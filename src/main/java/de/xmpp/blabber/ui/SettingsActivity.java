@@ -169,6 +169,12 @@ public class SettingsActivity extends XmppActivity implements OnSharedPreference
             directUpdater.setEnabled(false);
             directUpdater.setSummary(R.string.play_updates_managed);
         }
+        Preference callPermissions=mSettingsFragment.findPreference("call_permissions");
+        if(callPermissions!=null) {
+            callPermissions.setSummary(de.xmpp.blabber.utils.CallPermissions.read(this,xmppConnectionService).ready()
+                    ?R.string.call_permission_ready:R.string.call_permission_warning_title);
+            callPermissions.setOnPreferenceClickListener(p->{startActivity(new Intent(this,CallPermissionsActivity.class));return true;});
+        }
         final Preference callNotifications = mSettingsFragment.findPreference("system_call_notifications");
         if (callNotifications != null) callNotifications.setOnPreferenceClickListener(p -> {
             openCallSystemSettings(false); return true;

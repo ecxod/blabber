@@ -141,8 +141,8 @@ android {
         minSdkVersion(playInternalTest ? 24 : 23)
         targetSdkVersion 36
 
-        versionCode 363
-        versionName "3.1.18-rc.1"
+        versionCode 364
+        versionName "3.1.18-rc.2"
         //resConfigs "en"
 
         archivesBaseName = "Blabber-$versionName"
@@ -207,7 +207,7 @@ android {
             manifestPlaceholders = [githubUpdatesEnabled: (!playInternalTest && !playScopedStorage).toString()]
             if (cryptoPreview) {
                 applicationId "de.xmpp.blabber.crypto"
-                versionName "3.1.18-crypto-preview.1"
+                versionName "3.1.18-crypto-preview.2"
                 resValue "string", "applicationId", applicationId
                 resValue "string", "app_name", "Blabber Crypto Preview"
             }

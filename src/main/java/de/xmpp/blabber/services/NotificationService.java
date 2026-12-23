@@ -94,6 +94,7 @@ public class NotificationService {
     public static final String INDIVIDUAL_NOTIFICATION_PREFIX = "XxXx_";
     public static final String OLD_INDIVIDUAL_NOTIFICATION_PREFIX = "xxXx_"; // x, Xx, xXx,
     private static final String DEFAULT = "default_ID";
+    public static final String DEFAULT_INCOMING_CALLS_CHANNEL_ID = INCOMING_CALLS_CHANNEL_ID + "_" + DEFAULT;
     private static final int CALL_DAT = 120;
     private static final long[] CALL_PATTERN = {0, 3 * CALL_DAT, CALL_DAT, CALL_DAT, 3 * CALL_DAT, CALL_DAT, CALL_DAT};
     private static final int MESSAGE_DAT = 70;

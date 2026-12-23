@@ -1,5 +1,10 @@
 ### Changelog
 
+#### Version 3.1.18 RC2 — Blabber Call Check
+* recheck notifications, active incoming-call channels, microphone, camera and full-screen call access on app startup and return
+* show a persistent permission warning after denial and provide a call-permissions screen with Android permission/settings actions
+* remove the one-time notification-request shortcut; distinguish missing camera access from audio-call requirements
+
 #### Version 3.1.18 (release candidate)
 * move the Java/Android namespace to de.xmpp.blabber, update resources and JNI bindings, and preserve old component entries and persisted/protocol identifiers for upgrades
 * add BROWSABLE to the typed backup-import filters so content/file links without a filename suffix can reach the importer

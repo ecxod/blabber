@@ -1,0 +1,7 @@
+<resources>
+    <item name="call_permission_fix_notifications" type="id" />
+    <item name="call_permission_fix_channel" type="id" />
+    <item name="call_permission_fix_microphone" type="id" />
+    <item name="call_permission_fix_camera" type="id" />
+    <item name="call_permission_fix_fullscreen" type="id" />
+</resources>

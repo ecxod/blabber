@@ -1,0 +1,11 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/call_permission_warning" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:padding="12dp" android:background="?attr/color_background_secondary"
+    android:visibility="gone" android:accessibilityLiveRegion="polite">
+    <TextView android:id="@+id/call_permission_warning_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/call_permission_warning_title" android:textStyle="bold" />
+    <TextView android:id="@+id/call_permission_warning_summary" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:maxLines="3" android:ellipsize="end" />
+    <Button android:id="@+id/call_permission_warning_action" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="@string/call_permission_setup" />
+</LinearLayout>
