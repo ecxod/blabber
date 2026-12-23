@@ -1,0 +1,9 @@
+Source: https://github.com/coyim/otr3
+Revision: 2db8f2c31b07bc8d2f5c6d706abd1a755001d254
+Version: v0.0.0-20260317173733-2db8f2c31b07
+License: GPL-3.0 (LICENSE retained)
+
+Local change: blabber.go adds ForgetPendingPlaintext. It clears the library's
+retry buffer after each API operation; Blabber handles retries only after its
+own live-session and fingerprint checks. No cryptographic primitive or wire
+format is modified. Upstream tests are retained.

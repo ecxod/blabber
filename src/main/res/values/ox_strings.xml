@@ -1,0 +1,11 @@
+<resources>
+    <string name="encryption_choice_ox">OpenPGP (OX)</string>
+    <string name="ox_text_only">OpenPGP/OX currently supports text in direct chats. Choose another encryption mode to send attachments.</string>
+    <string name="ox_not_prepared">Prepare this message using OpenPGP/OX before sending. It was not sent as plain text.</string>
+    <string name="ox_setup">Set up OpenPGP/OX</string>
+    <string name="ox_setup_working">Publishing your public key and retrieving the contact’s OX keys…</string>
+    <string name="ox_review">Compare these fingerprints with your contact and your other devices before accepting. A changed key needs a new review. Private keys remain in OpenKeychain.</string>
+    <string name="ox_accept">Accept and import public keys</string>
+    <string name="ox_imported">After importing the keys in OpenKeychain, return here and send your message.</string>
+    <string name="ox_corrections">Message corrections are not yet available with OpenPGP/OX.</string>
+</resources>

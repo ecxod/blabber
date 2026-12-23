@@ -398,6 +398,23 @@ public class MessageParser extends AbstractParser implements OnMessagePacketRece
         }
         final Element mucUserElement = packet.findChild("x", Namespace.MUC_USER);
         final String pgpEncrypted = packet.findChildContent("x", "jabber:x:encrypted");
+        final Element oxEncrypted = packet.findChild("openpgp", eu.siacs.conversations.crypto.ox.OxPayload.NS);
+        if (oxEncrypted != null) {
+            int count = 0;
+            for (Element child : packet.getChildren()) {
+                if ("openpgp".equals(child.getName()) && eu.siacs.conversations.crypto.ox.OxPayload.NS.equals(child.getNamespace())) count++;
+            }
+            if (count != 1 || pgpEncrypted != null || packet.findChild("encrypted", "eu.siacs.conversations.axolotl") != null) return;
+            java.util.Iterator<Element> outer = packet.getChildren().iterator();
+            while (outer.hasNext()) {
+                Element child = outer.next();
+                if (("replace".equals(child.getName()) && "urn:xmpp:message-correct:0".equals(child.getNamespace()))
+                        || ("apply-to".equals(child.getName()) && "urn:xmpp:fasten:0".equals(child.getNamespace()))
+                        || ("reactions".equals(child.getName()) && "urn:xmpp:reactions:0".equals(child.getNamespace()))) outer.remove();
+            }
+        }
+        if (oxEncrypted == null && pgpEncrypted == null && packet.findChild("encrypted", "eu.siacs.conversations.axolotl") == null
+                && mXmppConnectionService.getOtrService().receive(account, packet, query != null || isCarbon || isForwarded)) return;
         final Element replaceElement = packet.findChild("replace", "urn:xmpp:message-correct:0");
         final Element oob = packet.findChild("x", Namespace.OOB);
         final String oobUrl = oob != null ? oob.findChildContent("url") : null;
@@ -480,7 +497,7 @@ public class MessageParser extends AbstractParser implements OnMessagePacketRece
             return;
         }
 
-        if ((body != null || pgpEncrypted != null || (axolotlEncrypted != null && axolotlEncrypted.hasChild("payload")) || oobUrl != null) && !isMucStatusMessage) {
+        if ((body != null || oxEncrypted != null || pgpEncrypted != null || (axolotlEncrypted != null && axolotlEncrypted.hasChild("payload")) || oobUrl != null) && !isMucStatusMessage) {
             final boolean conversationIsProbablyMuc = isTypeGroupChat || mucUserElement != null || account.getXmppConnection().getMucServersWithholdAccount().contains(counterpart.getDomain().toEscapedString());
             final Conversation conversation = mXmppConnectionService.findOrCreateConversation(account, counterpart.asBareJid(), conversationIsProbablyMuc, false, query, false);
             final boolean conversationMultiMode = conversation.getMode() == Conversation.MODE_MULTI;
@@ -519,7 +536,9 @@ public class MessageParser extends AbstractParser implements OnMessagePacketRece
                 }
             }
             final Message message;
-            if (pgpEncrypted != null && Config.supportOpenPgp()) {
+            if (oxEncrypted != null) {
+                message = new Message(conversation, oxEncrypted.getContent() == null ? "" : oxEncrypted.getContent(), Message.ENCRYPTION_OX, status);
+            } else if (pgpEncrypted != null && Config.supportOpenPgp()) {
                 message = new Message(conversation, pgpEncrypted, Message.ENCRYPTION_PGP, status);
             } else if (axolotlEncrypted != null && Config.supportOmemo()) {
                 Jid origin;
@@ -595,7 +614,7 @@ public class MessageParser extends AbstractParser implements OnMessagePacketRece
             message.setServerMsgId(serverMsgId);
             message.setCarbon(isCarbon);
             message.setTime(timestamp);
-            if (body != null && body.content != null && body.content.equals(oobUrl)) {
+            if (!message.isOpenPgpOx() && body != null && body.content != null && body.content.equals(oobUrl)) {
                 message.setOob(true);
                 if (CryptoHelper.isPgpEncryptedUrl(oobUrl)) {
                     message.setEncryption(Message.ENCRYPTION_DECRYPTED);
@@ -630,7 +649,7 @@ public class MessageParser extends AbstractParser implements OnMessagePacketRece
                 updateLastseen(account, from);
             }
 
-            if (replacementId != null && mXmppConnectionService.allowMessageCorrection()) {
+            if (!message.isOpenPgpOx() && replacementId != null && mXmppConnectionService.allowMessageCorrection()) {
                 Message replacedMessage = conversation.findMessageWithRemoteIdAndCounterpart(replacementId,
                         counterpart,
                         message.getStatus() == Message.STATUS_RECEIVED,
@@ -640,6 +659,7 @@ public class MessageParser extends AbstractParser implements OnMessagePacketRece
                     replacedMessage = conversation.findSentMessageWithUuidOrRemoteId(replacementId, true, true);
                 }
                 if (replacedMessage != null) {
+                    if (!replacedMessage.allowsUnprotectedMutations()) return;
                     final boolean fingerprintsMatch = replacedMessage.getFingerprint() == null
                             || replacedMessage.getFingerprint().equals(message.getFingerprint());
                     final boolean trueCountersMatch = replacedMessage.getTrueCounterpart() != null
@@ -695,6 +715,7 @@ public class MessageParser extends AbstractParser implements OnMessagePacketRece
             if (retractId != null && mXmppConnectionService.allowMessageRetraction()) {
                 final Message retractedMessage = conversation.findSentMessageWithUuidOrRemoteId(retractId, true, true);
                 if (retractedMessage != null) {
+                    if (!retractedMessage.allowsUnprotectedMutations()) return;
                     final boolean fingerprintsMatch = retractedMessage.getFingerprint() == null
                             || message.getFingerprint() == null
                             || retractedMessage.getFingerprint().equals(message.getFingerprint());
@@ -819,7 +840,7 @@ public class MessageParser extends AbstractParser implements OnMessagePacketRece
                 }
             }
 
-            if (message.getEncryption() == Message.ENCRYPTION_PGP) {
+            if (message.isPgpEncrypted()) {
                 notify = conversation.getAccount().getPgpDecryptionService().decrypt(message, notify);
             } else if (message.getEncryption() == Message.ENCRYPTION_AXOLOTL_NOT_FOR_THIS_DEVICE || message.getEncryption() == Message.ENCRYPTION_AXOLOTL_FAILED) {
                 notify = false;

@@ -133,6 +133,11 @@ public abstract class AbstractGenerator {
         if (mXmppConnectionService.allowMessageRetraction()) {
             features.addAll(Arrays.asList(MESSAGE_RETRACTION_FEATURES));
         }
+        if (eu.siacs.conversations.crypto.otr.NativeOtr.available()) features.add("urn:xmpp:otr:0");
+        if (Config.supportOpenPgp()) {
+            features.add("urn:xmpp:openpgp:0");
+            features.add("urn:xmpp:openpgp:im:0");
+        }
         if (Config.supportOmemo()) {
             features.add(AxolotlService.PEP_DEVICE_LIST_NOTIFY);
         }

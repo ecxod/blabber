@@ -408,6 +408,7 @@ public class XmppConnectionService extends Service {
 
         @Override
         public void onStatusChanged(final Account account) {
+            if (otrService != null) otrService.accountState(account);
             XmppConnection connection = account.getXmppConnection();
             updateAccountUi();
 
@@ -543,6 +544,20 @@ public class XmppConnectionService extends Service {
             return null;
         }
 
+    }
+
+    public void onOtrPeerUnavailable(Account account, Jid peer) {
+        if (otrService != null) otrService.peerUnavailable(account, peer);
+    }
+    private eu.siacs.conversations.crypto.otr.OtrService otrService;
+    public synchronized eu.siacs.conversations.crypto.otr.OtrService getOtrService() {
+        if (otrService == null) otrService = new eu.siacs.conversations.crypto.otr.OtrService(this);
+        return otrService;
+    }
+    private eu.siacs.conversations.crypto.ox.OxService oxService;
+    public synchronized eu.siacs.conversations.crypto.ox.OxService getOxService() {
+        if (oxService == null) oxService = new eu.siacs.conversations.crypto.ox.OxService(this);
+        return oxService;
     }
 
     public OpenPgpApi getOpenPgpApi() {
@@ -1563,6 +1578,8 @@ public class XmppConnectionService extends Service {
 
     @Override
     public void onDestroy() {
+        if (oxService != null) oxService.shutdown();
+        if (otrService != null) otrService.shutdown();
         try {
             unregisterReceiver(this.mInternalEventReceiver);
             unregisterReceiver(this.mInternalScreenEventReceiver);
@@ -1784,6 +1801,7 @@ public class XmppConnectionService extends Service {
     }
 
     public void sendChatState(Conversation conversation) {
+        if (conversation.getNextEncryption() == Message.ENCRYPTION_OTR || conversation.getNextEncryption() == Message.ENCRYPTION_OX) return;
         if (sendChatStates()) {
             MessagePacket packet = mMessageGenerator.generateChatState(conversation);
             sendMessagePacket(conversation.getAccount(), packet);
@@ -1815,6 +1833,13 @@ public class XmppConnectionService extends Service {
             mNotificationService.updateErrorNotification();
         }
         final Conversation conversation = (Conversation) message.getConversation();
+        if (message.getEncryption() == Message.ENCRYPTION_OTR) {
+            getOtrService().send(message, new eu.siacs.conversations.crypto.otr.OtrService.Callback() {
+                public void success(eu.siacs.conversations.crypto.otr.OtrService.Status status) { }
+                public void error(String error) { message.setStatus(Message.STATUS_SEND_FAILED); message.setErrorMessage(error); updateConversationUi(); }
+            });
+            return;
+        }
         account.deactivateGracePeriod();
         if (QuickConversationsService.isQuicksy() && conversation.getMode() == Conversation.MODE_SINGLE) {
             final Contact contact = conversation.getContact();
@@ -1851,6 +1876,19 @@ public class XmppConnectionService extends Service {
                         }
                     } else {
                         packet = mMessageGenerator.generateChat(message);
+                    }
+                    break;
+                case Message.ENCRYPTION_OX:
+                case Message.ENCRYPTION_OX_DECRYPTED:
+                    if (message.getType() != Message.TYPE_TEXT || message.needsUploading()) {
+                        message.setStatus(Message.STATUS_SEND_FAILED);
+                        message.setErrorMessage(getString(R.string.ox_text_only));
+                    } else {
+                        packet = mMessageGenerator.generateOxChat(message);
+                        if (packet == null) {
+                            message.setStatus(Message.STATUS_SEND_FAILED);
+                            message.setErrorMessage(getString(R.string.ox_not_prepared));
+                        }
                     }
                     break;
                 case Message.ENCRYPTION_PGP:
@@ -1897,15 +1935,17 @@ public class XmppConnectionService extends Service {
             }
         } else {
             switch (message.getEncryption()) {
+                case Message.ENCRYPTION_OX_DECRYPTED:
                 case Message.ENCRYPTION_DECRYPTED:
+                    final boolean ox = message.isOpenPgpOx();
                     if (!message.needsUploading()) {
                         String pgpBody = message.getEncryptedBody();
                         String decryptedBody = message.getBody();
                         message.setBody(pgpBody); //TODO might throw NPE
-                        message.setEncryption(Message.ENCRYPTION_PGP);
+                        message.setEncryption(ox ? Message.ENCRYPTION_OX : Message.ENCRYPTION_PGP);
                         if (message.edited()) {
                             message.setBody(decryptedBody);
-                            message.setEncryption(Message.ENCRYPTION_DECRYPTED);
+                            message.setEncryption(ox ? Message.ENCRYPTION_OX_DECRYPTED : Message.ENCRYPTION_DECRYPTED);
                             if (!databaseBackend.updateMessage(message, message.getEditedId())) {
                                 Log.e(Config.LOGTAG, "error updated message in DB after edit");
                             }
@@ -1915,7 +1955,7 @@ public class XmppConnectionService extends Service {
                             databaseBackend.createMessage(message);
                             saveInDb = false;
                             message.setBody(decryptedBody);
-                            message.setEncryption(Message.ENCRYPTION_DECRYPTED);
+                            message.setEncryption(ox ? Message.ENCRYPTION_OX_DECRYPTED : Message.ENCRYPTION_DECRYPTED);
                         }
                     }
                     break;
@@ -2826,6 +2866,8 @@ public class XmppConnectionService extends Service {
     }
 
     public void deleteAccount(final Account account) {
+        getOtrService().forgetAccount(account);
+        getOxService().forgetAccount(account);
         final boolean connected = account.getStatus() == Account.State.ONLINE;
         synchronized (this.conversations) {
             if (connected) {

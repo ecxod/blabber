@@ -16,6 +16,17 @@ This repository is a privacy-focused fork of [kriztan/blabber.im](https://codebe
 - No Sentry DSN is built into the app; users may enter their own HTTPS DSN in Settings
 - Legacy provider-specific service references are removed
 
+## Crypto preview 3.1.17
+
+Direct text chats can select OpenPGP/OX (XEP-0373/0374) with OpenKeychain or OTRv2/v3
+with fingerprint/SMP verification (XEP-0364/0378). These modes currently support
+direct text; OTR keeps text only in the live conversation rather than the local
+history. Setup, provider requirements, scope and validation are documented in
+[docs/crypto-interop.md](docs/crypto-interop.md).
+
+Use `-PcryptoPreview=true assembleGitDebug` for the separately installable
+**Blabber Crypto Preview** app. Production builds retain `de.xmpp.blabber`.
+
 ## Build
 
 The Git debug variant can be built with:
@@ -24,7 +35,9 @@ The Git debug variant can be built with:
 ./gradlew clean assembleGitDebug lintGitDebug
 ```
 
-The APK is written below `build/outputs/apk/git/debug/`.
+The APK is written below `build/outputs/apk/git/debug/`. The OTR bridge additionally
+requires Go 1.27.5 and Android NDK 28.2.13676358; set `BLABBER_GO_BIN` if Go is not
+on PATH. Gradle builds the native library directly from its pinned sources.
 
 For Google Play tests and production without Firebase push, build the Git variant
 as an Android App Bundle with Java 21 (required by the Android 16 unit tests):

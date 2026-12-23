@@ -1,5 +1,14 @@
 ### Changelog
 
+#### Version 3.1.17 (crypto preview)
+* add OpenPGP/OX for direct text using XEP-0373 PEP keys and XEP-0374 signed/encrypted payloads through OpenKeychain
+* review public fingerprints explicitly and validate sender identity, recipients and provider signature/decryption results
+* add OTRv2/v3 with full-device routing, fingerprint/SMP verification and XEP-0378 discovery, using the same native engine as Blabber iPhone
+* wrap persistent OTR identities in Android Keystore keys, discard old connection sessions and keep OTR text out of local message storage
+* add an isolated Crypto Preview app ID, Android 6/current protocol tests, JNI tests and independent libotr interoperability checks
+* align Bouncy Castle dependencies at 1.87 and preserve TLS XMPP/SRV certificate-name parsing
+* scope these new modes to direct text; final OpenKeychain and client UI tests on Android hardware remain part of preview validation
+
 #### Version 3.1.16 (internal test)
 * generate contact and group invitations on xmpp.de and verify Android App Links for /i/ and /j/ on that domain
 * open the fork's Android privacy policy on xmpp.de

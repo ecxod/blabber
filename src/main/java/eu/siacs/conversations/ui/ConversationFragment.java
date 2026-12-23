@@ -172,6 +172,12 @@ import me.drakeet.support.toast.ToastCompat;
 
 public class ConversationFragment extends XmppFragment implements EditMessage.KeyboardListener, MessageAdapter.OnContactPictureLongClicked, MessageAdapter.OnContactPictureClicked {
 
+    private static final int REQUEST_OX_API = 0x0217;
+    private static final int REQUEST_OX_IMPORT = 0x0218;
+    private Message pendingOxMessage;
+    private boolean pendingOxSetup;
+    private final java.util.concurrent.atomic.AtomicBoolean oxSending = new java.util.concurrent.atomic.AtomicBoolean();
+    private final java.util.concurrent.atomic.AtomicBoolean oxPreparing = new java.util.concurrent.atomic.AtomicBoolean();
     public static final int REQUEST_SEND_MESSAGE = 0x0201;
     public static final int REQUEST_DECRYPT_PGP = 0x0202;
     public static final int REQUEST_ENCRYPT_MESSAGE = 0x0207;
@@ -935,6 +941,10 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
         if (trustKeysIfNeeded(conversation, REQUEST_TRUST_KEYS_TEXT)) {
             return;
         }
+        if ((conversation.getNextEncryption() == Message.ENCRYPTION_OX || conversation.getNextEncryption() == Message.ENCRYPTION_OTR) && conversation.getCorrectingMessage() != null) {
+            oxError(getString(R.string.ox_corrections));
+            return;
+        }
         final Message message;
         if (conversation.getCorrectingMessage() == null) {
             message = new Message(conversation, body, conversation.getNextEncryption());
@@ -947,6 +957,12 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
             message.setUuid(UUID.randomUUID().toString());
         }
         switch (conversation.getNextEncryption()) {
+            case Message.ENCRYPTION_OTR:
+                sendOtrMessage(message);
+                break;
+            case Message.ENCRYPTION_OX:
+                sendOxMessage(message, null);
+                break;
             case Message.ENCRYPTION_PGP:
                 sendPgpMessage(message);
                 break;
@@ -1192,6 +1208,28 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
     @Override
     public void onActivityResult(int requestCode, int resultCode, final Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_OX_API) {
+            Message message = pendingOxMessage;
+            pendingOxMessage = null;
+            if (resultCode == Activity.RESULT_OK && activity != null) {
+                if (message != null) sendOxMessage(message, data);
+                else if (pendingOxSetup) prepareOpenPgpOx();
+            }
+            pendingOxSetup = false;
+            return;
+        }
+        if (requestCode == REQUEST_OX_IMPORT) {
+            if (conversation != null && activity != null) {
+                for (Message message : new ArrayList<>(messageList)) {
+                    if (message.getEncryption() == Message.ENCRYPTION_OX_FAILED) {
+                        message.setEncryption(Message.ENCRYPTION_OX);
+                        conversation.getAccount().getPgpDecryptionService().decrypt(message, false);
+                    }
+                }
+                ToastCompat.makeText(activity, R.string.ox_imported, ToastCompat.LENGTH_LONG).show();
+            }
+            return;
+        }
         ActivityResult activityResult = ActivityResult.of(requestCode, resultCode, data);
         if (activity != null && activity.xmppConnectionService != null) {
             handleActivityResult(activityResult);
@@ -1435,8 +1473,8 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
                 return;
             }
             final boolean fileDeleted = m.isFileDeleted();
-            final boolean encrypted = m.getEncryption() == Message.ENCRYPTION_DECRYPTION_FAILED
-                    || m.getEncryption() == Message.ENCRYPTION_PGP;
+            final boolean encrypted = m.isPgpFailed()
+                    || m.isPgpEncrypted();
             final boolean receiving = m.getStatus() == Message.STATUS_RECEIVED && (t instanceof JingleFileTransferConnection || t instanceof HttpDownloadConnection);
             activity.getMenuInflater().inflate(R.menu.message_context, menu);
             menu.setHeaderTitle(R.string.message_options);
@@ -1473,11 +1511,12 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
             if (!encrypted && !unInitiatedButKnownSize && t == null) {
                 quoteMessage.setVisible(!showError && QuoteHelper.isMessageQuoteable(m));
             }
-            if (m.getEncryption() == Message.ENCRYPTION_DECRYPTION_FAILED && !fileDeleted) {
+            if (m.isPgpFailed() && !fileDeleted) {
                 retryDecryption.setVisible(true);
             }
             if (!showError
                     && relevantForCorrection.getType() == Message.TYPE_TEXT
+                    && !relevantForCorrection.isOpenPgpOx() && relevantForCorrection.getEncryption() != Message.ENCRYPTION_OTR
                     && relevantForCorrection.isLastCorrectableMessage()
                     && m.getConversation() instanceof Conversation) {
                 correctMessage.setVisible(true);
@@ -1648,6 +1687,8 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
         }
         switch (item.getItemId()) {
             case R.id.encryption_choice_axolotl:
+            case R.id.encryption_choice_otr:
+            case R.id.encryption_choice_ox:
             case R.id.encryption_choice_pgp:
             case R.id.encryption_choice_none:
                 handleEncryptionSelection(item);
@@ -1865,11 +1906,27 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
         if (conversation == null) {
             return;
         }
+        final int previousEncryption = conversation.getNextEncryption();
         final boolean updated;
         switch (item.getItemId()) {
             case R.id.encryption_choice_none:
                 updated = conversation.setNextEncryption(Message.ENCRYPTION_NONE);
                 item.setChecked(true);
+                break;
+            case R.id.encryption_choice_otr:
+                updated = conversation.setNextEncryption(Message.ENCRYPTION_OTR);
+                item.setChecked(true);
+                showOtrControls();
+                break;
+            case R.id.encryption_choice_ox:
+                if (activity.hasPgp()) {
+                    updated = conversation.setNextEncryption(Message.ENCRYPTION_OX);
+                    item.setChecked(true);
+                    prepareOpenPgpOx();
+                } else {
+                    updated = false;
+                    activity.showInstallPgpDialog();
+                }
                 break;
             case R.id.encryption_choice_pgp:
                 if (activity.hasPgp()) {
@@ -1895,6 +1952,7 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
                 updated = conversation.setNextEncryption(Message.ENCRYPTION_NONE);
                 break;
         }
+        if (previousEncryption == Message.ENCRYPTION_OTR && conversation.getNextEncryption() != Message.ENCRYPTION_OTR) activity.xmppConnectionService.getOtrService().end(conversation);
         if (updated) {
             activity.xmppConnectionService.updateConversation(conversation);
         }
@@ -1908,6 +1966,10 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
     }
 
     public void attachFile(final int attachmentChoice, final boolean updateRecentlyUsed) {
+        if (conversation != null && (conversation.getNextEncryption() == Message.ENCRYPTION_OX || conversation.getNextEncryption() == Message.ENCRYPTION_OTR)) {
+            ToastCompat.makeText(getActivity(), R.string.encrypted_live_text_only, ToastCompat.LENGTH_LONG).show();
+            return;
+        }
         if (attachmentChoice == ATTACHMENT_CHOICE_RECORD_VOICE) {
             if (!hasPermissions(attachmentChoice, Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.RECORD_AUDIO)) {
                 return;
@@ -2374,7 +2436,24 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
         final Message finalMessage = message;
 
         builder.setPositiveButton(R.string.confirm, (dialog, which) -> {
-
+            if (!finalMessage.allowsUnprotectedMutations()) {
+                final eu.siacs.conversations.services.XmppConnectionService backend = activity.xmppConnectionService;
+                final eu.siacs.conversations.crypto.PgpDecryptionService decryptor = finalMessage.getConversation().getAccount().getPgpDecryptionService();
+                if (decryptor != null) decryptor.discard(finalMessage);
+                new Thread(() -> {
+                    synchronized (finalMessage) {
+                        finalMessage.setBody(Message.DELETED_MESSAGE_BODY);
+                        finalMessage.setEncryptedBody(null);
+                        finalMessage.setMessageDeleted(true);
+                        if (finalMessage.isOpenPgpOx()) {
+                            finalMessage.setEncryption(Message.ENCRYPTION_OX_DECRYPTED);
+                            backend.updateMessage(finalMessage);
+                        }
+                    }
+                    backend.updateConversationUi();
+                }, "remove-local-encrypted-message").start();
+                return;
+            }
             if (finalMessage.getType() == Message.TYPE_TEXT
                     && finalMessage.getConversation() instanceof Conversation) {
 
@@ -2518,7 +2597,7 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
     }
 
     private void retryDecryption(Message message) {
-        message.setEncryption(Message.ENCRYPTION_PGP);
+        message.setEncryption(message.isOpenPgpOx() ? Message.ENCRYPTION_OX : Message.ENCRYPTION_PGP);
         activity.onConversationsListItemUpdated();
         refresh();
         conversation.getAccount().getPgpDecryptionService().decrypt(message, false);
@@ -3436,6 +3515,175 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
                 });
     }
 
+    private void otrError(String message) {
+        if (activity != null) activity.runOnUiThread(() -> {
+            if (activity != null) new AlertDialog.Builder(activity).setTitle(R.string.otr_controls)
+                    .setMessage(message).setPositiveButton(R.string.ok, null).show();
+        });
+    }
+
+    private eu.siacs.conversations.crypto.otr.OtrService.Callback otrUiCallback(final Conversation target) {
+        return new eu.siacs.conversations.crypto.otr.OtrService.Callback() {
+            public void success(eu.siacs.conversations.crypto.otr.OtrService.Status status) {
+                if (activity != null) activity.runOnUiThread(() -> {
+                    if (conversation == target) { activity.invalidateOptionsMenu(); activity.refreshUi(); }
+                });
+            }
+            public void error(String error) { otrError(error); }
+        };
+    }
+
+    private void showOtrDevicePicker(final Conversation target) {
+        if (activity == null) return;
+        final eu.siacs.conversations.crypto.otr.OtrService otr = activity.xmppConnectionService.getOtrService();
+        final java.util.List<Jid> devices = otr.resources(target);
+        if (devices.isEmpty()) { otrError(getString(R.string.otr_no_device)); return; }
+        final CharSequence[] names = new CharSequence[devices.size()];
+        for (int i=0;i<devices.size();i++) names[i]=devices.get(i).toString();
+        new AlertDialog.Builder(activity).setTitle(R.string.otr_start).setItems(names,(dialog,which)-> {
+            ToastCompat.makeText(activity,R.string.otr_working,ToastCompat.LENGTH_LONG).show();
+            otr.start(target,devices.get(which),otrUiCallback(target));
+        }).setNegativeButton(R.string.cancel,null).show();
+    }
+
+    private void showOtrSecret(final Conversation target,final eu.siacs.conversations.crypto.otr.OtrService.Status status) {
+        if (activity == null) return;
+        final android.widget.LinearLayout fields = new android.widget.LinearLayout(activity);
+        fields.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int padding=(int)(20*getResources().getDisplayMetrics().density);fields.setPadding(padding,padding,padding,0);
+        final android.widget.EditText question = new android.widget.EditText(activity);
+        question.setId(R.id.otr_question_input);question.setHint(R.string.otr_question);
+        if (!status.question.isEmpty()) question.setText(status.question);
+        final boolean answer="answer".equals(status.smp);
+        question.setEnabled(!answer);fields.addView(question);
+        final android.widget.EditText secret = new android.widget.EditText(activity);
+        secret.setId(R.id.otr_secret_input);secret.setHint(R.string.otr_secret);secret.setSaveEnabled(false);
+        secret.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        if (android.os.Build.VERSION.SDK_INT>=26) secret.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
+        if (android.os.Build.VERSION.SDK_INT>=26) secret.setImportantForAutofill(android.view.View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
+        fields.addView(secret);
+        final AlertDialog dialog = new AlertDialog.Builder(activity).setTitle(answer?R.string.otr_answer:R.string.otr_smp)
+                .setMessage(R.string.otr_secret_hint).setView(fields).setNegativeButton(R.string.cancel,null)
+                .setPositiveButton(R.string.otr_confirm,null).create();
+        dialog.setOnShowListener(ignored->dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view-> {
+            byte[] bytes=secret.getText().toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            if (bytes.length==0 || bytes.length>1024) {java.util.Arrays.fill(bytes,(byte)0);secret.setError(getString(R.string.otr_secret_length));return;}
+            activity.xmppConnectionService.getOtrService().authenticate(target,status,question.getText().toString(),bytes,answer,otrUiCallback(target));
+            secret.getText().clear();dialog.dismiss();
+        }));
+        dialog.setOnDismissListener(ignored->secret.getText().clear());dialog.show();
+    }
+
+    private void showOtrControls() {
+        final Conversation target=conversation;
+        if (activity==null || target==null) return;
+        final eu.siacs.conversations.crypto.otr.OtrService otr=activity.xmppConnectionService.getOtrService();
+        final eu.siacs.conversations.crypto.otr.OtrService.Status status=otr.snapshot(target);
+        String message=getString(R.string.otr_scope);
+        if (status.error!=null) message+="\n\n"+status.error;
+        if (!status.secure) {
+            new AlertDialog.Builder(activity).setTitle(R.string.otr_controls).setMessage(message)
+                    .setPositiveButton(R.string.otr_start,(dialog,which)->showOtrDevicePicker(target))
+                    .setNegativeButton(R.string.cancel,null).show();
+            return;
+        }
+        String fingerprints=target.getAccount().getJid().asBareJid()+"\n"+status.ownFingerprint.replaceAll("(.{8})(?!$)","$1 ")
+                +"\n\n"+status.peer+"\n"+status.peerFingerprint.replaceAll("(.{8})(?!$)","$1 ");
+        if ("failed".equals(status.smp)) message+="\n\n"+getString(R.string.otr_check_failed);
+        final String compared=fingerprints;
+        AlertDialog.Builder builder=new AlertDialog.Builder(activity).setTitle(status.verified?R.string.otr_verified:R.string.otr_compare)
+                .setMessage(fingerprints+"\n\n"+message).setNegativeButton(R.string.otr_end,(dialog,which)->otr.end(target))
+                .setPositiveButton(R.string.otr_verify,(dialog,which)->new AlertDialog.Builder(activity).setTitle(R.string.otr_verify)
+                    .setMessage(compared+"\n\n"+getString(R.string.otr_compare_prompt)).setNegativeButton(R.string.cancel,null)
+                    .setPositiveButton(R.string.otr_confirm,(confirmation,button)->otr.approve(target,status,otrUiCallback(target))).show());
+        if ("checking".equals(status.smp)) builder.setNeutralButton(R.string.otr_abort,(dialog,which)->otr.abort(target,status,otrUiCallback(target)));
+        else builder.setNeutralButton("answer".equals(status.smp)?R.string.otr_answer:R.string.otr_smp,(dialog,which)->showOtrSecret(target,status));
+        builder.show();
+    }
+
+    private void sendOtrMessage(final Message message) {
+        if (activity==null) return;
+        final Conversation target=(Conversation)message.getConversation();
+        activity.xmppConnectionService.getOtrService().send(message,new eu.siacs.conversations.crypto.otr.OtrService.Callback() {
+            public void success(eu.siacs.conversations.crypto.otr.OtrService.Status status) {
+                if (activity!=null) activity.runOnUiThread(()-> {
+                    if (conversation==target && binding.textinput.getText()!=null && binding.textinput.getText().toString().equals(message.getBody())) messageSent();
+                });
+            }
+            public void error(String error) {otrError(error);}
+        });
+    }
+
+    private void oxError(String message) {
+        if (activity == null) return;
+        activity.runOnUiThread(() -> {
+            if (activity != null) new AlertDialog.Builder(activity).setTitle(R.string.encryption_choice_ox)
+                    .setMessage(message).setPositiveButton(R.string.ok, null).show();
+        });
+    }
+
+    private void prepareOpenPgpOx() {
+        final Conversation target = conversation;
+        if (target == null || activity == null || !oxPreparing.compareAndSet(false, true)) return;
+        if (target.getAccount().getPgpId() == 0) {
+            oxPreparing.set(false);
+            activity.choosePgpSignId(target.getAccount());
+            return;
+        }
+        ToastCompat.makeText(activity, R.string.ox_setup_working, ToastCompat.LENGTH_LONG).show();
+        final eu.siacs.conversations.crypto.ox.OxService ox = activity.xmppConnectionService.getOxService();
+        ox.prepare(target, new eu.siacs.conversations.crypto.ox.OxService.Callback<eu.siacs.conversations.crypto.ox.OxService.Setup>() {
+            @Override public void success(eu.siacs.conversations.crypto.ox.OxService.Setup setup) {
+                oxPreparing.set(false);
+                if (activity == null) return;
+                activity.runOnUiThread(() -> {
+                    if (activity == null || conversation != target) return;
+                    StringBuilder fingerprints = new StringBuilder();
+                    fingerprints.append(target.getJid().asBareJid()).append("\n");
+                    for (eu.siacs.conversations.crypto.ox.OxPublicKey key : setup.peerKeys) fingerprints.append(key.fingerprint.replaceAll("(.{8})(?!$)", "$1 ")).append("\n");
+                    fingerprints.append("\n").append(target.getAccount().getJid().asBareJid()).append("\n");
+                    for (eu.siacs.conversations.crypto.ox.OxPublicKey key : setup.ownKeys) fingerprints.append(key.fingerprint.replaceAll("(.{8})(?!$)", "$1 ")).append("\n");
+                    new AlertDialog.Builder(activity).setTitle(R.string.ox_setup)
+                            .setMessage(getString(R.string.ox_review) + "\n\n" + fingerprints)
+                            .setNegativeButton(R.string.cancel, null)
+                            .setPositiveButton(R.string.ox_accept, (dialog, which) -> {
+                                try {
+                                    ox.trust(target, setup);
+                                    startActivityForResult(ox.importKeys(setup.allKeys()), REQUEST_OX_IMPORT);
+                                } catch (Exception error) { oxError(error.getMessage()); }
+                            }).show();
+                });
+            }
+            @Override public void error(String message) { oxPreparing.set(false); oxError(message); }
+            @Override public void interaction(PendingIntent intent) {
+                oxPreparing.set(false);
+                pendingOxSetup = true;
+                if (activity != null) activity.runOnUiThread(() -> startPendingIntent(intent, REQUEST_OX_API));
+            }
+        });
+    }
+
+    private void sendOxMessage(final Message message, Intent continuation) {
+        if (activity == null || !oxSending.compareAndSet(false, true)) return;
+        final Conversation target = (Conversation) message.getConversation();
+        activity.xmppConnectionService.getOxService().encrypt(message, continuation,
+                new eu.siacs.conversations.crypto.ox.OxService.Callback<Message>() {
+                    @Override public void success(Message sent) {
+                        oxSending.set(false);
+                        if (activity != null) activity.runOnUiThread(() -> {
+                            if (conversation == target && binding.textinput.getText() != null
+                                    && binding.textinput.getText().toString().equals(message.getBody())) messageSent();
+                        });
+                    }
+                    @Override public void error(String error) { oxSending.set(false); oxError(error); }
+                    @Override public void interaction(PendingIntent intent) {
+                        oxSending.set(false);
+                        pendingOxMessage = message;
+                        if (activity != null) activity.runOnUiThread(() -> startPendingIntent(intent, REQUEST_OX_API));
+                    }
+                });
+    }
+
     public void showNoPGPKeyDialog(boolean plural, DialogInterface.OnClickListener listener) {
         final AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
         builder.setIconAttribute(android.R.attr.alertDialogIcon);
@@ -3663,7 +3911,7 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
     @Override
     public void onContactPictureLongClicked(View v, final Message message) {
         final String fingerprint;
-        if (message.getEncryption() == Message.ENCRYPTION_PGP || message.getEncryption() == Message.ENCRYPTION_DECRYPTED) {
+        if (message.isPgpEncrypted() || message.isPgpDecrypted()) {
             fingerprint = "pgp";
         } else {
             fingerprint = message.getFingerprint();
@@ -3757,7 +4005,7 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
     @Override
     public void onContactPictureClicked(Message message) {
         String fingerprint;
-        if (message.getEncryption() == Message.ENCRYPTION_PGP || message.getEncryption() == Message.ENCRYPTION_DECRYPTED) {
+        if (message.isPgpEncrypted() || message.isPgpDecrypted()) {
             fingerprint = "pgp";
         } else {
             fingerprint = message.getFingerprint();

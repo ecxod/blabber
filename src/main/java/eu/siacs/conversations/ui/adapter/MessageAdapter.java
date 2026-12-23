@@ -1253,7 +1253,7 @@ public class MessageAdapter extends ArrayAdapter<Message> {
                 }
                 displayInfoMessage(viewHolder, UIHelper.getMessagePreview(activity, message).first, darkBackground, message);
             }
-        } else if (message.isFileOrImage() && message.getEncryption() != Message.ENCRYPTION_PGP && message.getEncryption() != Message.ENCRYPTION_DECRYPTION_FAILED) {
+        } else if (message.isFileOrImage() && !message.isPgpEncrypted() && !message.isPgpFailed()) {
             if (message.getFileParams().width > 0 && message.getFileParams().height > 0) {
                 displayMediaPreviewMessage(viewHolder, message, darkBackground);
             } else if (message.getFileParams().runtime > 0 && (message.getFileParams().width == 0 && message.getFileParams().height == 0)) {
@@ -1261,7 +1261,7 @@ public class MessageAdapter extends ArrayAdapter<Message> {
             } else {
                 displayOpenableMessage(viewHolder, message, darkBackground);
             }
-        } else if (message.getEncryption() == Message.ENCRYPTION_PGP) {
+        } else if (message.isPgpEncrypted()) {
             if (account.isPgpDecryptionServiceConnected()) {
                 if (conversation instanceof Conversation && !account.hasPendingPgpIntent((Conversation) conversation)) {
                     displayInfoMessage(viewHolder, activity.getString(R.string.message_decrypting), darkBackground, message);
@@ -1273,7 +1273,7 @@ public class MessageAdapter extends ArrayAdapter<Message> {
                 viewHolder.message_box.setOnClickListener(this::promptOpenKeychainInstall);
                 viewHolder.messageBody.setOnClickListener(this::promptOpenKeychainInstall);
             }
-        } else if (message.getEncryption() == Message.ENCRYPTION_DECRYPTION_FAILED) {
+        } else if (message.isPgpFailed()) {
             displayInfoMessage(viewHolder, activity.getString(R.string.decryption_failed), darkBackground, message);
         } else if (message.getEncryption() == Message.ENCRYPTION_AXOLOTL_NOT_FOR_THIS_DEVICE) {
             displayInfoMessage(viewHolder, activity.getString(R.string.not_encrypted_for_this_device), darkBackground, message);

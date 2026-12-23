@@ -264,6 +264,10 @@ public final class CryptoHelper {
 
     public static int encryptionTypeToText(int encryption) {
         switch (encryption) {
+            case Message.ENCRYPTION_OX:
+            case Message.ENCRYPTION_OX_DECRYPTED:
+            case Message.ENCRYPTION_OX_FAILED:
+                return R.string.encryption_choice_ox;
             case Message.ENCRYPTION_OTR:
                 return R.string.encryption_choice_otr;
             case Message.ENCRYPTION_AXOLOTL:

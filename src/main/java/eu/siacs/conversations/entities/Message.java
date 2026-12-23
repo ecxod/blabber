@@ -58,6 +58,9 @@ public class Message extends AbstractEntity implements AvatarService.Avatarable 
     public static final int ENCRYPTION_AXOLOTL = 5;
     public static final int ENCRYPTION_AXOLOTL_NOT_FOR_THIS_DEVICE = 6;
     public static final int ENCRYPTION_AXOLOTL_FAILED = 7;
+    public static final int ENCRYPTION_OX = 8;
+    public static final int ENCRYPTION_OX_DECRYPTED = 9;
+    public static final int ENCRYPTION_OX_FAILED = 10;
 
     public static final int TYPE_TEXT = 0;
     public static final int TYPE_IMAGE = 1;
@@ -602,7 +605,7 @@ public class Message extends AbstractEntity implements AvatarService.Avatarable 
                 }
                 return (message.getRemoteMsgId().equals(this.remoteMsgId) || message.getRemoteMsgId().equals(this.uuid))
                         && matchingCounterpart
-                        && (body.equals(otherBody) || (message.getEncryption() == Message.ENCRYPTION_PGP && hasUuid));
+                        && (body.equals(otherBody) || (message.isPgpEncrypted() && hasUuid));
             } else {
                 return this.remoteMsgId == null
                         && matchingCounterpart
@@ -677,8 +680,8 @@ public class Message extends AbstractEntity implements AvatarService.Avatarable 
                     (message.getType() == Message.TYPE_TEXT &&
                             this.getTransferable() == null &&
                             message.getTransferable() == null &&
-                            message.getEncryption() != Message.ENCRYPTION_PGP &&
-                            message.getEncryption() != Message.ENCRYPTION_DECRYPTION_FAILED &&
+                            !message.isPgpEncrypted() &&
+                            !message.isPgpFailed() &&
                             this.getType() == message.getType() &&
                             isStatusMergeable(this.getStatus(), message.getStatus()) &&
                             isEncryptionMergeable(this.getEncryption(),message.getEncryption()) &&
@@ -1074,7 +1077,15 @@ public class Message extends AbstractEntity implements AvatarService.Avatarable 
         return inUnencryptedSession || getCleanedEncryption(this.getEncryption()) == pastEncryption;
     }
 
+    public boolean allowsUnprotectedMutations() { return !isOpenPgpOx() && encryption != ENCRYPTION_OTR; }
+
+    public boolean isOpenPgpOx() { return encryption >= ENCRYPTION_OX && encryption <= ENCRYPTION_OX_FAILED; }
+    public boolean isPgpEncrypted() { return encryption == ENCRYPTION_PGP || encryption == ENCRYPTION_OX; }
+    public boolean isPgpFailed() { return encryption == ENCRYPTION_DECRYPTION_FAILED || encryption == ENCRYPTION_OX_FAILED; }
+    public boolean isPgpDecrypted() { return encryption == ENCRYPTION_DECRYPTED || encryption == ENCRYPTION_OX_DECRYPTED; }
+
     private static int getCleanedEncryption(int encryption) {
+        if (encryption == ENCRYPTION_OX_DECRYPTED || encryption == ENCRYPTION_OX_FAILED) return ENCRYPTION_OX;
         if (encryption == ENCRYPTION_DECRYPTED || encryption == ENCRYPTION_DECRYPTION_FAILED) {
             return ENCRYPTION_PGP;
         }

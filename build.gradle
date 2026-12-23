@@ -38,6 +38,12 @@ repositories {
     maven { url "https://jitpack.io" }
 }
 
+configurations.all {
+    exclude group: 'org.bouncycastle', module: 'bcprov-jdk15on'
+    exclude group: 'org.bouncycastle', module: 'bcpkix-jdk15on'
+    exclude group: 'org.bouncycastle', module: 'bcmail-jdk15on'
+}
+
 configurations {
     playstoreImplementation
     gitImplementation
@@ -62,7 +68,8 @@ dependencies {
         exclude group: 'com.android.support', module: 'appcompat-v7'
         exclude group: 'com.android.support', module: 'exifinterface'
     }
-    implementation 'org.bouncycastle:bcmail-jdk15on:1.64'
+    implementation 'org.bouncycastle:bcmail-jdk18on:1.87'
+    implementation 'org.bouncycastle:bcpg-jdk18on:1.87'
     implementation 'org.gnu.inet:libidn:1.15'
     implementation 'com.google.zxing:core:3.5.0'
     implementation 'de.measite.minidns:minidns-hla:0.2.4'
@@ -118,6 +125,7 @@ ext {
 }
 
 // Play automatic protection requires API 24. Keep API 23 for direct downloads.
+def cryptoPreview = providers.gradleProperty("cryptoPreview").map { it.toBoolean() }.getOrElse(false)
 def playInternalTest = providers.gradleProperty("playInternalTest")
         .map { it.toBoolean() }.getOrElse(false)
 def playScopedStorage = providers.gradleProperty("playScopedStorage")
@@ -133,12 +141,15 @@ android {
         minSdkVersion(playInternalTest ? 24 : 23)
         targetSdkVersion 36
 
-        versionCode 361
-        versionName "3.1.16"
+        versionCode 362
+        versionName "3.1.17"
         //resConfigs "en"
 
         archivesBaseName = "Blabber-$versionName"
         applicationId "de.xmpp.blabber"
+        if (providers.gradleProperty("cryptoProbe").getOrElse("false").toBoolean()) {
+            testInstrumentationRunner "eu.siacs.conversations.services.CryptoProbeInstrumentation"
+        }
         multiDexEnabled true
 
         buildConfigField("String", "LOGTAG", '"blabber.im"')
@@ -164,7 +175,8 @@ android {
             excludes += ['lib/x86/**', 'lib/x86_64/**']
         }
         resources {
-            excludes += ['lib/x86/**', 'lib/x86_64/**', 'META-INF/BCKEY.DSA', 'META-INF/BCKEY.SF']
+            merges += ['META-INF/LICENSE.md', 'META-INF/NOTICE.md', 'META-INF/LICENSE', 'META-INF/NOTICE']
+            excludes += ['lib/x86/**', 'lib/x86_64/**', 'META-INF/BCKEY.DSA', 'META-INF/BCKEY.SF', 'META-INF/versions/9/OSGI-INF/MANIFEST.MF']
         }
     }
 
@@ -186,6 +198,12 @@ android {
             apply plugin: 'com.google.gms.google-services'
         }
         git {
+            if (cryptoPreview) {
+                applicationId "de.xmpp.blabber.crypto"
+                versionNameSuffix "-crypto-preview"
+                resValue "string", "applicationId", applicationId
+                resValue "string", "app_name", "Blabber Crypto Preview"
+            }
             dimension "distribution"
             buildConfigField("boolean", "SHOW_MIGRATION_INFO", 'true')
         }
@@ -233,3 +251,11 @@ tasks.configureEach { task ->
         task.enabled = false
     }
 }
+
+tasks.register('buildOtrNative', Exec) {
+    inputs.dir('Native/otr')
+    inputs.file('tools/build-otr-android.sh')
+    outputs.files('src/main/jniLibs/arm64-v8a/libblabber_otr.so', 'src/main/jniLibs/armeabi-v7a/libblabber_otr.so')
+    commandLine 'bash', 'tools/build-otr-android.sh'
+}
+tasks.named('preBuild').configure { dependsOn tasks.named('buildOtrNative') }

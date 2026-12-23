@@ -1,0 +1,23 @@
+<resources>
+    <string name="otr_verified">OTR · identity verified</string>
+    <string name="otr_compare">OTR · compare fingerprints</string>
+    <string name="otr_connecting">OTR · no secure session</string>
+    <string name="otr_controls">OTR session</string>
+    <string name="otr_start">Choose an online device and start OTR</string>
+    <string name="otr_verify">Compare and verify fingerprints</string>
+    <string name="otr_smp">Verify with a shared secret</string>
+    <string name="otr_answer">Answer the verification request</string>
+    <string name="otr_end">End OTR session</string>
+    <string name="otr_no_device">No online device is available for this contact. Open Thunderbird, Pidgin or another OTR client first.</string>
+    <string name="otr_scope">OTR works with one online device at a time. Text remains only in this live conversation and is not saved in the local history or requested for server archiving.</string>
+    <string name="otr_compare_prompt">Compare both fingerprints using another trusted channel before confirming. A changed identity needs a new verification.</string>
+    <string name="otr_secret">Shared secret</string>
+    <string name="otr_question">Verification question (optional)</string>
+    <string name="otr_working">Starting OTR with the selected device…</string>
+    <string name="otr_secret_hint">Enter a secret already known to both of you. It is not sent as plain text or saved.</string>
+    <string name="encrypted_live_text_only">This encryption mode supports live text in direct chats. Choose another mode for attachments or corrections.</string>
+    <string name="otr_confirm">Verify</string>
+    <string name="otr_abort">Cancel verification</string>
+    <string name="otr_secret_length">Enter between 1 and 1024 UTF-8 bytes.</string>
+    <string name="otr_check_failed">The shared-secret verification failed. Compare fingerprints or try again.</string>
+</resources>

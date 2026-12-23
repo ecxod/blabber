@@ -1,0 +1,6 @@
+github.com/awnumar/memcall v0.5.0 h1:31zYqzH08fM1UBzr53ywXFvqVP4grhAIFFd1Pfd7Gtk=
+github.com/awnumar/memcall v0.5.0/go.mod h1:5q5zKsL4XfYgqzCQEvUt9Dou4fEXWsn+tNrm1z1oYgQ=
+github.com/coyim/constbn v0.0.0-20251201142907-b19b950d1e1c h1:BiTh0vhGQV4TVf/+4DkRMTtffspaexqhqSDaOHdffrc=
+github.com/coyim/constbn v0.0.0-20251201142907-b19b950d1e1c/go.mod h1:DUKCup960vjCJVFhoDMGvsnmEmpMs9fGP6jSCcP7eIU=
+golang.org/x/sys v0.35.0 h1:vz1N37gP5bs89s7He8XuIYXpyY0+QlsKmzipCbUtyxI=
+golang.org/x/sys v0.35.0/go.mod h1:BJP2sWEmIv4KK5OTEluFJCKSidICx8ciO85XgH3Ak8k=

@@ -1,0 +1,11 @@
+<resources>
+    <string name="encryption_choice_ox">OpenPGP (OX)</string>
+    <string name="ox_text_only">OpenPGP/OX unterstützt derzeit Text in Einzelchats. Wähle zum Senden von Anhängen ein anderes Verschlüsselungsverfahren.</string>
+    <string name="ox_not_prepared">Bereite diese Nachricht vor dem Senden mit OpenPGP/OX vor. Sie wurde nicht als Klartext gesendet.</string>
+    <string name="ox_setup">OpenPGP/OX einrichten</string>
+    <string name="ox_setup_working">Dein öffentlicher Schlüssel wird veröffentlicht und die OX-Schlüssel des Kontakts werden abgerufen …</string>
+    <string name="ox_review">Vergleiche diese Fingerabdrücke vor dem Bestätigen mit deinem Kontakt und deinen anderen Geräten. Geänderte Schlüssel müssen erneut geprüft werden. Private Schlüssel bleiben in OpenKeychain.</string>
+    <string name="ox_accept">Öffentliche Schlüssel bestätigen und importieren</string>
+    <string name="ox_imported">Kehre nach dem Schlüsselimport in OpenKeychain hierher zurück und sende deine Nachricht.</string>
+    <string name="ox_corrections">Nachrichtenkorrekturen sind mit OpenPGP/OX noch nicht verfügbar.</string>
+</resources>

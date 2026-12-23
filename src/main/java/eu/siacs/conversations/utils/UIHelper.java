@@ -303,9 +303,9 @@ public class UIHelper {
             }
         } else if (message.isFileOrImage() && message.isFileDeleted()) {
             return new Pair<>(context.getString(R.string.file_deleted), true);
-        } else if (message.getEncryption() == Message.ENCRYPTION_PGP) {
+        } else if (message.isPgpEncrypted()) {
             return new Pair<>(context.getString(R.string.pgp_message), true);
-        } else if (message.getEncryption() == Message.ENCRYPTION_DECRYPTION_FAILED) {
+        } else if (message.isPgpFailed()) {
             return new Pair<>(context.getString(R.string.decryption_failed), true);
         } else if (message.getEncryption() == Message.ENCRYPTION_AXOLOTL_NOT_FOR_THIS_DEVICE) {
             return new Pair<>(context.getString(R.string.not_encrypted_for_this_device), true);

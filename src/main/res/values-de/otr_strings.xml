@@ -1,0 +1,23 @@
+<resources>
+    <string name="otr_verified">OTR · Identität bestätigt</string>
+    <string name="otr_compare">OTR · Fingerabdrücke vergleichen</string>
+    <string name="otr_connecting">OTR · keine sichere Sitzung</string>
+    <string name="otr_controls">OTR-Sitzung</string>
+    <string name="otr_start">Online-Gerät wählen und OTR starten</string>
+    <string name="otr_verify">Fingerabdrücke vergleichen und bestätigen</string>
+    <string name="otr_smp">Mit gemeinsamem Geheimnis prüfen</string>
+    <string name="otr_answer">Prüfanfrage beantworten</string>
+    <string name="otr_end">OTR-Sitzung beenden</string>
+    <string name="otr_no_device">Für diesen Kontakt ist kein Online-Gerät verfügbar. Öffne zuerst Thunderbird, Pidgin oder einen anderen OTR-Client.</string>
+    <string name="otr_scope">OTR verbindet jeweils ein Online-Gerät. Texte bleiben nur in diesem laufenden Chat und werden nicht im lokalen Verlauf gespeichert oder zur Serverarchivierung vorgesehen.</string>
+    <string name="otr_compare_prompt">Vergleiche vor dem Bestätigen beide Fingerabdrücke über einen anderen vertrauenswürdigen Weg. Eine geänderte Identität muss erneut geprüft werden.</string>
+    <string name="otr_secret">Gemeinsames Geheimnis</string>
+    <string name="otr_question">Prüffrage (optional)</string>
+    <string name="otr_working">OTR wird mit dem gewählten Gerät gestartet …</string>
+    <string name="otr_secret_hint">Gib ein Geheimnis ein, das ihr beide bereits kennt. Es wird nicht im Klartext gesendet oder gespeichert.</string>
+    <string name="encrypted_live_text_only">Dieses Verschlüsselungsverfahren unterstützt Text in Einzelchats. Wähle für Anhänge oder Korrekturen ein anderes Verfahren.</string>
+    <string name="otr_confirm">Bestätigen</string>
+    <string name="otr_abort">Prüfung abbrechen</string>
+    <string name="otr_secret_length">Gib ein Geheimnis mit 1 bis 1024 UTF-8-Bytes ein.</string>
+    <string name="otr_check_failed">Die Prüfung des gemeinsamen Geheimnisses ist fehlgeschlagen. Vergleiche die Fingerabdrücke oder versuche es erneut.</string>
+</resources>

@@ -85,7 +85,7 @@ public class ConversationMenuConfigurator {
         } else {
             visible = true;
         }
-        menuAttach.setVisible(visible);
+        menuAttach.setVisible(visible && conversation.getNextEncryption() != Message.ENCRYPTION_OX && conversation.getNextEncryption() != Message.ENCRYPTION_OTR);
         if (!visible) {
             return;
         }
@@ -101,6 +101,8 @@ public class ConversationMenuConfigurator {
         }
         final MenuItem none = menu.findItem(R.id.encryption_choice_none);
         final MenuItem pgp = menu.findItem(R.id.encryption_choice_pgp);
+        final MenuItem ox = menu.findItem(R.id.encryption_choice_ox);
+        final MenuItem otr = menu.findItem(R.id.encryption_choice_otr);
         final MenuItem axolotl = menu.findItem(R.id.encryption_choice_axolotl);
 
         final int next = conversation.getNextEncryption();
@@ -129,9 +131,21 @@ public class ConversationMenuConfigurator {
         }
 
         pgp.setVisible(Config.supportOpenPgp());
+        ox.setVisible(Config.supportOpenPgp() && conversation.getMode() == Conversational.MODE_SINGLE);
+        otr.setVisible(conversation.getMode() == Conversational.MODE_SINGLE && !conversation.getContact().isSelf() && eu.siacs.conversations.crypto.otr.NativeOtr.available());
         none.setVisible(Config.supportUnencrypted() || conversation.getMode() == Conversation.MODE_MULTI);
         axolotl.setVisible(Config.supportOmemo());
         switch (conversation.getNextEncryption()) {
+            case Message.ENCRYPTION_OTR:
+                eu.siacs.conversations.crypto.otr.OtrService.Status status = activity.xmppConnectionService.getOtrService().snapshot(conversation);
+                menuSecure.setTitle(status.verified ? R.string.otr_verified : status.secure ? R.string.otr_compare : R.string.otr_connecting);
+                menuSecure.setIcon(status.secure ? R.drawable.ic_lock_white_24dp : R.drawable.ic_lock_open_white_24dp);
+                otr.setChecked(true);
+                break;
+            case Message.ENCRYPTION_OX:
+                menuSecure.setTitle(R.string.encryption_choice_ox);
+                ox.setChecked(true);
+                break;
             case Message.ENCRYPTION_PGP:
 				menuSecure.setTitle(R.string.encrypted_with_openpgp);
                 pgp.setChecked(true);

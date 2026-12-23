@@ -461,6 +461,39 @@
         </xmpp:SupportedXep>
     </implements>
 
+    <implements>
+        <xmpp:SupportedXep>
+            <xmpp:xep rdf:resource="https://xmpp.org/extensions/xep-0364.html"/>
+            <xmpp:status>partial</xmpp:status>
+            <xmpp:version>0.3.2</xmpp:version>
+            <xmpp:note>OTRv2/v3 live direct text; full-resource sessions, no-copy/store hints, fingerprint and SMP verification.</xmpp:note>
+        </xmpp:SupportedXep>
+    </implements>
+    <implements>
+        <xmpp:SupportedXep>
+            <xmpp:xep rdf:resource="https://xmpp.org/extensions/xep-0378.html"/>
+            <xmpp:status>complete</xmpp:status>
+            <xmpp:version>0.1</xmpp:version>
+            <xmpp:note>OTRv3 discovery when the native OTR bridge is available.</xmpp:note>
+        </xmpp:SupportedXep>
+    </implements>
+    <implements>
+        <xmpp:SupportedXep>
+            <xmpp:xep rdf:resource="https://xmpp.org/extensions/xep-0373.html"/>
+            <xmpp:status>partial</xmpp:status>
+            <xmpp:version>0.7.0</xmpp:version>
+            <xmpp:note>OpenKeychain-backed signcrypt and PEP public-key announcement/discovery. Optional secret-key synchronization is not used.</xmpp:note>
+        </xmpp:SupportedXep>
+    </implements>
+    <implements>
+        <xmpp:SupportedXep>
+            <xmpp:xep rdf:resource="https://xmpp.org/extensions/xep-0374.html"/>
+            <xmpp:status>partial</xmpp:status>
+            <xmpp:version>0.2.0</xmpp:version>
+            <xmpp:note>Direct text; all announced recipient keys, certified XMPP identities and signed/encrypted payload validation. No attachment/correction UI yet.</xmpp:note>
+        </xmpp:SupportedXep>
+    </implements>
+
     <release>
         <Version>
             <revision>3.1.4</revision>

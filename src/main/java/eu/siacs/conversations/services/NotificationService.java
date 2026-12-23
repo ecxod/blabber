@@ -1435,7 +1435,7 @@ public class NotificationService {
         return message.getType() != Message.TYPE_TEXT
                 && message.getTransferable() == null
                 && !message.isFileDeleted()
-                && message.getEncryption() != Message.ENCRYPTION_PGP
+                && !message.isPgpEncrypted()
                 && message.getFileParams().height > 0;
     }
 

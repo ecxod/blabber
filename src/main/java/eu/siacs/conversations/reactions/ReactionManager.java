@@ -27,7 +27,7 @@ public final class ReactionManager {
     public ReactionManager(XmppConnectionService service, ReactionStore store) { this.service=service; this.store=store; }
     public ReactionStore store() { return store; }
     public static boolean eligible(Message message) {
-        return message != null && message.getType()!=Message.TYPE_STATUS && message.getType()!=Message.TYPE_RTP_SESSION
+        return message != null && !message.isOpenPgpOx() && message.getEncryption()!=Message.ENCRYPTION_OTR && message.getType()!=Message.TYPE_STATUS && message.getType()!=Message.TYPE_RTP_SESSION
                 && !message.isPrivateMessage() && !message.isMessageDeleted()
                 && (message.getStatus()==Message.STATUS_RECEIVED || message.getStatus()==Message.STATUS_SEND
                 || message.getStatus()==Message.STATUS_SEND_RECEIVED || message.getStatus()==Message.STATUS_SEND_DISPLAYED);

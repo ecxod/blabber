@@ -274,7 +274,7 @@ public class SearchActivity extends XmppActivity implements TextWatcher, OnSearc
     @Override
     public void onContactPictureClicked(Message message) {
         String fingerprint;
-        if (message.getEncryption() == Message.ENCRYPTION_PGP || message.getEncryption() == Message.ENCRYPTION_DECRYPTED) {
+        if (message.isPgpEncrypted() || message.isPgpDecrypted()) {
             fingerprint = "pgp";
         } else {
             fingerprint = message.getFingerprint();

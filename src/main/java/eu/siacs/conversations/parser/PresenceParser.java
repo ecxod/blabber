@@ -347,6 +347,7 @@ public class PresenceParser extends AbstractParser implements
             } else {
                 contact.removePresence(from.getResource());
             }
+            mXmppConnectionService.onOtrPeerUnavailable(account, from);
             if (contact.getShownStatus() == Presence.Status.OFFLINE) {
                 contact.flagInactive();
             }

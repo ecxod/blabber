@@ -57,7 +57,7 @@ public class PgpDecryptionService {
 
     public synchronized void decrypt(final List<Message> list) {
         for (Message message : list) {
-            if (message.getEncryption() == Message.ENCRYPTION_PGP) {
+            if (message.isPgpEncrypted()) {
                 messages.add(message);
             }
         }
@@ -87,8 +87,8 @@ public class PgpDecryptionService {
             discard(message);
         }
         synchronized (message) {
-            if (message.getEncryption() == Message.ENCRYPTION_PGP) {
-                message.setEncryption(Message.ENCRYPTION_DECRYPTION_FAILED);
+            if (message.isPgpEncrypted()) {
+                message.setEncryption(message.isOpenPgpOx() ? Message.ENCRYPTION_OX_FAILED : Message.ENCRYPTION_DECRYPTION_FAILED);
             }
         }
         mXmppConnectionService.updateMessage(message, false);
@@ -132,7 +132,33 @@ public class PgpDecryptionService {
         return this.openPgpApi;
     }
 
+    private void executeOx(Message message) {
+        synchronized (message) {
+            try {
+                final String ciphertext = message.getBody();
+                String body = mXmppConnectionService.getOxService().decrypt(message, userInteractionResult);
+                message.setEncryptedBody(ciphertext);
+                message.setBody(body);
+                message.setEncryption(Message.ENCRYPTION_OX_DECRYPTED);
+                message.setErrorMessage(null);
+                mXmppConnectionService.updateMessage(message);
+            } catch (eu.siacs.conversations.crypto.ox.OxService.NeedsInteraction error) {
+                synchronized (this) {
+                    messages.addFirst(message);
+                    currentMessage = null;
+                    storePendingIntent(error.intent);
+                }
+            } catch (IOException error) {
+                message.setEncryption(Message.ENCRYPTION_OX_FAILED);
+                message.setErrorMessage(error.getMessage());
+                mXmppConnectionService.updateMessage(message);
+            }
+        }
+        notifyIfPending(message);
+    }
+
     private void executeApi(Message message) {
+        if (message.isOpenPgpOx()) { executeOx(message); return; }
         boolean skipNotificationPush = false;
         synchronized (message) {
             Intent params = userInteractionResult != null ? userInteractionResult : new Intent();
@@ -158,7 +184,7 @@ public class PgpDecryptionService {
                                 manager.createNewDownloadConnection(message);
                             }
                         } catch (IOException e) {
-                            message.setEncryption(Message.ENCRYPTION_DECRYPTION_FAILED);
+                            message.setEncryption(message.isOpenPgpOx() ? Message.ENCRYPTION_OX_FAILED : Message.ENCRYPTION_DECRYPTION_FAILED);
                         }
                         mXmppConnectionService.updateMessage(message);
                         break;
@@ -171,7 +197,7 @@ public class PgpDecryptionService {
                         }
                         break;
                     case OpenPgpApi.RESULT_CODE_ERROR:
-                        message.setEncryption(Message.ENCRYPTION_DECRYPTION_FAILED);
+                        message.setEncryption(message.isOpenPgpOx() ? Message.ENCRYPTION_OX_FAILED : Message.ENCRYPTION_DECRYPTION_FAILED);
                         mXmppConnectionService.updateMessage(message);
                         break;
                 }
@@ -226,12 +252,12 @@ public class PgpDecryptionService {
                             }
                             break;
                         case OpenPgpApi.RESULT_CODE_ERROR:
-                            message.setEncryption(Message.ENCRYPTION_DECRYPTION_FAILED);
+                            message.setEncryption(message.isOpenPgpOx() ? Message.ENCRYPTION_OX_FAILED : Message.ENCRYPTION_DECRYPTION_FAILED);
                             mXmppConnectionService.updateMessage(message);
                             break;
                     }
                 } catch (final IOException e) {
-                    message.setEncryption(Message.ENCRYPTION_DECRYPTION_FAILED);
+                    message.setEncryption(message.isOpenPgpOx() ? Message.ENCRYPTION_OX_FAILED : Message.ENCRYPTION_DECRYPTION_FAILED);
                     mXmppConnectionService.updateMessage(message);
                 }
             }

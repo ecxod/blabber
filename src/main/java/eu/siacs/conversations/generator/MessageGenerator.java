@@ -128,6 +128,20 @@ public class MessageGenerator extends AbstractGenerator {
         return packet;
     }
 
+    public MessagePacket generateOxChat(Message message) {
+        String ciphertext = message.getEncryption() == Message.ENCRYPTION_OX_DECRYPTED ? message.getEncryptedBody() : message.getBody();
+        if (!eu.siacs.conversations.crypto.ox.OxService.isCiphertext(ciphertext)) return null;
+        MessagePacket packet = preparePacket(message);
+        // Corrections are not applied until their contents can be authenticated.
+        java.util.Iterator<eu.siacs.conversations.xml.Element> children = packet.getChildren().iterator();
+        while (children.hasNext()) if ("replace".equals(children.next().getName())) children.remove();
+        packet.setBody("This message is encrypted using OpenPGP (OX).");
+        packet.addChild("openpgp", eu.siacs.conversations.crypto.ox.OxPayload.NS).setContent(ciphertext);
+        packet.addChild("encryption", "urn:xmpp:eme:0").setAttribute("namespace", eu.siacs.conversations.crypto.ox.OxPayload.NS).setAttribute("name", "OpenPGP (OX)");
+        packet.addChild("store", "urn:xmpp:hints");
+        return packet;
+    }
+
     public MessagePacket generatePgpChat(Message message) {
         MessagePacket packet = preparePacket(message);
         if (message.hasFileOnRemoteHost()) {

@@ -7,9 +7,9 @@ import com.google.common.collect.ImmutableList;
 
 import org.bouncycastle.asn1.ASN1Primitive;
 import org.bouncycastle.asn1.DERIA5String;
-import org.bouncycastle.asn1.DERTaggedObject;
+import org.bouncycastle.asn1.ASN1TaggedObject;
 import org.bouncycastle.asn1.DERUTF8String;
-import org.bouncycastle.asn1.DLSequence;
+import org.bouncycastle.asn1.ASN1Sequence;
 import org.bouncycastle.asn1.x500.RDN;
 import org.bouncycastle.asn1.x500.X500Name;
 import org.bouncycastle.asn1.x500.style.BCStyle;
@@ -54,13 +54,13 @@ public class XmppDomainVerifier {
     private static Pair<String, String> parseOtherName(byte[] otherName) {
         try {
             ASN1Primitive asn1Primitive = ASN1Primitive.fromByteArray(otherName);
-            if (asn1Primitive instanceof DERTaggedObject) {
-                ASN1Primitive inner = ((DERTaggedObject) asn1Primitive).getObject();
-                if (inner instanceof DLSequence) {
-                    DLSequence sequence = (DLSequence) inner;
-                    if (sequence.size() >= 2 && sequence.getObjectAt(1) instanceof DERTaggedObject) {
+            if (asn1Primitive instanceof ASN1TaggedObject) {
+                ASN1Primitive inner = ((ASN1TaggedObject) asn1Primitive).getBaseObject().toASN1Primitive();
+                if (inner instanceof ASN1Sequence) {
+                    ASN1Sequence sequence = (ASN1Sequence) inner;
+                    if (sequence.size() >= 2 && sequence.getObjectAt(1) instanceof ASN1TaggedObject) {
                         String oid = sequence.getObjectAt(0).toString();
-                        ASN1Primitive value = ((DERTaggedObject) sequence.getObjectAt(1)).getObject();
+                        ASN1Primitive value = ((ASN1TaggedObject) sequence.getObjectAt(1)).getBaseObject().toASN1Primitive();
                         if (value instanceof DERUTF8String) {
                             return new Pair<>(oid, ((DERUTF8String) value).getString());
                         } else if (value instanceof DERIA5String) {
@@ -70,7 +70,7 @@ public class XmppDomainVerifier {
                 }
             }
             return null;
-        } catch (IOException e) {
+        } catch (IOException | IllegalArgumentException e) {
             return null;
         }
     }

@@ -1,0 +1,4 @@
+<resources>
+    <item type="id" name="otr_question_input" />
+    <item type="id" name="otr_secret_input" />
+</resources>

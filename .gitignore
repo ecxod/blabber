@@ -52,3 +52,6 @@ src/standardPush/res/values/gcm.xml
 crowdin.properties
 /languages.sh
 /google-services.json
+
+# Built from the pinned OTR bridge sources.
+src/main/jniLibs/**/libblabber_otr.so
