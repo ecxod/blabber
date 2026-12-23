@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 project_root="$(cd "$(dirname "$0")/.." && pwd)"
+source_commit="$(git -C "$project_root" rev-parse HEAD)"
+if [[ -n "$(git -C "$project_root" status --porcelain)" ]]; then
+    echo 'Commit source changes before building release APKs.' >&2
+    exit 1
+fi
 mode="${1:-git}"
 output_directory="${2:-$project_root/build/github-apk/$mode}"
 sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
@@ -52,18 +57,20 @@ CHECK
 rm "$output_directory/aligned.apk"
 "$build_tools/apksigner" verify --print-certs "$output_directory/$asset_name" > "$output_directory/signature.txt"
 "$build_tools/zipalign" -c -P 16 4 "$output_directory/$asset_name"
-python3 - "$project_root" "$output_directory" "$asset_name" <<'METADATA'
+python3 - "$project_root" "$output_directory" "$asset_name" "$source_commit" <<'METADATA'
 import hashlib,json,re,subprocess,sys
 from pathlib import Path
 repo,out,name=Path(sys.argv[1]),Path(sys.argv[2]),sys.argv[3]
+head=subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD'],text=True).strip()
+dirty=bool(subprocess.check_output(['git','-C',str(repo),'status','--porcelain'],text=True))
+if head!=sys.argv[4] or dirty:raise SystemExit('Source changed during the build; rerun from a committed checkout.')
 apk=out/name;digest=hashlib.sha256(apk.read_bytes()).hexdigest()
 line=(out/'badging.txt').read_text().splitlines()[0]
 fields=dict(re.findall(r"(name|versionCode|versionName)='([^']*)'",line))
 certificate=re.search(r'Signer #1 certificate SHA-256 digest: ([0-9a-f]{64})',(out/'signature.txt').read_text()).group(1)
 metadata={'applicationId':fields['name'],'versionCode':int(fields['versionCode']),'versionName':fields['versionName'],
           'asset':name,'sha256':digest,'size':apk.stat().st_size,'signerSha256':certificate,
-          'sourceCommit':subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD'],text=True).strip(),
-          'sourceDirty':bool(subprocess.check_output(['git','-C',str(repo),'status','--porcelain'],text=True))}
+          'sourceCommit':head,'sourceDirty':dirty}
 (out/'APK-info.json').write_text(json.dumps(metadata,indent=2)+'\n')
 (out/'SHA256SUMS').write_text(digest+'  '+name+'\n')
 print(json.dumps(metadata))

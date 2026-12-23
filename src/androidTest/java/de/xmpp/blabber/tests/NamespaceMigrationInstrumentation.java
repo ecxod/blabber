@@ -52,7 +52,13 @@ public final class NamespaceMigrationInstrumentation extends Instrumentation {
         }
     }
     private Class<?> load(String name)throws Exception{return Class.forName(prefix+"."+name,true,context.getClassLoader());}
-    private Object jid(String value)throws Exception{return jids.getMethod("of",String.class).invoke(null,value);}
+    private Object jid(String value)throws Exception {
+        try{return jids.getMethod("of",CharSequence.class).invoke(null,value);}
+        catch(NoSuchMethodException desugared) {
+            Class<?> companion=Class.forName(prefix+".xmpp.Jid$-CC",true,context.getClassLoader());
+            return companion.getMethod("of",CharSequence.class).invoke(null,value);
+        }
+    }
     @SuppressWarnings("unchecked") private List<Object> storedAccounts()throws Exception{return (List<Object>)backend.getClass().getMethod("getAccounts").invoke(backend);}
     private String uuid(Object value)throws Exception{return (String)value.getClass().getMethod("getUuid").invoke(value);}
     private void seed()throws Exception {
