@@ -171,7 +171,11 @@ public class SettingsActivity extends XmppActivity implements OnSharedPreference
         }
         Preference privacyPolicy = mSettingsFragment.findPreference("privacy_policy");
         if (privacyPolicy != null) privacyPolicy.setOnPreferenceClickListener(p -> {
-            de.xmpp.blabber.ui.util.CustomTab.openTab(this, Uri.parse(Config.privacyURL), isDarkTheme());
+            try {
+                de.xmpp.blabber.ui.util.CustomTab.openTab(this, Uri.parse(Config.privacyURL), isDarkTheme());
+            } catch (android.content.ActivityNotFoundException error) {
+                android.widget.Toast.makeText(this, R.string.no_application_found_to_open_link, android.widget.Toast.LENGTH_SHORT).show();
+            }
             return true;
         });
         Preference callPermissions=mSettingsFragment.findPreference("call_permissions");
