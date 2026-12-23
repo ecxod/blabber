@@ -5,4 +5,6 @@
     <string name="main_nav_you">Tu</string>
     <string name="main_nav_no_calls">Încă niciun apel</string>
     <string name="main_nav_call_contact">Apelează %s</string>
+    <string name="main_nav_accounts">Conturi</string>
+    <string name="main_nav_select_person">Selectează o persoană pentru istoricul apelurilor</string>
 </resources>

@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import org.junit.Test;
@@ -27,6 +28,35 @@ public class FloatingNavigationTest {
             original = new FrameLayout(this);
             setContentView(original);
             navigation = FloatingNavigation.attach(this, getIntent().getIntExtra("tab", R.id.main_nav_chats));
+        }
+    }
+    public static class PaneHost extends AppCompatActivity {
+        FrameLayout left, right;
+        LinearLayout columns;
+        FloatingNavigation navigation;
+        @Override public void onCreate(Bundle state) {
+            setTheme(R.style.ConversationsTheme);
+            super.onCreate(state);
+            columns = new LinearLayout(this);
+            left = new FrameLayout(this);
+            right = new FrameLayout(this);
+            columns.addView(left, new LinearLayout.LayoutParams(0,-1,1000));
+            columns.addView(right, new LinearLayout.LayoutParams(0,-1,1618));
+            setContentView(columns);
+            navigation = FloatingNavigation.attach(this,R.id.main_nav_chats,left);
+        }
+    }
+    @Test public void tabletNavigationReservesOnlyTheLeftColumn() {
+        try (org.robolectric.android.controller.ActivityController<PaneHost> controller=Robolectric.buildActivity(PaneHost.class).setup()) {
+            PaneHost host=controller.get();
+            assertEquals(2,host.columns.getChildCount());
+            assertSame(host.columns,host.right.getParent());
+            assertEquals(1000f,((LinearLayout.LayoutParams)((View)host.left.getParent()).getLayoutParams()).weight,0);
+            assertEquals(1618f,((LinearLayout.LayoutParams)host.right.getLayoutParams()).weight,0);
+            assertEquals(0,((LinearLayout.LayoutParams)host.right.getLayoutParams()).bottomMargin);
+            assertTrue(((FrameLayout.LayoutParams)host.left.getLayoutParams()).bottomMargin>0);
+            host.navigation.setVisible(false);
+            assertEquals(0,((FrameLayout.LayoutParams)host.left.getLayoutParams()).bottomMargin);
         }
     }
     @Test public void menuOrderAndReselectPreserveRoot() {

@@ -10,6 +10,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -77,6 +78,8 @@ import de.xmpp.blabber.services.QuickConversationsService;
 import de.xmpp.blabber.services.XmppConnectionService;
 import de.xmpp.blabber.services.XmppConnectionService.OnRosterUpdate;
 import de.xmpp.blabber.ui.adapter.ListItemAdapter;
+import de.xmpp.blabber.ui.adapter.AccountAdapter;
+import de.xmpp.blabber.ui.util.StyledAttributes;
 import de.xmpp.blabber.ui.interfaces.OnBackendConnected;
 import de.xmpp.blabber.ui.util.IntroHelper;
 import de.xmpp.blabber.ui.util.JidDialog;
@@ -91,7 +94,7 @@ import de.xmpp.blabber.xmpp.OnUpdateBlocklist;
 import de.xmpp.blabber.xmpp.XmppConnection;
 import me.drakeet.support.toast.ToastCompat;
 
-public class StartConversationActivity extends XmppActivity implements XmppConnectionService.OnConversationUpdate, OnRosterUpdate, OnUpdateBlocklist, CreatePrivateGroupChatDialog.CreateConferenceDialogListener, JoinConferenceDialog.JoinConferenceDialogListener, SwipeRefreshLayout.OnRefreshListener, CreatePublicChannelDialog.CreatePublicChannelDialogListener {
+public class StartConversationActivity extends XmppActivity implements XmppConnectionService.OnConversationUpdate, XmppConnectionService.OnAccountUpdate, OnRosterUpdate, OnUpdateBlocklist, CreatePrivateGroupChatDialog.CreateConferenceDialogListener, JoinConferenceDialog.JoinConferenceDialogListener, SwipeRefreshLayout.OnRefreshListener, CreatePublicChannelDialog.CreatePublicChannelDialogListener {
 
     public static final String EXTRA_INVITE_URI = "eu.siacs.conversations.invite_uri";
 
@@ -197,6 +200,12 @@ public class StartConversationActivity extends XmppActivity implements XmppConne
     };
     private ActivityStartConversationBinding binding;
     private FloatingNavigation mainNavigation;
+    private final List<Account> tabletAccounts = new ArrayList<>();
+    private ListView accountPane;
+    private AccountAdapter tabletAccountAdapter;
+    private String selectedTabletAccount;
+    private boolean wideLayout;
+
     private final TextView.OnEditorActionListener mSearchDone = new TextView.OnEditorActionListener() {
         @Override
         public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
@@ -273,15 +282,43 @@ public class StartConversationActivity extends XmppActivity implements XmppConne
         this.refreshUi();
     }
 
+    @Override public void onAccountUpdate() {
+        refreshUi();
+    }
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         this.binding = DataBindingUtil.setContentView(this, R.layout.activity_start_conversation);
+        wideLayout = getResources().getBoolean(R.bool.main_navigation_two_pane);
+        selectedTabletAccount = savedInstanceState == null ? getPreferences().getString("main_navigation_contact_account", null) : savedInstanceState.getString("tablet_contact_account");
         Toolbar toolbar = (Toolbar) binding.toolbar;
         setSupportActionBar(toolbar);
         configureActionBar(getSupportActionBar());
         if (getIntent().getBooleanExtra(FloatingNavigation.EXTRA_ROOT, false)) {
-            mainNavigation = FloatingNavigation.attach(this, R.id.main_nav_contacts);
+            View pane = findViewById(R.id.tablet_navigation_pane);
+            if (pane != null) {
+                pane.setVisibility(View.VISIBLE);
+                accountPane = findViewById(R.id.contacts_account_list);
+                tabletAccountAdapter = new AccountAdapter(this, tabletAccounts, false) {
+                    @Override public View getView(int position, View recycled, ViewGroup parent) {
+                        View row = super.getView(position, recycled, parent);
+                        Account account = getItem(position);
+                        row.setBackgroundColor(StyledAttributes.getColor(StartConversationActivity.this,
+                                account.getUuid().equals(selectedTabletAccount) ? R.attr.color_background_tertiary : R.attr.color_background_secondary));
+                        return row;
+                    }
+                };
+                accountPane.setAdapter(tabletAccountAdapter);
+                accountPane.setOnItemClickListener((parent, view, position, id) -> {
+                    selectedTabletAccount = tabletAccounts.get(position).getUuid();
+                    getPreferences().edit().putString("main_navigation_contact_account", selectedTabletAccount).apply();
+                    binding.speedDial.close();
+                    filter(mSearchEditText == null ? null : mSearchEditText.getText().toString());
+                });
+                findViewById(R.id.contacts_account_title).setVisibility(View.VISIBLE);
+            }
+            mainNavigation = FloatingNavigation.attach(this, R.id.main_nav_contacts, pane);
             if (getSupportActionBar() != null) {
                 getSupportActionBar().setTitle(R.string.main_nav_contacts);
                 getSupportActionBar().setDisplayHomeAsUpEnabled(false);
@@ -391,6 +428,7 @@ public class StartConversationActivity extends XmppActivity implements XmppConne
         savedInstanceState.putBoolean("requested_contacts_permission", mRequestedContactsPermission.get());
         savedInstanceState.putBoolean("opened_fab", mOpenedFab.get());
         savedInstanceState.putBoolean("created_by_view_intent", createdByViewIntent);
+        savedInstanceState.putString("tablet_contact_account", selectedTabletAccount);
         if (mMenuSearchView != null && mMenuSearchView.isActionViewExpanded()) {
             savedInstanceState.putString("search", mSearchEditText != null ? mSearchEditText.getText().toString() : null);
         }
@@ -839,9 +877,9 @@ public class StartConversationActivity extends XmppActivity implements XmppConne
         if (actionBar == null) {
             return;
         }
-        boolean openConversations = !createdByViewIntent && !xmppConnectionService.isConversationsListEmpty(null);
+        boolean openConversations = mainNavigation == null && !createdByViewIntent && !xmppConnectionService.isConversationsListEmpty(null);
         actionBar.setDisplayHomeAsUpEnabled(openConversations);
-        actionBar.setDisplayHomeAsUpEnabled(openConversations);
+        actionBar.setHomeButtonEnabled(openConversations);
 
     }
 
@@ -974,8 +1012,30 @@ public class StartConversationActivity extends XmppActivity implements XmppConne
         dialog.show();
     }
 
+    @Override public void onConfigurationChanged(Configuration configuration) {
+        super.onConfigurationChanged(configuration);
+        if (wideLayout != getResources().getBoolean(R.bool.main_navigation_two_pane)) recreate();
+    }
+
+    private void refreshAccountPane() {
+        if (accountPane == null) return;
+        tabletAccounts.clear();
+        tabletAccounts.addAll(xmppConnectionService.getAccounts());
+        Account selected = null;
+        for (Account account : tabletAccounts) if (account.getUuid().equals(selectedTabletAccount)) selected = account;
+        if (selected == null) {
+            for (Account account : tabletAccounts) if (account.isEnabled()) { selected = account; break; }
+            if (selected == null && !tabletAccounts.isEmpty()) selected = tabletAccounts.get(0);
+            selectedTabletAccount = selected == null ? null : selected.getUuid();
+        }
+        ((TextView) findViewById(R.id.contacts_account_title)).setText(selected == null ? getString(R.string.main_nav_accounts) : selected.getJid().asBareJid().toEscapedString());
+        if (selected != null) accountPane.setItemChecked(tabletAccounts.indexOf(selected), true);
+        tabletAccountAdapter.notifyDataSetChanged();
+    }
+
     protected void filter(String needle) {
         if (xmppConnectionServiceBound) {
+            refreshAccountPane();
             this.filterContacts(needle);
             this.filterConferences(needle);
         }
@@ -985,6 +1045,7 @@ public class StartConversationActivity extends XmppActivity implements XmppConne
         this.contacts.clear();
         final List<Account> accounts = xmppConnectionService.getAccounts();
         for (Account account : accounts) {
+            if (accountPane != null && !account.getUuid().equals(selectedTabletAccount)) continue;
             if (account.getStatus() != Account.State.DISABLED) {
                 for (Contact contact : account.getRoster().getContacts()) {
                     Presence.Status s = contact.getShownStatus();
@@ -1005,6 +1066,7 @@ public class StartConversationActivity extends XmppActivity implements XmppConne
     protected void filterConferences(String needle) {
         this.conferences.clear();
         for (final Account account : xmppConnectionService.getAccounts()) {
+            if (accountPane != null && !account.getUuid().equals(selectedTabletAccount)) continue;
             if (account.getStatus() != Account.State.DISABLED) {
                 for (final Bookmark bookmark : account.getBookmarks()) {
                     if (bookmark.match(this, needle)) {
@@ -1024,7 +1086,9 @@ public class StartConversationActivity extends XmppActivity implements XmppConne
 
     @Override
     protected void refreshUiReal() {
-        if (mSearchEditText != null) {
+        if (accountPane != null) {
+            filter(mSearchEditText == null ? null : mSearchEditText.getText().toString());
+        } else if (mSearchEditText != null) {
             filter(mSearchEditText.getText().toString());
         }
         configureHomeButton();

@@ -1,31 +1,56 @@
 # Floating main navigation
 
-Android has four labelled top-level destinations, in the same order as Blabber on iPhone:
-Calls, Chats, Contacts and You (German: Anrufe, Chats, Kontakte, Du).
+Android has four labelled top-level destinations, in the same order as Blabber on
+iPhone: Calls, Chats, Contacts and You (German: Anrufe, Chats, Kontakte, Du).
 
-`FloatingNavigation` adds a native Material navigation bar in a rounded, elevated card.
-It follows the existing app theme, caps its width on tablets, and reserves space for
-content and floating action buttons. The bar is hidden while the keyboard is visible
-and in a phone's open conversation. The tablet's two-pane chat view retains it.
+`FloatingNavigation` adds native Material navigation in a rounded, elevated card.
+It follows the app theme, reserves space for content and floating buttons, and
+hides while the keyboard is visible. A phone's open conversation hides the bar.
 Existing system-bar inset handling stays in `AndroidWindowInsets`.
 
 Chats remains the existing single-task activity. Auxiliary tab roots finish when
 switching tabs, so repeated switches do not grow the activity stack. Back from an
 auxiliary root returns to Chats. Contact pickers used by other flows keep their
-existing behaviour; only the main Contacts tab displays the floating navigation.
+existing behaviour; only the main Contacts tab displays floating navigation.
 
-Calls reads up to 500 existing, non-deleted RTP session messages across accounts,
-newest first, on a background executor. It uses no database migration and does not
-mark conversations read. Each entry opens its chat; the explicit phone button uses
-the existing microphone permission and single-call checks. Disabled or removed
-accounts are handled without starting a call. This is the history retained in the
-local chat database, not an independently synchronized call log.
+## Wide tablet layout
 
-You shows the user's existing accounts and provides a Settings button. Account
-editing and the existing Settings screens remain available through their normal
-activities. The main tab does not expose account enable/disable switches.
+The existing Chats breakpoint (`layout-w945dp`) and column weights (1000:1618) are
+shared by Calls and Contacts. Navigation belongs to the left column. Only that
+column reserves bottom space; the right chat, call history or contacts can use
+the entire available height.
 
-`FloatingNavigationTest` covers menu order, reselection, tab intents, preservation of
-Chats as the base activity and releasing content space when hidden, on Android API
-23 and 36. `CallHistoryTest` covers ordering, account identity, direction, duration,
-limits and excluding deleted/text messages using an isolated SQLite database.
+- Chats keeps the existing conversation list on the left and open chat on the right.
+- Calls lists people with retained calls on the left, newest first. Selecting a
+  person displays that person's calls on the right. Identity includes the local
+  account and the peer's bare JID: resource changes share one person, while calls
+  through different accounts remain separate. Selection survives tab switches, activity
+  recreation and refreshes; a removed selection falls back to the newest person.
+- Contacts lists own accounts on the left. Both the contacts and groups pages on
+  the right filter by the selected account. Selection survives tab switches and recreation; account
+  changes refresh the selector and invalid selections fall back to an enabled
+  account. Disabled accounts retain the existing contact-list behaviour.
+
+Contacts handles crossing the wide-layout breakpoint despite its existing
+orientation/screen-size configuration flags. Traditional contact picker launches
+keep their full-width layout and aggregated roster.
+
+Calls reads up to 500 existing, non-deleted RTP session messages across accounts
+on a background executor. It uses no database migration and the query does not
+mark conversations read. Each call row opens its chat; the separate phone button
+uses existing microphone permission and single-call checks. Disabled/removed
+accounts are handled safely. This is the history retained in the local chat
+store, rather than an independently synchronized call log.
+
+You shows existing accounts and a Settings button. Account editing and Settings
+retain their usual activities. The main tab hides account enable/disable switches.
+
+## Automated checks
+
+`FloatingNavigationTest` covers menu order, reselection, tab intents, retaining
+Chats as the base activity, releasing hidden-bar space and preserving the tablet
+column weights without shrinking the right pane (API 23 and 36).
+`CallHistoryTest` covers ordering, account identity, direction, duration, limits
+and excluding deleted/text messages using isolated SQLite data.
+`CallHistoryGroupsTest` covers grouping changed resources into one person's
+history while keeping different people and local accounts separate.

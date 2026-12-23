@@ -5,4 +5,6 @@
     <string name="main_nav_you">Du</string>
     <string name="main_nav_no_calls">Noch keine Anrufe</string>
     <string name="main_nav_call_contact">%s anrufen</string>
+    <string name="main_nav_accounts">Konten</string>
+    <string name="main_nav_select_person">Wähle eine Person für den Anrufverlauf</string>
 </resources>

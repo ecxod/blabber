@@ -29,20 +29,26 @@ public final class FloatingNavigation {
     private boolean requestedVisible = true;
 
     public static FloatingNavigation attach(AppCompatActivity activity, int selected) {
-        return new FloatingNavigation(activity, selected);
+        return new FloatingNavigation(activity, selected, null);
     }
 
-    private FloatingNavigation(AppCompatActivity activity, int selected) {
+    public static FloatingNavigation attach(AppCompatActivity activity, int selected, View pane) {
+        return new FloatingNavigation(activity, selected, pane);
+    }
+
+    private FloatingNavigation(AppCompatActivity activity, int selected, View pane) {
         this.activity = activity;
         this.selected = selected;
-        ViewGroup parent = activity.findViewById(android.R.id.content);
-        content = parent.getChildAt(0);
+        ViewGroup parent = pane == null ? activity.findViewById(android.R.id.content) : (ViewGroup) pane.getParent();
+        content = pane == null ? parent.getChildAt(0) : pane;
+        int index = parent.indexOfChild(content);
+        ViewGroup.LayoutParams originalLayout = content.getLayoutParams();
         parent.removeView(content);
         root = new FrameLayout(activity);
         root.setId(R.id.main_navigation_root);
         root.setBackgroundColor(StyledAttributes.getColor(activity, R.attr.color_background_secondary));
         root.addView(content, new FrameLayout.LayoutParams(-1, -1));
-        parent.addView(root, new ViewGroup.LayoutParams(-1, -1));
+        parent.addView(root, index, originalLayout);
 
         card = new MaterialCardView(activity);
         card.setId(R.id.main_navigation_card);

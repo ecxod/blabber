@@ -8,4 +8,6 @@
     <string name="main_nav_you">You</string>
     <string name="main_nav_no_calls">No calls yet</string>
     <string name="main_nav_call_contact">Call %s</string>
+    <string name="main_nav_accounts">Accounts</string>
+    <string name="main_nav_select_person">Select a person to view calls</string>
 </resources>

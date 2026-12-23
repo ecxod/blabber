@@ -573,7 +573,7 @@ public class ConversationsActivity extends XmppActivity implements OnConversatio
         configureActionBar(getSupportActionBar());
         this.getFragmentManager().addOnBackStackChangedListener(this::invalidateActionBarTitle);
         this.getFragmentManager().addOnBackStackChangedListener(this::showDialogsIfMainIsOverview);
-        mainNavigation = FloatingNavigation.attach(this, R.id.main_nav_chats);
+        mainNavigation = FloatingNavigation.attach(this, R.id.main_nav_chats, binding.secondaryFragment == null ? null : binding.mainFragment);
         this.initializeFragments();
         this.invalidateActionBarTitle();
         final Intent intent;

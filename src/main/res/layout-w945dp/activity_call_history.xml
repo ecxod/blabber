@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="?attr/color_background_secondary" android:orientation="vertical">
+    <include layout="@layout/toolbar" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <FrameLayout android:id="@+id/tablet_navigation_pane" android:layout_width="0dp"
+            android:layout_height="match_parent" android:layout_weight="1000">
+            <ListView android:id="@+id/call_history_people" android:layout_width="match_parent"
+                android:layout_height="match_parent" android:choiceMode="singleChoice"
+                android:divider="@android:color/transparent" android:dividerHeight="0dp" />
+            <TextView android:id="@+id/call_history_people_empty" android:layout_width="match_parent"
+                android:layout_height="match_parent" android:gravity="center" android:padding="24dp"
+                android:text="@string/main_nav_no_calls" android:textAppearance="@style/TextAppearance.Conversations.Body1" />
+        </FrameLayout>
+        <LinearLayout android:id="@+id/call_history_detail" android:layout_width="0dp"
+            android:layout_height="match_parent" android:layout_weight="1618" android:orientation="vertical"
+            android:background="?attr/color_background_primary">
+            <TextView android:id="@+id/call_history_peer" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:minHeight="56dp" android:gravity="center_vertical"
+                android:padding="16dp" android:textAppearance="@style/TextAppearance.Conversations.Title" />
+            <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+                <ListView android:id="@+id/call_history_list" android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:divider="@android:color/transparent" android:dividerHeight="0dp" />
+                <TextView android:id="@+id/call_history_empty" android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:gravity="center" android:padding="24dp" android:text="@string/main_nav_select_person"
+                    android:textAppearance="@style/TextAppearance.Conversations.Body1" />
+            </FrameLayout>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>
