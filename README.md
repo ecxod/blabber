@@ -100,3 +100,8 @@ Direct-download builds provide **Update app** on the welcome screen and in Setti
 Android asks for confirmation before installing the matching signed GitHub APK.
 Distribution selection, verification and the obsi publication workflow are described
 in [docs/github-updates.md](docs/github-updates.md).
+
+## About
+
+Development history and GPL information are plain text, without donation or web
+links. The privacy policy is available separately in Settings. See [docs/about.md](docs/about.md).
