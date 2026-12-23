@@ -1,5 +1,9 @@
 ### Changelog
 
+#### Version 3.1.18 RC3 — Blabber Open Future
+* replace donation buttons, payment addresses and linked About text with plain development-history and GPL v3 information
+* keep library credits as plain text and move the privacy policy to its own Settings entry
+
 #### Version 3.1.18 RC2 — Blabber Call Check
 * recheck notifications, active incoming-call channels, microphone, camera and full-screen call access on app startup and return
 * show a persistent permission warning after denial and provide a call-permissions screen with Android permission/settings actions

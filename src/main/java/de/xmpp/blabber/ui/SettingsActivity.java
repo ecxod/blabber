@@ -169,6 +169,11 @@ public class SettingsActivity extends XmppActivity implements OnSharedPreference
             directUpdater.setEnabled(false);
             directUpdater.setSummary(R.string.play_updates_managed);
         }
+        Preference privacyPolicy = mSettingsFragment.findPreference("privacy_policy");
+        if (privacyPolicy != null) privacyPolicy.setOnPreferenceClickListener(p -> {
+            de.xmpp.blabber.ui.util.CustomTab.openTab(this, Uri.parse(Config.privacyURL), isDarkTheme());
+            return true;
+        });
         Preference callPermissions=mSettingsFragment.findPreference("call_permissions");
         if(callPermissions!=null) {
             callPermissions.setSummary(de.xmpp.blabber.utils.CallPermissions.read(this,xmppConnectionService).ready()

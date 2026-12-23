@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pref_about_message"><b>Blabber</b>\n\nBlabber wurde 2014 von Conversations geforkt.\n\nBis 2025 wurde Blabber von Christian Schneppe entwickelt. Seit 2025 wird Blabber von Christian Eichert weiterentwickelt.\n\nBlabber steht unter der GNU GPL v3 und wird immer offene Software bleiben.\n\nGrundlage ist Conversations von Daniel Gultsch.\n\nDiese Software wird ohne Gewährleistung bereitgestellt. Die vollständige Lizenz liegt dem Quellcode als COPYING bei.</string>
+</resources>
