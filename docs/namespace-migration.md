@@ -28,3 +28,19 @@ only on the separate Crypto Preview package and removes its own fixtures.
 The full renamed Git debug suite passes 151 tests. The compatibility checks also
 verify that the backup-import filters retain absolute paths and BROWSABLE routing,
 and that every legacy activity alias targets a loadable Blabber class.
+
+## Physical upgrade validation, 23 December 2026
+
+The SDK-only migration probe seeded the old `eu.siacs.conversations` Crypto
+Preview (code 362), then verified the new `de.xmpp.blabber` minified release
+(code 363) on Lenovo Idea Tab / API 37 and Cubot MAX / LineageOS 14.1 / API 25.
+Both retained the disabled synthetic account, Unicode history, preferences,
+application UID, first-install time and the exact Keystore-wrapped OTR identity.
+Reading that identity also exercised the renamed native JNI binding. The legacy
+conversation activity entry resolved to the new Blabber activity. Synthetic
+profiles, messages, preferences and wrapping keys were removed after validation.
+
+The regular Cubot Git installation was updated in place from 3.1.5 (350) to
+3.1.18-rc.1 (363) using the existing release certificate. Its application UID
+and original first-install time were retained. No uninstall or app-data clearing
+was used. The installed Lenovo Play edition was preserved separately.

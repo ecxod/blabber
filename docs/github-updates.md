@@ -56,7 +56,29 @@ signed Git APK; later updates can be initiated inside the app.
 ## Validation for 3.1.18
 
 The full Git debug suite passes 151 tests. Lint reports the existing 151 errors
-and 1,129 warnings, with no errors in updater classes. The bootstrap updater
+and 1,128 warnings, with no errors in updater classes. The bootstrap updater
 successfully queried the public GitHub API from Lenovo Idea Tab (API 37) and
 Cubot MAX / LineageOS 14.1 (API 25, no Google Play Services), selected only the
 Crypto Preview asset, and displayed the installed and GitHub versions correctly.
+
+The minified 3.1.18 Crypto Preview APK was downloaded from the public GitHub
+release and installed through the updater on both physical devices. Lenovo's
+DownloadManager transfer continued after force-stopping and reopening the app;
+installation required the normal per-app unknown-source setting and Android
+confirmation. Play Protect scanned the public preview, reported it safe, and
+installation proceeded through its normal confirmation. Cubot's no-GMS LineageOS
+installation completed through the Android installer as well. The same update
+also passed the namespace/data-retention checks in `namespace-migration.md`.
+
+Both devices opened synthetic backups through all four tested BROWSABLE routes:
+content/file URIs with the declared backup MIME type and an opaque filename, and
+content/file URIs with generic MIME type and a dotted `.ceb` filename. Tests
+stopped at the password dialog and removed their fixture files.
+
+The signed Play candidate AAB uses API 24 minimum / target 36, includes R8 mapping,
+contains the new namespace and all corrected import filters, and omits both
+REQUEST_INSTALL_PACKAGES and MANAGE_EXTERNAL_STORAGE. Its GitHub-updater flag is
+false. It is prepared for a separate Play upload; the GitHub APK release does not
+publish it to a Play track. Public APK/AAB metadata records binary source commit
+`72071dc`; the subsequent changes update release metadata parsing and validation
+documentation without changing application code.

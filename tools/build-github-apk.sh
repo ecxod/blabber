@@ -66,7 +66,7 @@ dirty=bool(subprocess.check_output(['git','-C',str(repo),'status','--porcelain']
 if head!=sys.argv[4] or dirty:raise SystemExit('Source changed during the build; rerun from a committed checkout.')
 apk=out/name;digest=hashlib.sha256(apk.read_bytes()).hexdigest()
 line=(out/'badging.txt').read_text().splitlines()[0]
-fields=dict(re.findall(r"(name|versionCode|versionName)='([^']*)'",line))
+fields=dict(re.findall(r"\b(name|versionCode|versionName)='([^']*)'",line))
 certificate=re.search(r'Signer #1 certificate SHA-256 digest: ([0-9a-f]{64})',(out/'signature.txt').read_text()).group(1)
 metadata={'applicationId':fields['name'],'versionCode':int(fields['versionCode']),'versionName':fields['versionName'],
           'asset':name,'sha256':digest,'size':apk.stat().st_size,'signerSha256':certificate,
