@@ -104,18 +104,24 @@ Validation on 23 December 2026:
   newly introduced API-24 stream calls were replaced for API-23 compatibility.
 - The minified Git release assembled successfully on obsi. The separate preview
   APK uses a development test certificate and package `de.xmpp.blabber.crypto`.
-- A physical Lenovo TB336FU, API 37, ran the isolated Git debug preview through
-  Windows ADB. Production Blabber and its accounts were not used by the fixture.
+- Physical Lenovo TB336FU (API 37) and Cubot MAX with Lineage/Android 7.1.2
+  (API 25, no Google Play Services) ran the isolated Git debug preview through
+  Windows ADB; the Cubot connected over LAN. Production accounts were not used.
   Real Android JNI/controller exchanges with independent libotr 4.1.1 passed for
   OTRv2 and OTRv3: handshake, Unicode, fragmented text, rejection of unverified
   sending, and disconnect/offline handling. The real Android controllers also
   completed SMP between two synthetic peers. The same own fingerprint was loaded
-  after process termination, exercising Android Keystore identity persistence.
+  after process termination on both devices, exercising Android Keystore
+  identity persistence. Direct captured-packet exchanges between the two real
+  Android controllers passed OTR handshake, SMP, Unicode in both directions,
+  fragmented text and unverified/ended-session sending guards.
 - Stock F-Droid OpenKeychain 6.0.4 imported short-lived, synthetic OpenPGP keys
   through its normal UI. After authorizing the own signing key in OpenKeychain,
   Android signed/encrypted OX data was independently decrypted and verified with
   GnuPG by both recipients. GnuPG signed/encrypted payloads decrypted on Android
   with both body namespaces. Unsigned and wrong-recipient payloads were rejected.
+  The two devices also signed, encrypted, decrypted and verified OX text in both
+  directions with OpenKeychain 6.0.4. The outer packets contained no plaintext.
   Test-key transfers over Windows ADB were base64 encoded and integrity checked.
 
 The device fixture uses only `alice`/`bob@blabber-probe.invalid`, an in-memory PEP
@@ -123,9 +129,9 @@ store and captured XMPP packets. It does not create real server accounts or use
 production credentials. PEP publication ordering was checked against that store;
 publication and traffic on a live XMPP server, Blabber iPhone/Gajim interoperability
 and Thunderbird/Pidgin GUI flows remain checks before a stable promotion. The
-Cubot/Lineage device was not enumerated by Windows USB/ADB during these checks;
-there is no physical Lineage result yet. The Git variant does not depend on
-Google Play Services for OX/OTR.
+Cubot's USB data connection did not enumerate; the successful Lineage checks
+used network ADB. The Git variant does not depend on Google Play Services for
+OX/OTR.
 
 The opt-in device fixture is under `src/androidTest`, outside the shipped app.
 Build it with `-PcryptoPreview=true -PcryptoProbe=true assembleGitDebugAndroidTest`
