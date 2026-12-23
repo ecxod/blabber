@@ -1,0 +1,35 @@
+<resources>
+    <string name="github_update_title">App aktualisieren</string>
+    <string name="github_update_installed">Installiert: %1$s</string>
+    <string name="github_update_latest">GitHub: %1$s</string>
+    <string name="github_update_beta">Vorabversionen einbeziehen</string>
+    <string name="github_update_check">Nach Updates suchen</string>
+    <string name="github_update_checking">Suche auf GitHub nach einer passenden APK…</string>
+    <string name="github_update_check_failed">Updateprüfung fehlgeschlagen. Bitte die Verbindung prüfen und erneut versuchen.</string>
+    <string name="github_update_confirmation">Android fragt vor der Installation nach deiner Bestätigung.</string>
+    <string name="github_update_download">Herunterladen und installieren</string>
+    <string name="github_update_downloading">Update wird heruntergeladen…</string>
+    <string name="github_update_transfer">%1$s von %2$s</string>
+    <string name="github_update_waiting">Warte auf die Verbindung…</string>
+    <string name="github_update_download_failed">Download fehlgeschlagen. Bitte erneut versuchen.</string>
+    <string name="github_update_verifying">Update wird geprüft…</string>
+    <string name="github_update_ready">Das geprüfte Update ist bereit zur Installation.</string>
+    <string name="github_update_install">Installieren</string>
+    <string name="github_update_permission">Bitte Blabber in den Android-Einstellungen erlauben, App-Updates zu installieren.</string>
+    <string name="github_update_allow">Installation zulassen</string>
+    <string name="github_update_installer">Bitte die Installation im Android-Dialog bestätigen.</string>
+    <string name="github_update_install_failed">Der Android-Installer konnte nicht geöffnet werden.</string>
+    <string name="github_update_installed_ok">Update installiert.</string>
+    <string name="github_update_browser">Im Browser herunterladen</string>
+    <string name="github_update_proxy">Mit aktivem Tor oder I2P wird die Veröffentlichung zum Download im Browser geöffnet.</string>
+    <string name="github_update_release">Veröffentlichung auf GitHub öffnen</string>
+    <string name="github_update_checksum">Die heruntergeladene Datei ist beschädigt. Bitte erneut herunterladen.</string>
+    <string name="github_update_package">Diese APK gehört zu einer anderen App.</string>
+    <string name="github_update_signature">Die Signatur dieser APK passt nicht zur installierten App.</string>
+    <string name="github_update_not_newer">Diese Version ist bereits installiert oder älter.</string>
+    <string name="github_update_wrong_release">Diese APK gehört nicht zur ausgewählten Veröffentlichung.</string>
+    <string name="github_update_android">Das Update benötigt eine neuere Android-Version.</string>
+    <string name="github_update_abi">Diese APK unterstützt dieses Gerät nicht.</string>
+    <string name="github_update_distribution">Diese APK ist keine passende Git-Version von Blabber.</string>
+    <string name="github_update_invalid">Die Datei ist keine gültige Blabber-APK.</string>
+</resources>

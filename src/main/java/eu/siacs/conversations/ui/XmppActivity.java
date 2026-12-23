@@ -420,7 +420,7 @@ public abstract class XmppActivity extends ActionBarActivity {
                 showQrCode();
                 break;
             case R.id.action_check_updates:
-                if (xmppConnectionService.hasInternetConnection()) {
+                if (eu.siacs.conversations.BuildConfig.GITHUB_APK_INSTALLER || xmppConnectionService == null || xmppConnectionService.hasInternetConnection()) {
                     checkForUpdates(true);
                 } else {
                     ToastCompat.makeText(this, R.string.account_status_no_internet, ToastCompat.LENGTH_LONG).show();
@@ -1401,7 +1401,7 @@ public abstract class XmppActivity extends ActionBarActivity {
     }
 
     protected void checkForUpdates(final boolean interactive) {
-        if (eu.siacs.conversations.BuildConfig.PLAY_SCOPED_STORAGE) {
+        if (!eu.siacs.conversations.BuildConfig.GITHUB_APK_INSTALLER) {
             if (interactive) {
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=" + getPackageName())));
@@ -1409,6 +1409,10 @@ public abstract class XmppActivity extends ActionBarActivity {
                     startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://play.google.com/store/apps/details?id=" + getPackageName())));
                 }
             }
+            return;
+        }
+        if (interactive && eu.siacs.conversations.BuildConfig.GITHUB_APK_INSTALLER) {
+            startActivity(new Intent(this, AppUpdateActivity.class));
             return;
         }
         final UpdateService task = new UpdateService(this, xmppConnectionService);

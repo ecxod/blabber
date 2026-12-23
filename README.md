@@ -85,3 +85,10 @@ documented in [art/google-play/README.md](art/google-play/README.md).
 ## License
 
 See [LICENSE](LICENSE).
+
+## GitHub APK updates
+
+Direct-download builds provide **Update app** on the welcome screen and in Settings.
+Android asks for confirmation before installing the matching signed GitHub APK.
+Distribution selection, verification and the obsi publication workflow are described
+in [docs/github-updates.md](docs/github-updates.md).

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/github_update_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="?attr/color_background_tertiary">
+    <include layout="@layout/toolbar" />
+    <ScrollView android:id="@+id/github_update_scroll" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true">
+        <LinearLayout android:id="@+id/github_update_content" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="24dp" android:orientation="vertical">
+            <TextView android:id="@+id/github_update_installed" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="?android:attr/textAppearanceLarge" />
+            <TextView android:id="@+id/github_update_version" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" />
+            <CheckBox android:id="@+id/github_update_beta" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/github_update_beta" />
+            <TextView android:id="@+id/github_update_message" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:accessibilityLiveRegion="polite" />
+            <ProgressBar android:id="@+id/github_update_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:max="100" android:visibility="gone" />
+            <TextView android:id="@+id/github_update_transfer" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:visibility="gone" />
+            <Button android:id="@+id/github_update_action" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:text="@string/github_update_download" android:visibility="gone" />
+            <Button android:id="@+id/github_update_check" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/github_update_check" />
+            <Button android:id="@+id/github_update_cancel" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/cancel" android:visibility="gone" />
+            <Button android:id="@+id/github_update_release" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/github_update_release" android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

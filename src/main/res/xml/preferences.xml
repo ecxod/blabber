@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     android:key="main_screen">
+    <Preference android:key="app_updates" android:title="@string/github_update_title" />
     <!--UI-->
     <PreferenceScreen
         android:key="userinterface"

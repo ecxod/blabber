@@ -87,6 +87,8 @@
         tools:ignore="GoogleAppIndexingWarning"
         tools:replace="android:label, android:allowBackup"
         tools:targetApi="r">
+        <meta-data android:name="de.xmpp.blabber.GITHUB_UPDATES" android:value="${githubUpdatesEnabled}" />
+        <activity android:name=".ui.AppUpdateActivity" android:exported="false" android:label="@string/github_update_title" />
 
         <meta-data
             android:name="io.sentry.auto-init"

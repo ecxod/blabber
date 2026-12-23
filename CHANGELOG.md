@@ -1,5 +1,11 @@
 ### Changelog
 
+#### Version 3.1.18 (release candidate)
+* add an in-app GitHub APK updater to the welcome screen and Settings, including background downloads and Android installation confirmation
+* check APK identity, version, checksum, signing certificate and Android/ABI compatibility before installation
+* separate normal APK and Crypto Preview channels, offer an explicit prerelease preference and retain Play update delivery for store builds
+* add an obsi release helper using the existing local signing configuration, preserving upgrades from GitHub version 3.1.5
+
 #### Version 3.1.17 (crypto preview)
 * add OpenPGP/OX for direct text using XEP-0373 PEP keys and XEP-0374 signed/encrypted payloads through OpenKeychain
 * review public fingerprints explicitly and validate sender identity, recipients and provider signature/decryption results

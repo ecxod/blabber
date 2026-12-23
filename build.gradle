@@ -141,8 +141,8 @@ android {
         minSdkVersion(playInternalTest ? 24 : 23)
         targetSdkVersion 36
 
-        versionCode 362
-        versionName "3.1.17"
+        versionCode 363
+        versionName "3.1.18-rc.1"
         //resConfigs "en"
 
         archivesBaseName = "Blabber-$versionName"
@@ -150,6 +150,8 @@ android {
         if (providers.gradleProperty("cryptoProbe").getOrElse("false").toBoolean()) {
             testInstrumentationRunner "eu.siacs.conversations.services.CryptoProbeInstrumentation"
         }
+        manifestPlaceholders = [githubUpdatesEnabled: "false"]
+        buildConfigField("boolean", "GITHUB_APK_INSTALLER", "false")
         multiDexEnabled true
 
         buildConfigField("String", "LOGTAG", '"blabber.im"')
@@ -198,9 +200,11 @@ android {
             apply plugin: 'com.google.gms.google-services'
         }
         git {
+            buildConfigField("boolean", "GITHUB_APK_INSTALLER", (!playInternalTest && !playScopedStorage).toString())
+            manifestPlaceholders = [githubUpdatesEnabled: (!playInternalTest && !playScopedStorage).toString()]
             if (cryptoPreview) {
                 applicationId "de.xmpp.blabber.crypto"
-                versionNameSuffix "-crypto-preview"
+                versionName "3.1.18-crypto-preview.1"
                 resValue "string", "applicationId", applicationId
                 resValue "string", "app_name", "Blabber Crypto Preview"
             }
@@ -208,7 +212,7 @@ android {
             buildConfigField("boolean", "SHOW_MIGRATION_INFO", 'true')
         }
     }
-    if (playScopedStorage) {
+    if (playScopedStorage || playInternalTest) {
         sourceSets.git.manifest.srcFile 'src/gitPlay/AndroidManifest.xml'
     }
     if (project.hasProperty('mStoreFile') &&

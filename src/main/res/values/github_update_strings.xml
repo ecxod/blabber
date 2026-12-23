@@ -1,0 +1,35 @@
+<resources>
+    <string name="github_update_title">Update app</string>
+    <string name="github_update_installed">Installed: %1$s</string>
+    <string name="github_update_latest">GitHub: %1$s</string>
+    <string name="github_update_beta">Include prereleases</string>
+    <string name="github_update_check">Check for updates</string>
+    <string name="github_update_checking">Checking GitHub for a compatible APK…</string>
+    <string name="github_update_check_failed">Could not check for updates. Check your connection and try again.</string>
+    <string name="github_update_confirmation">Android will ask you to confirm installation.</string>
+    <string name="github_update_download">Download and install</string>
+    <string name="github_update_downloading">Downloading update…</string>
+    <string name="github_update_transfer">%1$s of %2$s</string>
+    <string name="github_update_waiting">Waiting for a connection…</string>
+    <string name="github_update_download_failed">Download failed. Please try again.</string>
+    <string name="github_update_verifying">Checking downloaded update…</string>
+    <string name="github_update_ready">The verified update is ready to install.</string>
+    <string name="github_update_install">Install</string>
+    <string name="github_update_permission">Allow Blabber to install app updates in Android settings.</string>
+    <string name="github_update_allow">Allow installation</string>
+    <string name="github_update_installer">Confirm installation in the Android dialog.</string>
+    <string name="github_update_install_failed">Could not open the Android installer.</string>
+    <string name="github_update_installed_ok">Update installed.</string>
+    <string name="github_update_browser">Download in browser</string>
+    <string name="github_update_proxy">With Tor or I2P enabled, open the release in your browser to download.</string>
+    <string name="github_update_release">Open release on GitHub</string>
+    <string name="github_update_checksum">The downloaded file is damaged. Download it again.</string>
+    <string name="github_update_package">This APK belongs to a different app.</string>
+    <string name="github_update_signature">This APK signature does not match the installed app.</string>
+    <string name="github_update_not_newer">This version is already installed or older.</string>
+    <string name="github_update_wrong_release">This APK does not match the selected release.</string>
+    <string name="github_update_android">This update requires a newer Android version.</string>
+    <string name="github_update_abi">This APK does not support this device.</string>
+    <string name="github_update_distribution">This APK is not a compatible Git build of Blabber.</string>
+    <string name="github_update_invalid">This file is not a valid Blabber APK.</string>
+</resources>

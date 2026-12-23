@@ -159,8 +159,13 @@ public class SettingsActivity extends XmppActivity implements OnSharedPreference
                 if (category != null) category.removePreference(importMedia);
             }
         }
+        Preference appUpdates = mSettingsFragment.findPreference("app_updates");
+        if (appUpdates != null) {
+            appUpdates.setSummary(getString(R.string.github_update_installed, eu.siacs.conversations.BuildConfig.VERSION_NAME));
+            appUpdates.setOnPreferenceClickListener(p -> { checkForUpdates(true); return true; });
+        }
         Preference directUpdater = mSettingsFragment.findPreference(USE_INTERNAL_UPDATER);
-        if (directUpdater != null && eu.siacs.conversations.BuildConfig.PLAY_SCOPED_STORAGE) {
+        if (directUpdater != null && !eu.siacs.conversations.BuildConfig.GITHUB_APK_INSTALLER) {
             directUpdater.setEnabled(false);
             directUpdater.setSummary(R.string.play_updates_managed);
         }

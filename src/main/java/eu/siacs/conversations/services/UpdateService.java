@@ -1,235 +1,111 @@
 package eu.siacs.conversations.services;
 
 import static eu.siacs.conversations.http.HttpConnectionManager.getProxy;
-
 import android.app.Activity;
 import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
-import android.os.Build;
 import android.os.AsyncTask;
+import android.os.Build;
+import android.preference.PreferenceManager;
 import android.text.format.Formatter;
 import android.util.Log;
-
 import androidx.appcompat.app.AlertDialog;
-
-import org.json.JSONArray;
-import org.json.JSONObject;
-
-import java.io.BufferedReader;
 import java.io.InputStreamReader;
-import java.net.URI;
+import java.io.Reader;
 import java.net.URL;
-
+import java.nio.charset.StandardCharsets;
 import javax.net.ssl.HttpsURLConnection;
-
+import org.json.JSONTokener;
 import eu.siacs.conversations.BuildConfig;
 import eu.siacs.conversations.Config;
 import eu.siacs.conversations.R;
+import eu.siacs.conversations.ui.AppUpdateActivity;
+import eu.siacs.conversations.updates.GithubRelease;
 import me.drakeet.support.toast.ToastCompat;
 
-/**
- * Checks the official GitHub release endpoint and sends users to the release page.
- *
- * APKs are deliberately not downloaded or installed by the app. This keeps update delivery in
- * the browser and removes the need for the REQUEST_INSTALL_PACKAGES permission.
- */
-public class UpdateService extends AsyncTask<String, Object, UpdateService.Wrapper> {
-
+/** Git builds can install verified APKs; store builds retain their existing update delivery. */
+public class UpdateService extends AsyncTask<String,Object,UpdateService.Wrapper> {
+    public static final String PRERELEASES="github_prereleases";
+    public interface Callback {void complete(Wrapper result);}
     private final Context context;
-    private final boolean useTor;
-    private final boolean useI2P;
-    private final NotificationService notificationService;
-
-    public UpdateService(
-            final Context context,
-            final XmppConnectionService xmppConnectionService) {
-        this.context = context;
-        this.useTor = xmppConnectionService.useTorToConnect();
-        this.useI2P = xmppConnectionService.useI2PToConnect();
-        this.notificationService = xmppConnectionService.getNotificationService();
+    private final boolean useTor,useI2P,ready;
+    private final NotificationService notifications;
+    private final Callback callback;
+    public UpdateService(Context context,XmppConnectionService service){this(context,service,null);}
+    public UpdateService(Context context,XmppConnectionService service,Callback callback) {
+        this.context=context;this.callback=callback;this.ready=service!=null;
+        this.useTor=ready&&service.useTorToConnect();this.useI2P=ready&&service.useI2PToConnect();
+        this.notifications=ready?service.getNotificationService():null;
     }
-
-    @Override
-    protected Wrapper doInBackground(final String... params) {
-        final Wrapper result = new Wrapper();
-        result.interactive = params.length > 0 && Boolean.parseBoolean(params[0]);
-        HttpsURLConnection connection = null;
+    public static boolean includePrereleases(Context context) {
+        return BuildConfig.APPLICATION_ID.endsWith(".crypto") || PreferenceManager.getDefaultSharedPreferences(context)
+                .getBoolean(PRERELEASES,BuildConfig.VERSION_NAME.contains("-"));
+    }
+    @Override protected Wrapper doInBackground(String... params) {
+        Wrapper result=new Wrapper();result.interactive=params.length>0&&Boolean.parseBoolean(params[0]);
+        result.directDownload=BuildConfig.GITHUB_APK_INSTALLER&&!useTor&&!useI2P;
+        if(!ready){result.error=true;return result;}
+        HttpsURLConnection connection=null;
         try {
-            final URL endpoint = new URL(Config.UPDATE_URL);
-            if (useTor && !useI2P) {
-                connection = (HttpsURLConnection) endpoint.openConnection(getProxy(false));
-            } else if (useI2P) {
-                connection = (HttpsURLConnection) endpoint.openConnection(getProxy(true));
-            } else {
-                connection = (HttpsURLConnection) endpoint.openConnection();
-            }
-            connection.setConnectTimeout(Config.SOCKET_TIMEOUT * 1000);
-            connection.setReadTimeout(Config.SOCKET_TIMEOUT * 1000);
-            connection.setRequestProperty("Accept", "application/vnd.github+json");
-            connection.setRequestProperty("User-Agent", BuildConfig.APPLICATION_ID + "/" + BuildConfig.VERSION_NAME);
+            boolean previews=BuildConfig.GITHUB_APK_INSTALLER&&includePrereleases(context);
+            String endpoint=previews?Config.UPDATE_URL.replaceFirst("/latest$","?per_page=50"):Config.UPDATE_URL;
+            URL url=new URL(endpoint);
+            connection=(HttpsURLConnection)(useI2P?url.openConnection(getProxy(true)):useTor?url.openConnection(getProxy(false)):url.openConnection());
+            connection.setConnectTimeout(Config.SOCKET_TIMEOUT*1000);connection.setReadTimeout(Config.SOCKET_TIMEOUT*1000);
+            connection.setRequestProperty("Accept","application/vnd.github+json");
+            connection.setRequestProperty("X-GitHub-Api-Version","2026-03-10");
+            connection.setRequestProperty("User-Agent",BuildConfig.APPLICATION_ID+"/"+BuildConfig.VERSION_NAME);
             connection.setInstanceFollowRedirects(false);
-
-            if (connection.getResponseCode() != HttpsURLConnection.HTTP_OK) {
-                throw new IllegalStateException("GitHub release endpoint returned HTTP " + connection.getResponseCode());
-            }
-
-            final StringBuilder response = new StringBuilder();
-            try (BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(connection.getInputStream()))) {
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    response.append(line);
+            if(connection.getResponseCode()!=HttpsURLConnection.HTTP_OK)throw new java.io.IOException("Release endpoint HTTP "+connection.getResponseCode());
+            StringBuilder body=new StringBuilder();
+            try(Reader reader=new InputStreamReader(connection.getInputStream(),StandardCharsets.UTF_8)) {
+                char[] buffer=new char[4096];int count;
+                while((count=reader.read(buffer))!=-1) {
+                    if(body.length()+count>4*1024*1024)throw new java.io.IOException("Release response too large");
+                    body.append(buffer,0,count);
                 }
             }
-
-            final JSONObject release = new JSONObject(response.toString());
-            result.version = normalizeVersion(release.getString("tag_name"));
-            result.releaseUrl = validateReleaseUrl(release.getString("html_url"));
-            result.fileSize = findApkSize(release.optJSONArray("assets"));
-            result.updateAvailable = compareVersions(result.version, BuildConfig.VERSION_NAME) > 0;
-        } catch (Exception e) {
-            Log.w(Config.LOGTAG, "Unable to check for updates", e);
-            result.error = true;
-        } finally {
-            if (connection != null) {
-                connection.disconnect();
+            result.release=GithubRelease.select(new JSONTokener(body.toString()).nextValue(),BuildConfig.APPLICATION_ID.endsWith(".crypto"),previews);
+            if(result.release!=null) {
+                result.version=result.release.version;result.releaseUrl=result.release.releaseUrl;result.fileSize=result.release.size;
+                result.updateAvailable=compareVersions(result.version,BuildConfig.VERSION_NAME.replaceFirst("-playstore$",""))>0
+                        && (!BuildConfig.GITHUB_APK_INSTALLER || result.release.hasApk());
             }
-        }
+        }catch(Exception error){Log.w(Config.LOGTAG,"Unable to check GitHub updates",error);result.error=true;}
+        finally {if(connection!=null)connection.disconnect();}
         return result;
     }
-
-    @Override
-    protected void onPostExecute(final Wrapper result) {
-        if (result.error) {
-            if (result.interactive) {
-                ToastCompat.makeText(context, R.string.failed, ToastCompat.LENGTH_LONG).show();
-            }
-            return;
-        }
-        if (!result.updateAvailable) {
-            if (result.interactive) {
-                ToastCompat.makeText(context, R.string.no_update_available, ToastCompat.LENGTH_LONG).show();
-            }
-            return;
-        }
-        if (canShowUpdateDialog()) {
-            showUpdateDialog(result);
-        } else {
-            showNotification(result);
+    @Override protected void onPostExecute(Wrapper result) {
+        if(callback!=null){callback.complete(result);return;}
+        if(result.error){if(result.interactive)ToastCompat.makeText(context,R.string.github_update_check_failed,ToastCompat.LENGTH_LONG).show();return;}
+        if(!result.updateAvailable){if(result.interactive)ToastCompat.makeText(context,R.string.no_update_available,ToastCompat.LENGTH_LONG).show();return;}
+        if(context instanceof Activity && !((Activity)context).isFinishing() && !((Activity)context).isDestroyed() && ((Activity)context).hasWindowFocus()) {
+            String size=result.fileSize>0?Formatter.formatShortFileSize(context,result.fileSize):context.getString(R.string.unknown_file_size);
+            new AlertDialog.Builder(context).setTitle(R.string.update_available_title)
+                    .setMessage(context.getString(R.string.update_available,result.version,size))
+                    .setNegativeButton(R.string.remind_later,null).setPositiveButton(R.string.update,(dialog,which)->open(result)).show();
+        }else if(notifications!=null) {
+            Intent intent=updateIntent(result);intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            PendingIntent pending=PendingIntent.getActivity(context,0,intent,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+            String size=result.fileSize>0?Formatter.formatShortFileSize(context,result.fileSize):context.getString(R.string.unknown_file_size);
+            notifications.AppUpdateServiceNotification(notifications.AppUpdateNotification(pending,result.version,size));
         }
     }
-
-    private boolean canShowUpdateDialog() {
-        if (!(context instanceof Activity)) {
-            return false;
-        }
-        final Activity activity = (Activity) context;
-        return !activity.isFinishing()
-                && (Build.VERSION.SDK_INT < Build.VERSION_CODES.JELLY_BEAN_MR1 || !activity.isDestroyed())
-                && activity.hasWindowFocus();
+    private Intent updateIntent(Wrapper result) {
+        return BuildConfig.GITHUB_APK_INSTALLER?new Intent(context,AppUpdateActivity.class):new Intent(Intent.ACTION_VIEW,Uri.parse(result.releaseUrl));
     }
-
-    private void showUpdateDialog(final Wrapper result) {
-        final String fileSize = formatFileSize(result.fileSize);
-        new AlertDialog.Builder(context)
-                .setTitle(R.string.update_available_title)
-                .setMessage(context.getString(R.string.update_available, result.version, fileSize))
-                .setNegativeButton(R.string.remind_later, null)
-                .setPositiveButton(R.string.update, (dialog, which) -> openReleasePage(result.releaseUrl))
-                .show();
+    private void open(Wrapper result) {
+        try {context.startActivity(updateIntent(result).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));}
+        catch(ActivityNotFoundException error){ToastCompat.makeText(context,R.string.failed,ToastCompat.LENGTH_LONG).show();}
     }
-
-    private void openReleasePage(final String releaseUrl) {
-        final Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(releaseUrl));
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        try {
-            context.startActivity(intent);
-        } catch (ActivityNotFoundException e) {
-            ToastCompat.makeText(context, R.string.failed, ToastCompat.LENGTH_LONG).show();
-        }
-    }
-
-    private void showNotification(final Wrapper result) {
-        final Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(result.releaseUrl));
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        final PendingIntent pendingIntent = PendingIntent.getActivity(
-                context,
-                0,
-                intent,
-                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        final String fileSize = formatFileSize(result.fileSize);
-        notificationService.AppUpdateServiceNotification(
-                notificationService.AppUpdateNotification(pendingIntent, result.version, fileSize));
-    }
-
-    private String formatFileSize(final long fileSize) {
-        return fileSize > 0
-                ? Formatter.formatShortFileSize(context, fileSize)
-                : context.getString(R.string.unknown_file_size);
-    }
-
-    private static String validateReleaseUrl(final String value) throws Exception {
-        final URI uri = new URI(value).normalize();
-        if (!"https".equalsIgnoreCase(uri.getScheme())
-                || !"github.com".equalsIgnoreCase(uri.getHost())
-                || uri.getPath() == null
-                || !uri.getPath().startsWith("/ecxod/blabber/releases/")) {
-            throw new IllegalArgumentException("Unexpected release URL");
-        }
-        return uri.toString();
-    }
-
-    private static long findApkSize(final JSONArray assets) {
-        if (assets == null) {
-            return -1;
-        }
-        for (int i = 0; i < assets.length(); i++) {
-            final JSONObject asset = assets.optJSONObject(i);
-            if (asset != null && asset.optString("name").toLowerCase().endsWith(".apk")) {
-                return asset.optLong("size", -1);
-            }
-        }
-        return -1;
-    }
-
-    private static String normalizeVersion(final String value) {
-        final String version = value == null ? "" : value.trim();
-        return version.startsWith("v") || version.startsWith("V")
-                ? version.substring(1)
-                : version;
-    }
-
-    static int compareVersions(final String remoteVersion, final String installedVersion) {
-        final String[] remote = normalizeVersion(remoteVersion).split("[.+-]");
-        final String[] installed = normalizeVersion(installedVersion).split("[.+-]");
-        final int length = Math.max(remote.length, installed.length);
-        for (int i = 0; i < length; i++) {
-            final int remotePart = i < remote.length ? parseVersionPart(remote[i]) : 0;
-            final int installedPart = i < installed.length ? parseVersionPart(installed[i]) : 0;
-            if (remotePart != installedPart) {
-                return Integer.compare(remotePart, installedPart);
-            }
-        }
-        return 0;
-    }
-
-    private static int parseVersionPart(final String value) {
-        try {
-            return Integer.parseInt(value.replaceFirst("[^0-9].*$", ""));
-        } catch (Exception e) {
-            return 0;
-        }
-    }
-
-    static final class Wrapper {
-        boolean error;
-        boolean interactive;
-        boolean updateAvailable;
-        String version;
-        String releaseUrl;
-        long fileSize = -1;
+    static int compareVersions(String remote,String installed){return GithubRelease.compareVersions(remote,installed);}
+    public static final class Wrapper {
+        public boolean error,interactive,updateAvailable,directDownload;
+        public String version,releaseUrl;
+        public long fileSize=-1;
+        public GithubRelease release;
     }
 }
