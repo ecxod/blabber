@@ -55,7 +55,7 @@ signed Git APK; later updates can be initiated inside the app.
 
 ## Validation for 3.1.18
 
-The full Git debug suite passes 137 tests. Lint reports the existing 151 errors
+The full Git debug suite passes 151 tests. Lint reports the existing 151 errors
 and 1,129 warnings, with no errors in updater classes. The bootstrap updater
 successfully queried the public GitHub API from Lenovo Idea Tab (API 37) and
 Cubot MAX / LineageOS 14.1 (API 25, no Google Play Services), selected only the

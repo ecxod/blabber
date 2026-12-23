@@ -5,7 +5,7 @@
 extern char *BlabberOTRExecute(char *, int);
 extern void BlabberOTRFree(char *);
 
-JNIEXPORT jbyteArray JNICALL Java_eu_siacs_conversations_crypto_otr_NativeOtr_process
+JNIEXPORT jbyteArray JNICALL Java_de_xmpp_blabber_crypto_otr_NativeOtr_process
   (JNIEnv *env, jclass type, jbyteArray input) {
     (void)type;
     if (input == NULL) return NULL;

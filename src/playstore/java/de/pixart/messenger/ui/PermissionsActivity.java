@@ -8,8 +8,8 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 
-import eu.siacs.conversations.R;
-import eu.siacs.conversations.utils.Compatibility;
+import de.xmpp.blabber.R;
+import de.xmpp.blabber.utils.Compatibility;
 import me.drakeet.support.toast.ToastCompat;
 
 public class PermissionsActivity extends AppCompatActivity

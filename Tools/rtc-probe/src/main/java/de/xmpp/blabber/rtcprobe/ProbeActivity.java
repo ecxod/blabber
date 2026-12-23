@@ -28,8 +28,8 @@ import org.webrtc.SessionDescription;
 import org.webrtc.VideoSource;
 import org.webrtc.VideoTrack;
 import org.webrtc.audio.JavaAudioDeviceModule;
-import eu.siacs.conversations.xmpp.jingle.IceServerFactory;
-import eu.siacs.conversations.xmpp.jingle.RtpSourceGroups;
+import de.xmpp.blabber.xmpp.jingle.IceServerFactory;
+import de.xmpp.blabber.xmpp.jingle.RtpSourceGroups;
 
 /** Local compatibility checks using synthetic video metadata; no accounts or capture. */
 public final class ProbeActivity extends Activity {

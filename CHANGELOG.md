@@ -1,6 +1,7 @@
 ### Changelog
 
 #### Version 3.1.18 (release candidate)
+* move the Java/Android namespace to de.xmpp.blabber, update resources and JNI bindings, and preserve old component entries and persisted/protocol identifiers for upgrades
 * add BROWSABLE to the typed backup-import filters so content/file links without a filename suffix can reach the importer
 * correct every backup file/content path pattern to start with /, addressing the reported Play Console manifest validation error while retaining external .ceb imports
 * add an in-app GitHub APK updater to the welcome screen and Settings, including background downloads and Android installation confirmation

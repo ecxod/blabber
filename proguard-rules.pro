@@ -1,7 +1,7 @@
 -dontobfuscate
 
 -keep class de.pixart.messenger.** { *; }
--keep class eu.siacs.conversations.** { *; }
+-keep class de.xmpp.blabber.** { *; }
 -keep class org.whispersystems.** { *; }
 -keep class org.webrtc.** { *; }
 -keep class com.kyleduo.switchbutton.Configuration
@@ -39,7 +39,7 @@
 -dontwarn org.openjsse.javax.net.ssl.SSLSocket
 -dontwarn org.openjsse.net.ssl.OpenJSSE
 
--keepclassmembers class eu.siacs.conversations.http.services.** {
+-keepclassmembers class de.xmpp.blabber.http.services.** {
   !transient <fields>;
 }
 
@@ -88,4 +88,4 @@
 -keep,allowobfuscation interface <1>
 
 # JNI name is part of the native OTR bridge ABI.
--keep class eu.siacs.conversations.crypto.otr.NativeOtr { *; }
+-keep class de.xmpp.blabber.crypto.otr.NativeOtr { *; }

@@ -365,7 +365,7 @@
             <!-- the value here needs to be the full class name; independent of the configured applicationId -->
             <meta-data
                 android:name="android.service.chooser.chooser_target_service"
-                android:value="eu.siacs.conversations.services.ContactChooserTargetService" />
+                android:value="de.xmpp.blabber.services.ContactChooserTargetService" />
         </activity>
         <activity
             android:name=".ui.RecordingActivity"
@@ -481,5 +481,50 @@
             android:autoRemoveFromRecents="true"
             android:launchMode="singleInstance"
             android:supportsPictureInPicture="true" />
+        <!-- Legacy component names keep existing notifications and pinned shortcuts usable.
+             URI filters live exclusively on the new Blabber activity names above. -->
+        <activity-alias android:name="eu.siacs.conversations.ui.AppUpdateActivity" android:targetActivity="de.xmpp.blabber.ui.AppUpdateActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.LegacyMediaImportActivity" android:targetActivity="de.xmpp.blabber.ui.LegacyMediaImportActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.MediaExportActivity" android:targetActivity="de.xmpp.blabber.ui.MediaExportActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.MediaSendActivity" android:targetActivity="de.xmpp.blabber.ui.MediaSendActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.ConversationsActivity" android:targetActivity="de.xmpp.blabber.ui.ConversationsActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.ScanActivity" android:targetActivity="de.xmpp.blabber.ui.ScanActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.UriHandlerActivity" android:targetActivity="de.xmpp.blabber.ui.UriHandlerActivity" android:exported="true" />
+        <activity-alias android:name="eu.siacs.conversations.ui.StartConversationActivity" android:targetActivity="de.xmpp.blabber.ui.StartConversationActivity" android:exported="true" />
+        <activity-alias android:name="eu.siacs.conversations.ui.WelcomeActivity" android:targetActivity="de.xmpp.blabber.ui.WelcomeActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.MagicCreateActivity" android:targetActivity="de.xmpp.blabber.ui.MagicCreateActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.EasyOnboardingInviteActivity" android:targetActivity="de.xmpp.blabber.ui.EasyOnboardingInviteActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.ImportBackupActivity" android:targetActivity="de.xmpp.blabber.ui.ImportBackupActivity" android:exported="true" />
+        <activity-alias android:name="eu.siacs.conversations.ui.SettingsActivity" android:targetActivity="de.xmpp.blabber.ui.SettingsActivity" android:exported="true" />
+        <activity-alias android:name="eu.siacs.conversations.ui.ChooseContactActivity" android:targetActivity="de.xmpp.blabber.ui.ChooseContactActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.BlocklistActivity" android:targetActivity="de.xmpp.blabber.ui.BlocklistActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.ChangePasswordActivity" android:targetActivity="de.xmpp.blabber.ui.ChangePasswordActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.ChooseAccountForProfilePictureActivity" android:targetActivity="de.xmpp.blabber.ui.ChooseAccountForProfilePictureActivity" android:exported="true" android:enabled="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.ManageAccountActivity" android:targetActivity="de.xmpp.blabber.ui.ManageAccountActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.ShareViaAccountActivity" android:targetActivity="de.xmpp.blabber.ui.ShareViaAccountActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.EditAccountActivity" android:targetActivity="de.xmpp.blabber.ui.EditAccountActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.ConferenceDetailsActivity" android:targetActivity="de.xmpp.blabber.ui.ConferenceDetailsActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.ContactDetailsActivity" android:targetActivity="de.xmpp.blabber.ui.ContactDetailsActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.ConferenceContactDetailsActivity" android:targetActivity="de.xmpp.blabber.ui.ConferenceContactDetailsActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.PublishProfilePictureActivity" android:targetActivity="de.xmpp.blabber.ui.PublishProfilePictureActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.PublishGroupChatProfilePictureActivity" android:targetActivity="de.xmpp.blabber.ui.PublishGroupChatProfilePictureActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.ShareWithActivity" android:targetActivity="de.xmpp.blabber.ui.ShareWithActivity" android:exported="true" />
+        <activity-alias android:name="eu.siacs.conversations.ui.RecordingActivity" android:targetActivity="de.xmpp.blabber.ui.RecordingActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.SearchActivity" android:targetActivity="de.xmpp.blabber.ui.SearchActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.MediaViewerActivity" android:targetActivity="de.xmpp.blabber.ui.MediaViewerActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.TrustKeysActivity" android:targetActivity="de.xmpp.blabber.ui.TrustKeysActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.AboutActivity" android:targetActivity="de.xmpp.blabber.ui.AboutActivity" android:exported="true" />
+        <activity-alias android:name="eu.siacs.conversations.ui.MemoryManagementActivity" android:targetActivity="de.xmpp.blabber.ui.MemoryManagementActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.ShortcutActivity" android:targetActivity="de.xmpp.blabber.ui.ShortcutActivity" android:exported="true" />
+        <activity-alias android:name="eu.siacs.conversations.ui.MemorizingActivity" android:targetActivity="de.xmpp.blabber.ui.MemorizingActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.MediaBrowserActivity" android:targetActivity="de.xmpp.blabber.ui.MediaBrowserActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.EnterNameActivity" android:targetActivity="de.xmpp.blabber.ui.EnterNameActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.SetSettingsActivity" android:targetActivity="de.xmpp.blabber.ui.SetSettingsActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.MucUsersActivity" android:targetActivity="de.xmpp.blabber.ui.MucUsersActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.ChannelDiscoveryActivity" android:targetActivity="de.xmpp.blabber.ui.ChannelDiscoveryActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.IntroActivity" android:targetActivity="de.xmpp.blabber.ui.IntroActivity" android:exported="false" />
+        <activity-alias android:name="eu.siacs.conversations.ui.RtpSessionActivity" android:targetActivity="de.xmpp.blabber.ui.RtpSessionActivity" android:exported="false" />
+        <receiver android:name="eu.siacs.conversations.services.EventReceiver" android:exported="false" />
+        <receiver android:name="eu.siacs.conversations.services.AlarmReceiver" android:exported="false" />
     </application>
 </manifest>

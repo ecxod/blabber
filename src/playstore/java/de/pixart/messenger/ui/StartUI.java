@@ -14,14 +14,14 @@ import androidx.appcompat.app.AlertDialog;
 
 import com.google.common.base.Stopwatch;
 
-import eu.siacs.conversations.Config;
-import eu.siacs.conversations.R;
-import eu.siacs.conversations.persistance.DatabaseBackend;
-import eu.siacs.conversations.services.XmppConnectionService;
-import eu.siacs.conversations.ui.ConversationsActivity;
-import eu.siacs.conversations.ui.util.IntroHelper;
-import eu.siacs.conversations.utils.Compatibility;
-import eu.siacs.conversations.utils.ThemeHelper;
+import de.xmpp.blabber.Config;
+import de.xmpp.blabber.R;
+import de.xmpp.blabber.persistance.DatabaseBackend;
+import de.xmpp.blabber.services.XmppConnectionService;
+import de.xmpp.blabber.ui.ConversationsActivity;
+import de.xmpp.blabber.ui.util.IntroHelper;
+import de.xmpp.blabber.utils.Compatibility;
+import de.xmpp.blabber.utils.ThemeHelper;
 
 public class StartUI extends PermissionsActivity
         implements PermissionsActivity.OnPermissionGranted {

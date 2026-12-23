@@ -1,4 +1,4 @@
-import eu.siacs.conversations.crypto.otr.NativeOtr;
+import de.xmpp.blabber.crypto.otr.NativeOtr;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.ArrayList;

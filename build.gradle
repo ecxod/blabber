@@ -132,7 +132,7 @@ def playScopedStorage = providers.gradleProperty("playScopedStorage")
         .map { it.toBoolean() }.getOrElse(false)
 
 android {
-    namespace 'eu.siacs.conversations'
+    namespace 'de.xmpp.blabber'
 
     compileSdkVersion 36
     ndkVersion '28.2.13676358'
@@ -148,7 +148,10 @@ android {
         archivesBaseName = "Blabber-$versionName"
         applicationId "de.xmpp.blabber"
         if (providers.gradleProperty("cryptoProbe").getOrElse("false").toBoolean()) {
-            testInstrumentationRunner "eu.siacs.conversations.services.CryptoProbeInstrumentation"
+            testInstrumentationRunner "de.xmpp.blabber.services.CryptoProbeInstrumentation"
+        }
+        if (providers.gradleProperty("namespaceMigrationProbe").getOrElse("false").toBoolean()) {
+            testInstrumentationRunner "de.xmpp.blabber.tests.NamespaceMigrationInstrumentation"
         }
         manifestPlaceholders = [githubUpdatesEnabled: "false"]
         buildConfigField("boolean", "GITHUB_APK_INSTALLER", "false")

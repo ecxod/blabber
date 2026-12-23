@@ -8,7 +8,7 @@
         android:title="@string/pref_ui_options">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetClass="eu.siacs.conversations.ui.SettingsActivity"
+            android:targetClass="de.xmpp.blabber.ui.SettingsActivity"
             android:targetPackage="@string/applicationId">
             <extra
                 android:name="page"
@@ -130,7 +130,7 @@
         android:title="@string/pref_notification_settings">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetClass="eu.siacs.conversations.ui.SettingsActivity"
+            android:targetClass="de.xmpp.blabber.ui.SettingsActivity"
             android:targetPackage="@string/applicationId">
             <extra
                 android:name="page"
@@ -153,7 +153,7 @@
             android:title="@string/title_pref_quiet_hours">
             <intent
                 android:action="android.intent.action.VIEW"
-                android:targetClass="eu.siacs.conversations.ui.SettingsActivity"
+                android:targetClass="de.xmpp.blabber.ui.SettingsActivity"
                 android:targetPackage="@string/applicationId">
                 <extra
                     android:name="page"
@@ -164,13 +164,13 @@
                 android:key="enable_quiet_hours"
                 android:summary="@string/pref_quiet_hours_summary"
                 android:title="@string/title_pref_enable_quiet_hours" />
-            <eu.siacs.conversations.ui.TimePreference
+            <de.xmpp.blabber.ui.TimePreference
                 android:dependency="enable_quiet_hours"
                 android:key="quiet_hours_start"
                 android:negativeButtonText="@string/cancel"
                 android:positiveButtonText="@string/set"
                 android:title="@string/title_pref_quiet_hours_start_time" />
-            <eu.siacs.conversations.ui.TimePreference
+            <de.xmpp.blabber.ui.TimePreference
                 android:dependency="enable_quiet_hours"
                 android:key="quiet_hours_end"
                 android:negativeButtonText="@string/cancel"
@@ -225,7 +225,7 @@
         android:title="@string/pref_attachments">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetClass="eu.siacs.conversations.ui.SettingsActivity"
+            android:targetClass="de.xmpp.blabber.ui.SettingsActivity"
             android:targetPackage="@string/applicationId">
             <extra
                 android:name="page"
@@ -276,7 +276,7 @@
             android:key="alternative_voice_settings"
             android:summary="@string/pref_alternative_voice_settings_summary"
             android:title="@string/pref_alternative_voice_settings" />
-        <eu.siacs.conversations.ui.MemoryManagementPref
+        <de.xmpp.blabber.ui.MemoryManagementPref
             android:summary="@string/pref_memory_management_summary"
             android:title="@string/title_memory_management" />
         <Preference
@@ -291,7 +291,7 @@
         android:title="@string/pref_presence_settings">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetClass="eu.siacs.conversations.ui.SettingsActivity"
+            android:targetClass="de.xmpp.blabber.ui.SettingsActivity"
             android:targetPackage="@string/applicationId">
             <extra
                 android:name="page"
@@ -328,7 +328,7 @@
         android:title="@string/pref_security_settings">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetClass="eu.siacs.conversations.ui.SettingsActivity"
+            android:targetClass="de.xmpp.blabber.ui.SettingsActivity"
             android:targetPackage="@string/applicationId">
             <extra
                 android:name="page"
@@ -457,7 +457,7 @@
         android:title="@string/pref_expert_options">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetClass="eu.siacs.conversations.ui.SettingsActivity"
+            android:targetClass="de.xmpp.blabber.ui.SettingsActivity"
             android:targetPackage="@string/applicationId">
             <extra
                 android:name="page"
@@ -579,7 +579,7 @@
         </PreferenceCategory>
     </PreferenceScreen>
     <!--About-->
-    <eu.siacs.conversations.ui.AboutPreference
+    <de.xmpp.blabber.ui.AboutPreference
         android:summary="@string/pref_about_conversations_summary"
         android:title="@string/title_activity_about" />
 </PreferenceScreen>

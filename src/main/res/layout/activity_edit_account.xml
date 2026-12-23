@@ -140,7 +140,7 @@
                                 app:passwordToggleEnabled="true"
                                 app:passwordToggleTint="?android:textColorSecondary">
 
-                                <eu.siacs.conversations.ui.widget.TextInputEditText
+                                <de.xmpp.blabber.ui.widget.TextInputEditText
                                     android:id="@+id/account_password"
                                     style="@style/Widget.Conversations.EditText"
                                     android:layout_width="match_parent"

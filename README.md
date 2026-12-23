@@ -5,6 +5,8 @@ This repository is a privacy-focused fork of [kriztan/blabber.im](https://codebe
 ## Fork changes
 
 - Android application ID: `de.xmpp.blabber`
+- Java/Android namespace: `de.xmpp.blabber`; upgrade compatibility is documented in
+  [docs/namespace-migration.md](docs/namespace-migration.md)
 - Minimum supported Android version: Android 6.0 (API 23) for direct downloads;
   internal Play test builds use Android 7.0 (API 24)
 - New-account registration is limited to `xmpp.de`

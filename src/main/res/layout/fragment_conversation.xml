@@ -39,7 +39,7 @@
             app:fabSize="mini"
             app:useCompatPadding="true" />
 
-        <eu.siacs.conversations.ui.widget.UnreadCountCustomView
+        <de.xmpp.blabber.ui.widget.UnreadCountCustomView
             android:id="@+id/unread_count_custom_view"
             android:layout_width="?attr/IconSize"
             android:layout_height="?attr/IconSize"
@@ -118,7 +118,7 @@
                         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
                         tools:listitem="@layout/media_preview" />
 
-                    <eu.siacs.conversations.ui.widget.EditMessage
+                    <de.xmpp.blabber.ui.widget.EditMessage
                         android:id="@+id/textinput"
                         style="@style/Widget.Conversations.EditText"
                         android:layout_width="match_parent"
@@ -139,7 +139,7 @@
                         android:textColor="?attr/text_Color_Main">
 
                         <requestFocus />
-                    </eu.siacs.conversations.ui.widget.EditMessage>
+                    </de.xmpp.blabber.ui.widget.EditMessage>
                 </LinearLayout>
 
                 <ImageButton

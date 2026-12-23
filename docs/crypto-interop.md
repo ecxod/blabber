@@ -140,7 +140,7 @@ controller/Keystore/SMP check with:
 
 ```sh
 adb shell am instrument -w -e cryptoSmoke true \
-  de.xmpp.blabber.crypto.test/eu.siacs.conversations.services.CryptoProbeInstrumentation
+  de.xmpp.blabber.crypto.test/de.xmpp.blabber.services.CryptoProbeInstrumentation
 ```
 
 This mode removes its synthetic OTR identities and public OX cache on completion.

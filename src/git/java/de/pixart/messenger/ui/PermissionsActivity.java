@@ -12,8 +12,8 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 
-import eu.siacs.conversations.R;
-import eu.siacs.conversations.utils.Compatibility;
+import de.xmpp.blabber.R;
+import de.xmpp.blabber.utils.Compatibility;
 import me.drakeet.support.toast.ToastCompat;
 
 public class PermissionsActivity extends AppCompatActivity
@@ -43,7 +43,7 @@ public class PermissionsActivity extends AppCompatActivity
     }
 
     public void requestStoragePermission(@NonNull final PermissionsActivity.OnPermissionGranted onPermissionGranted) {
-        if (eu.siacs.conversations.BuildConfig.PLAY_SCOPED_STORAGE) { onPermissionGranted.onPermissionGranted(); return; }
+        if (de.xmpp.blabber.BuildConfig.PLAY_SCOPED_STORAGE) { onPermissionGranted.onPermissionGranted(); return; }
         final AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle(R.string.intro_required_permissions);
         builder.setMessage(getString(R.string.no_storage_permission));
@@ -60,7 +60,7 @@ public class PermissionsActivity extends AppCompatActivity
     }
 
     public void requestAllFilesAccess(@NonNull final PermissionsActivity.OnPermissionGranted onPermissionGranted) {
-        if (eu.siacs.conversations.BuildConfig.PLAY_SCOPED_STORAGE) { onPermissionGranted.onPermissionGranted(); return; }
+        if (de.xmpp.blabber.BuildConfig.PLAY_SCOPED_STORAGE) { onPermissionGranted.onPermissionGranted(); return; }
         if (Compatibility.runsAndTargetsThirty(this) && !Environment.isExternalStorageManager()) {
             final AlertDialog.Builder builder = new AlertDialog.Builder(this);
             builder.setTitle(R.string.intro_required_permissions);
