@@ -46,10 +46,6 @@ public class CallHistoryActivity extends XmppActivity implements XmppConnectionS
         ListView list = findViewById(R.id.call_history_list);
         list.setAdapter(adapter);
         list.setEmptyView(findViewById(R.id.call_history_empty));
-        list.setOnItemClickListener((parent, view, position, id) -> {
-            Conversation conversation = conversation(calls.get(position));
-            if (conversation != null) switchToConversation(conversation);
-        });
         FloatingNavigation.attach(this, R.id.main_nav_calls);
     }
 
@@ -122,6 +118,13 @@ public class CallHistoryActivity extends XmppActivity implements XmppConnectionS
         @Override public View getView(int position, View recycled, ViewGroup parent) {
             View row = recycled == null ? LayoutInflater.from(CallHistoryActivity.this).inflate(R.layout.call_history_row, parent, false) : recycled;
             CallHistoryEntry entry = getItem(position);
+            // A focusable call button suppresses ListView's item-click callback.
+            // Give the row its own chat action while keeping the button accessible.
+            row.setFocusable(true);
+            row.setOnClickListener(v -> {
+                Conversation target = conversation(entry);
+                if (target != null) switchToConversation(target);
+            });
             Account account = xmppConnectionService == null ? null : xmppConnectionService.findAccountByUuid(entry.accountUuid);
             Contact contact = account == null ? null : account.getRoster().getContact(Jid.ofEscaped(entry.peer));
             String name = contact == null ? entry.peer : contact.getDisplayName();
