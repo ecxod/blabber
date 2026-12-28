@@ -25,8 +25,27 @@ still produces both Android ARM ABIs with 16 KiB page alignment. The JNI host
 check also supports macOS ARM64. These are build-host changes; the Android
 protocol and cryptographic implementations are unchanged.
 
-Release signing material remains on obsi. An unsigned APK built on the M1 can
-be transferred there for signing with the existing normal Blabber identity.
-Do not replace that identity with a new development key or transfer private
-signing material as part of routine build setup. Public APK metadata and
-SHA-256 checks must identify the exact clean source commit and final signed APK.
+Christian also authorized transfer of the existing normal Android release
+keystore and its password file to the M1 on 28 December 2026. They are stored
+outside the checkout under the user's private Blabber configuration directory
+(directory mode 700, files mode 600); the originals remain on obsi. No signing
+material belongs in Git or build logs. The existing release identity is retained.
+
+The M1 can now build, align, sign and verify an installable normal release APK:
+
+```sh
+source "$HOME/.config/blabber/android-env.sh"
+cd "$HOME/workspace/blabber-android"
+tools/build-github-apk.sh git
+```
+
+The helper requires a clean committed source tree and writes `Blabber.apk`,
+`APK-info.json` and `SHA256SUMS` under `build/github-apk/git`. Check the package,
+version, release certificate and clean source commit before installation or
+publishing. The separate historical Crypto Preview identity was not needed for
+this normal release.
+
+Validation: full M1 Git debug suite (191 tests) passed, the minified release
+assembled, and the real host JNI check passed on macOS ARM64 and Linux.
+Lint has the same 154 existing errors and 1,147 warnings as the preceding M1
+build, with no new findings from the startup fix.
