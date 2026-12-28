@@ -23,7 +23,7 @@ public final class PushSyncJob extends JobService {
     private boolean awaitingConnection;
     private final Runnable finished = this::finish;
     static boolean isBinding() { return BINDING.get() > 0; }
-    static boolean isRunning() { return running != null && running.current != null; }
+    static boolean isRunning() { PushSyncJob active=running; return active != null && active.current != null; }
     public static void schedule(Context context, boolean urgent) {
         PushSyncJob active = running;
         if (active != null && active.current != null) {

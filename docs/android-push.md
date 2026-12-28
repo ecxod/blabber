@@ -32,7 +32,9 @@ START_NOT_STICKY, cancels its reconnect/ping alarms on shutdown and is not resta
 by passive connectivity events. Push can start a short foreground sync; restricted
 or normal-priority delivery uses one OS-scheduled network job instead. Pushes
 coalesce into an existing running job without cancelling its service binding.
-Short wake locks cover only background sync/closing work. No Blabber battery
+Transient registration wait errors receive at most three attempts (short bounded
+delays), including a new UnifiedPush endpoint announced before its subscriber
+stream is ready. Short wake locks cover only background sync/closing work. No Blabber battery
 optimization exemption or permanent foreground service is requested.
 
 Fresh incoming calls recovered during archive catchup wait for the full catchup

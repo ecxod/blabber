@@ -27,6 +27,7 @@ public final class PushManagementService {
     private final Set<String> requested = new HashSet<>();
     private final Set<String> inFlight = new HashSet<>();
     private final Set<String> enabledThisSession = new HashSet<>();
+    private final java.util.Map<String,Integer> attempts=new java.util.HashMap<>();
     private volatile boolean closed;
     private final DeferredCallQueue calls = new DeferredCallQueue();
     private final java.util.Map<String,String> sessions = new java.util.HashMap<>();
@@ -77,7 +78,7 @@ public final class PushManagementService {
     public void retryRegistration() {
         main.post(() -> {
             if(closed)return;
-            requested.clear();enabledThisSession.clear();
+            requested.clear();enabledThisSession.clear();attempts.clear();
             service.beginPushSync(false);
             for(Account account:service.getAccounts())if(account.isEnabled())register(account);
         });
@@ -98,7 +99,7 @@ public final class PushManagementService {
             state.resetEndpoint(instance);
         }
         UnifiedPush.saveDistributor(service,selected);
-        requested.clear();enabledThisSession.clear();
+        requested.clear();enabledThisSession.clear();attempts.clear();
     }
     public void synchronizeAccounts() {
         NativePushState state = new NativePushState(service);
@@ -121,6 +122,7 @@ public final class PushManagementService {
     void onBound(Account account) {
         main.post(() -> {
             sessions.put(account.getUuid(), java.util.UUID.randomUUID().toString());
+            attempts.keySet().removeIf(key->key.startsWith(account.getUuid()+":"));
             for (java.util.Iterator<String> it=enabledThisSession.iterator();it.hasNext();) if(it.next().startsWith(account.getUuid()+":"))it.remove();
             for (java.util.Iterator<String> it=inFlight.iterator();it.hasNext();) if(it.next().startsWith(account.getUuid()+":"))it.remove();
             register(account);
@@ -156,6 +158,8 @@ public final class PushManagementService {
         String key = account.getUuid() + ":" + revision + ":" + session;
         if (revision.isEmpty() || inFlight.contains(key) || enabledThisSession.contains(key)) return;
         inFlight.add(key);
+        int attempt=attempts.getOrDefault(key,0)+1;attempts.put(key,attempt);
+        final boolean[] completed={false};
         IqPacket register = new IqPacket(IqPacket.TYPE.SET);
         register.setTo(Jid.of(APP_SERVER));
         Element command = register.addChild("command", Namespace.COMMANDS);
@@ -173,7 +177,7 @@ public final class PushManagementService {
         command.addChild(form);
         service.sendIqPacket(account, register, (a, response) -> main.post(() -> {
             if (closed || !a.isEnabled() || !registrationSession.equals(sessions.get(a.getUuid())) || !revision.equals(state.read(a.getUuid()).optString("revision"))) {
-                inFlight.remove(key);
+                completed[0]=true;inFlight.remove(key);
                 return;
             }
             Element resultCommand = response.findChild("command", Namespace.COMMANDS);
@@ -184,12 +188,14 @@ public final class PushManagementService {
             String jid = result == null ? null : result.getValue("jid");
             if (response.getType() != IqPacket.TYPE.RESULT || !APP_SERVER.equals(jid)
                     || node == null || node.isEmpty() || secret == null || secret.isEmpty()) {
-                failed(state, a, key, "gateway-error");
+                completed[0]=true;
+                Element error=response.findChild("error");
+                failed(state, a, key, "gateway-error",error!=null && "wait".equals(error.getAttribute("type")));
                 return;
             }
             service.sendIqPacket(a, service.getIqGenerator().enablePush(Jid.of(APP_SERVER), node, secret),
                     (enabledAccount, ack) -> main.post(() -> {
-                        inFlight.remove(key);
+                        completed[0]=true;inFlight.remove(key);
                         if (closed || !enabledAccount.isEnabled() || !registrationSession.equals(sessions.get(a.getUuid()))
                                 || !revision.equals(state.read(a.getUuid()).optString("revision"))) return;
                         if (ack.getType() == IqPacket.TYPE.RESULT && state.acknowledge(a.getUuid(), revision, node, secret)) {
@@ -199,12 +205,21 @@ public final class PushManagementService {
                     }));
         }));
         // Bound registration work even if a server never answers. Do not retry in a tight loop.
-        main.postDelayed(() -> { if (inFlight.remove(key)) state.status(account.getUuid(), revision, "timeout"); }, 25_000L);
+        main.postDelayed(() -> { if (!completed[0] && inFlight.remove(key)) {completed[0]=true;state.status(account.getUuid(), revision, "timeout");service.updateAccountUi();} }, 25_000L);
     }
-    private void failed(NativePushState state, Account account, String key, String status) {
+    private void failed(NativePushState state, Account account, String key, String status, boolean temporary) {
         inFlight.remove(key);
         state.status(account.getUuid(), status);
         service.updateAccountUi();
+        int attempt=attempts.getOrDefault(key,3);
+        if(temporary && attempt<3) {
+            // Some UP distributors announce their endpoint just before their first stream subscribes.
+            // A wait error is transient; stop after three attempts and never poll permanently.
+            main.postDelayed(()-> {
+                String current=account.getUuid()+":"+state.read(account.getUuid()).optString("revision")+":"+sessions.get(account.getUuid());
+                if(!closed && account.isEnabled() && key.equals(current) && !enabledThisSession.contains(key))register(account);
+            },attempt*3000L);
+        }
     }
     public boolean hasPending() { return !inFlight.isEmpty() || calls.hasPending(System.currentTimeMillis()); }
     public void observeCall(Account account, Jid from, Element element, boolean catchup, String remoteId, String serverId, long timestamp) {
@@ -253,5 +268,6 @@ public final class PushManagementService {
         inFlight.clear();
         calls.clear();
         sessions.clear();
+        attempts.clear();
     }
 }
