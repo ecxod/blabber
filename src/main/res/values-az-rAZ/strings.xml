@@ -428,7 +428,6 @@
     <string name="update">yenilə</string>
     <string name="no_update_available">Yeniləmə mövcud deyil</string>
     <string name="download_started">Yükləmə başlandı</string>
-    <string name="account_status_tor_unavailable">Tor şəbəkəsi mövcud deyil</string>
     <string name="account_status_bind_failure">Bağlantı xətası</string>
     <string name="account_status_host_unknown">Server domena cavabdeh deyil</string>
     <string name="server_info_broken">Zədəli</string>
@@ -459,7 +458,6 @@
     <string name="changelog">Dəyişikliklər</string>
     <string name="account_settings_hostname">Host adı</string>
     <string name="account_settings_port">Port</string>
-    <string name="hostname_or_onion">Host adı və ya .onion ünvanı</string>
     <string name="not_a_valid_port">Bu etibarlı port nömrəsi deyil</string>
     <string name="not_valid_hostname">Bu düzgün bir host adı deyil</string>
     <string name="connected_accounts">%2$d hesabdan %1$d qoşuldu</string>
@@ -641,8 +639,6 @@
     <string name="block_entire_domain">Bütün domenləri bloklayın</string>
     <string name="pref_use_auto_rotate_summary">Ekranlara uyğunlaşmaq üçün şəkilləri və videoları tam ekranda fırladın</string>
     <string name="pref_use_auto_rotate">Mediyanı tam ekranda döndərin</string>
-    <string name="pref_use_tor">Tor ilə qoşulma</string>
-    <string name="pref_use_tor_summary">Tor şəbəkəsi ilə bütün tunel bağlantılar.</string>
     <string name="pref_connection_options">Bağlantı seçimləri</string>
     <string name="image_low">Aşağı (720p)</string>
     <string name="image_mid">Orta (1920p)</string>
@@ -651,8 +647,6 @@
     <string name="last_seen_just_away">bu yaxınlarda</string>
     <string name="send_message">Mesaj göndər</string>
     <string name="send_failed_resend">çatdırılma alınmadı, yenidən göndərilir…</string>
-    <string name="pref_show_connection_options_summary">Hesab qurarkən host adı və port parametrlərini göstərin</string>
-    <string name="pref_show_connection_options">Genişləndirilmiş əlaqə parametrləri</string>
     <string name="retry_decryption">Şifrəni açmağa yenidən cəhd edin</string>
     <string name="session_failure">Seans uğursuzluğu</string>
     <string name="sasl_downgrade">Düşmüş SASL mexanizmi</string>
@@ -693,8 +687,6 @@
     <string name="snooze">Mürgülü</string>
     <string name="huawei_protected_apps">Qorunan Tətbiqlər</string>
     <string name="huawei_protected_apps_summary">Ekran söndürüldükdə belə bildirişləri qəbul etmək üçün Blabber-i qorunan tətbiqlər siyahısına əlavə etməlisiniz.</string>
-    <string name="pref_enable_multi_accounts_title">Birdən çox hesabı aktivləşdirin</string>
-    <string name="pref_enable_multi_accounts_summary">Birdən çox hesab istifadə etmək istəyirsiniz?</string>
     <string name="mtm_accept_cert">Naməlum Sertifikatı qəbul edirsiniz?</string>
     <string name="mtm_trust_anchor">Server sertifikatı məlum Sertifikat Təşkilatı tərəfindən imzalanmamışdır.</string>
     <string name="mtm_accept_servername">Uyğunlaşmayan server adını qəbul edirsiniz?</string>
@@ -810,8 +802,6 @@
     <string name="pref_screen_security_summary">Məzmunu etibarlı hesab edin və ekran şəkillərində görünməsinin qarşısını alın.</string>
     <string name="pref_screen_security">Ekran görüntülərini qadağan edin</string>
     <string name="omemo_decryption_failed">OMEMO mesajının şifrəsi açılmadı.</string>
-    <string name="install_orbot">Orbot-u quraşdır</string>
-    <string name="start_orbot">Orbot-u işə sal</string>
     <string name="no_market_app_installed">Store tətbiqi quraşdırılmadı.</string>
     <string name="group_chat_will_make_your_jabber_id_public">Bu kanal sizin Jabber adınızı açıq edəcək</string>
     <string name="ebook">elektron kitab</string>
@@ -1036,7 +1026,6 @@
     <string name="outgoing_call_duration">%s · Исходящий вызов · %s</string>
     <string name="outgoing_call_time">%s · Исходящий вызов</string>
     <string name="outgoing_call">Gedən zəng</string>
-    <string name="disable_tor_to_make_call">Zəng etmək üçün Toru deaktiv edin</string>
     <string name="help">Kömək</string>
     <string name="switch_to_conversation">Söhbətə keçin</string>
     <string name="only_one_call_at_a_time">Bir anda yalnız bir zəng edə bilərsiniz.</string>

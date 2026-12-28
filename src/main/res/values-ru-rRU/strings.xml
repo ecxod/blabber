@@ -436,7 +436,6 @@
     <string name="no_update_available">Нет доступных обновлений</string>
     <string name="download_started">Загрузка начата</string>
     <string name="download_failed_invalid_file">Ошибка загрузки: неправильный файл</string>
-    <string name="account_status_tor_unavailable">Сеть Tor недоступна</string>
     <string name="account_status_i2p_unavailable">Сеть I2P недоступна</string>
     <string name="account_status_bind_failure">Неудачная связка</string>
     <string name="account_status_host_unknown">Сервер не отвечает за домен</string>
@@ -468,7 +467,6 @@
     <string name="changelog">Изменения</string>
     <string name="account_settings_hostname">Имя хоста</string>
     <string name="account_settings_port">Порт</string>
-    <string name="hostname_or_onion">Имя хоста или onion-адрес</string>
     <string name="not_a_valid_port">Некорректный номер порта</string>
     <string name="not_valid_hostname">Некорректное имя хоста</string>
     <string name="connected_accounts">%1$d из %2$d аккаунтов подключены</string>
@@ -667,8 +665,6 @@
     <string name="block_entire_domain">Заблокировать весь домен</string>
     <string name="pref_use_auto_rotate_summary">Поворачивать изображения и видео для подгонки к размеру экрана</string>
     <string name="pref_use_auto_rotate">Поворот в полноэкранном режиме</string>
-    <string name="pref_use_tor">Подключиться через Tor</string>
-    <string name="pref_use_tor_summary">Направлять все соединения через сеть Tor.</string>
     <string name="pref_use_i2p">Соединение через I2P</string>
     <string name="pref_use_i2p_summary">Направить все соединения через сеть I2P. Требуется I2P клиент</string>
     <string name="pref_connection_options">Настройки соединения</string>
@@ -679,8 +675,6 @@
     <string name="last_seen_just_away">недавно</string>
     <string name="send_message">Отправить сообщение</string>
     <string name="send_failed_resend">не удалось отправить, пробую снова…</string>
-    <string name="pref_show_connection_options_summary">Показывать имя хоста и порт при создании аккаунта</string>
-    <string name="pref_show_connection_options">Расширенные настройки подключения</string>
     <string name="retry_decryption">Повторить расшифровку</string>
     <string name="session_failure">Ошибка сессии</string>
     <string name="sasl_downgrade">Устаревший механизм SASL</string>
@@ -721,8 +715,6 @@
     <string name="snooze">Скрыть</string>
     <string name="huawei_protected_apps">Защищенные приложения</string>
     <string name="huawei_protected_apps_summary">Чтобы получать уведомления при выключенном экране, Вам необходимо добавить Blabber в список защищенных приложений.</string>
-    <string name="pref_enable_multi_accounts_title">Использовать несколько аккаунтов</string>
-    <string name="pref_enable_multi_accounts_summary">Вы хотите использовать несколько аккаунтов?</string>
     <string name="mtm_accept_cert">Принять неизвестный сертификат?</string>
     <string name="mtm_trust_anchor">Сертификат не подписан авторизованным центром сертификации.</string>
     <string name="mtm_accept_servername">Имя сервера не совпадает. Принять?</string>
@@ -838,8 +830,6 @@
     <string name="pref_screen_security_summary">Запретить Вашим собеседникам делать скриншоты бесед.</string>
     <string name="pref_screen_security">Запретить скриншоты</string>
     <string name="omemo_decryption_failed">Ошибка расшифровки OMEMO-сообщения.</string>
-    <string name="install_orbot">Установить Orbot</string>
-    <string name="start_orbot">Запуск Orbot</string>
     <string name="no_market_app_installed">Приложение market не установлено.</string>
     <string name="group_chat_will_make_your_jabber_id_public">Этот канал будет создан с помощью вашего публичного Jabber ID</string>
     <string name="ebook">электронная книга</string>
@@ -1068,7 +1058,6 @@
     <string name="outgoing_call_duration">%s · исходящий звонок · %s</string>
     <string name="outgoing_call_time">%s ·исходящий звонок</string>
     <string name="outgoing_call">Исходящий звонок</string>
-    <string name="disable_tor_to_make_call">Отключите Tor для совершения звонков</string>
     <string name="no_i2p_calls">Звонки через I2P недоступны</string>
     <string name="help">Помощь</string>
     <string name="switch_to_conversation">Перейти к чату</string>
@@ -1173,7 +1162,6 @@
     <string name="account_registrations_are_not_supported">Регистрация учетной записи не поддерживается</string>
     <string name="no_xmpp_adddress_found">XMPP-адрес не найден</string>
     <string name="account_status_temporary_auth_failure">Временный сбой аутентификации</string>
-    <string name="audio_video_disabled_tor">Звонки отключены при использовании Tor</string>
     <string name="pref_allowmergemessages">Объединить сообщения</string>
     <string name="pref_allowmergemessages_sum">Попробовать объединить сообщения, если они пришли с одного jid</string>
     <string name="show_edit_log">История сообщений</string>
@@ -1204,7 +1192,6 @@
     <string name="btc_address_copied_to_clipboard">BTC-адрес скопирован в буфер обмена</string>
     <string name="choose_camera_app">Выбор приложения камеры</string>
     <string name="pref_choose_camera_summary">Выберите пользовательское приложение камеры</string>
-    <string name="orbot_not_found">Orbot не найден</string>
     <string name="title_undo_swipe_out_group_chat">Отменить удаление группового чата</string>
     <string name="title_undo_swipe_out_channel">Отменить удаление канала</string>
     <string name="title_undo_swipe_out_conversation">Отменить удаление чата</string>

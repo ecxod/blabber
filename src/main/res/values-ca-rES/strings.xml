@@ -432,7 +432,6 @@
     <string name="no_update_available">No hi ha actualizacions disponibles</string>
     <string name="download_started">S\'ha iniciat la descarrèga</string>
     <string name="download_failed_invalid_file">La descàrrega ha fallat: Arxiu no vàlid</string>
-    <string name="account_status_tor_unavailable">Red Tor no disponible</string>
     <string name="account_status_bind_failure">Error de enllaç</string>
     <string name="account_status_host_unknown">El servidor no és responsable del domini</string>
     <string name="server_info_broken">Error</string>
@@ -463,7 +462,6 @@
     <string name="changelog">Modificacions</string>
     <string name="account_settings_hostname">Nom del host</string>
     <string name="account_settings_port">Port</string>
-    <string name="hostname_or_onion">Nom de host o direcció .onion</string>
     <string name="not_a_valid_port"> Aquest no és un número de port vàlid</string>
     <string name="not_valid_hostname">Aquest no és un hostame vàlid</string>
     <string name="connected_accounts">%1$d de %2$d comptes connectats</string>
@@ -646,8 +644,6 @@
     <string name="block_entire_domain">Bloquejar el domini complet</string>
     <string name="pref_use_auto_rotate_summary">Girar imatges i vídeos en pantalla completa per a ajustar-se el tamany de la pantalla</string>
     <string name="pref_use_auto_rotate">Girar multimèdia en pantalla completa</string>
-    <string name="pref_use_tor">Connectar via Tor</string>
-    <string name="pref_use_tor_summary">Totes las connexions se realitzen a través de la xarxa TOR. Requereix Orbot</string>
     <string name="pref_connection_options">Connexió</string>
     <string name="image_low">baix (720p)</string>
     <string name="image_mid">mig (1920p)</string>
@@ -656,8 +652,6 @@
     <string name="last_seen_just_away">recentment</string>
     <string name="send_message">Enviar missatge</string>
     <string name="send_failed_resend">entrega fallida, reenvío…</string>
-    <string name="pref_show_connection_options_summary">Mostrar el hostname i el port quan s\'està creant un compte</string>
-    <string name="pref_show_connection_options">Opcions de connexió</string>
     <string name="retry_decryption">Reintentar desxifrat</string>
     <string name="session_failure">Error de sessió</string>
     <string name="sasl_downgrade">Mecanisme d\'autentificació SASL degradat</string>
@@ -698,8 +692,6 @@
     <string name="snooze">Dormitar</string>
     <string name="huawei_protected_apps">Aplicacions protegides</string>
     <string name="huawei_protected_apps_summary">Per a continuar rebent notificacions, fins i tot quan la pantalla està apagada, has d\'afegir Blabber a la llista d\'aplicacions protegides.</string>
-    <string name="pref_enable_multi_accounts_title">Habil·litar múltiples comptes</string>
-    <string name="pref_enable_multi_accounts_summary"> Vols utilitzar comptes múltiples?</string>
     <string name="mtm_accept_cert">Acceptar certificat desconegut?</string>
     <string name="mtm_trust_anchor">El certificat del servidor no està firmat per a una Autoritat Certificadora coneguda.</string>
     <string name="mtm_accept_servername">Acceptar el nom del servidor que no coincideix?</string>
@@ -815,8 +807,6 @@
     <string name="pref_screen_security_summary">Tractar el contingut com a segur i evitar que apareixin en captures de pantalla.</string>
     <string name="pref_screen_security">Captures de pantalla no permeses</string>
     <string name="omemo_decryption_failed">El desxifrat del missatge OMEMO ha fallat.</string>
-    <string name="install_orbot">Instal·lar Orbot</string>
-    <string name="start_orbot">Arrancar Orbot</string>
     <string name="no_market_app_installed">Aplicació no instal·lada.</string>
     <string name="group_chat_will_make_your_jabber_id_public">Aquest canal publicarà la teva ID de Jabber</string>
     <string name="ebook">e-book (llibre electrònic)</string>
@@ -1043,7 +1033,6 @@
     <string name="outgoing_call_duration">%s · Trucada en curs · %s</string>
     <string name="outgoing_call_time">%s · Trucada en curs</string>
     <string name="outgoing_call">Trucada sortint</string>
-    <string name="disable_tor_to_make_call">Desactivar Tor per a fer trucades</string>
     <string name="help">Ajuda</string>
     <string name="switch_to_conversation">Canviar a la conversa</string>
     <string name="only_one_call_at_a_time">Només pots fer una trucada alhora.</string>
@@ -1145,7 +1134,6 @@
     <string name="account_registrations_are_not_supported">No s\'admet el registre de comptes</string>
     <string name="no_xmpp_adddress_found">No s\'ha trobat cap direcció XMPP</string>
     <string name="account_status_temporary_auth_failure">Fallada temporal d\'autenticació</string>
-    <string name="audio_video_disabled_tor">Les trucades estan deshabilitades quan s\'usa Tor</string>
     <string name="pref_allowmergemessages">Fusionar missatges</string>
     <string name="pref_allowmergemessages_sum">Intentar fusionar els missatges si provenen del mateix jid</string>
     <string name="show_edit_log">Historial de missatges</string>
@@ -1176,7 +1164,6 @@
     <string name="btc_address_copied_to_clipboard">Direcció de Bitcoin copiada al porta-retalls</string>
     <string name="choose_camera_app">Tria l\'aplicació de cambra</string>
     <string name="pref_choose_camera_summary">Triar una aplicació de cambra personalitzada</string>
-    <string name="orbot_not_found">Orbot no trobat</string>
     <string name="title_undo_swipe_out_group_chat">Desfer l\'eliminació del xat de grup</string>
     <string name="title_undo_swipe_out_channel">Desfer l\'eliminació del canal</string>
     <string name="title_undo_swipe_out_conversation">Desfer l\'eliminació del xat</string>

@@ -427,7 +427,6 @@
     <string name="no_update_available">Nessun aggiornamento disponibile</string>
     <string name="download_started">Scaricamento iniziato</string>
     <string name="download_failed_invalid_file">Scaricamento fallito: file non valido</string>
-    <string name="account_status_tor_unavailable">Rete Tor non disponibile</string>
     <string name="account_status_bind_failure">Bind fallito</string>
     <string name="account_status_host_unknown">Server non responsabile per il dominio</string>
     <string name="server_info_broken">Rotto</string>
@@ -458,7 +457,6 @@
     <string name="changelog">Cambiamenti</string>
     <string name="account_settings_hostname">Nome host</string>
     <string name="account_settings_port">Porta</string>
-    <string name="hostname_or_onion">Nome host o indirizzo .onion</string>
     <string name="not_a_valid_port">Questo non è un numero di porta valido</string>
     <string name="not_valid_hostname">Questo non è un nome host valido</string>
     <string name="connected_accounts">%1$d su %2$d account connessi</string>
@@ -641,8 +639,6 @@
     <string name="block_entire_domain">Blocca intero dominio</string>
     <string name="pref_use_auto_rotate_summary">Ruota immagini e video a schermo intero per adattarsi alle dimensioni dello schermo</string>
     <string name="pref_use_auto_rotate">Ruota media a schermo intero</string>
-    <string name="pref_use_tor">Connettiti via Tor</string>
-    <string name="pref_use_tor_summary">Indirizza tutte le connessioni attraverso la rete Tor. Richiede Orbot</string>
     <string name="pref_connection_options">Connessione</string>
     <string name="image_low">Bassa (720p)</string>
     <string name="image_mid">Media (1920p)</string>
@@ -651,8 +647,6 @@
     <string name="last_seen_just_away">recentemente</string>
     <string name="send_message">Invia messaggio</string>
     <string name="send_failed_resend">invio fallito, reinvio…</string>
-    <string name="pref_show_connection_options_summary">Mostra nome host e impostazioni della porta quando configuri un account</string>
-    <string name="pref_show_connection_options">Impostazioni estese di connessione</string>
     <string name="retry_decryption">Ritenta decifrazione</string>
     <string name="session_failure">Sessione fallita</string>
     <string name="sasl_downgrade">Meccanismo SASL degradato</string>
@@ -693,8 +687,6 @@
     <string name="snooze">Posponi</string>
     <string name="huawei_protected_apps">App Protette</string>
     <string name="huawei_protected_apps_summary">Per continuare a ricevere notifiche, anche quando lo schermo è spento, è necessario inserire Blabber alla lista delle app protette.</string>
-    <string name="pref_enable_multi_accounts_title">Abilita account multipli</string>
-    <string name="pref_enable_multi_accounts_summary">Vuoi utilizzare account multipli?</string>
     <string name="mtm_accept_cert">Accettare Certificato Sconosciuto?</string>
     <string name="mtm_trust_anchor">Il certificato del server non è firmato da un\'Autorità di Certificazione conosciuta.</string>
     <string name="mtm_accept_servername">Accettare nome server non corrispondente?</string>
@@ -810,8 +802,6 @@
     <string name="pref_screen_security_summary">Considera il contenuto come sicuro ed evita che appaia nei salvataggi di schermate.</string>
     <string name="pref_screen_security">Vieta salvataggi di schermate</string>
     <string name="omemo_decryption_failed">Decriptazione del messaggio OMEMO fallita.</string>
-    <string name="install_orbot">Installa Orbot</string>
-    <string name="start_orbot">Avvia Orbot</string>
     <string name="no_market_app_installed">Non ci sono app store installati.</string>
     <string name="group_chat_will_make_your_jabber_id_public">Questo canale renderà il tuo ID Jabber pubblico</string>
     <string name="ebook">e-book</string>
@@ -1038,7 +1028,6 @@
     <string name="outgoing_call_duration">%s · Chiamata in uscita · %s</string>
     <string name="outgoing_call_time">%s · Chiamata in uscita</string>
     <string name="outgoing_call">Chiamata in uscita</string>
-    <string name="disable_tor_to_make_call">Disabilita Tor per effettuare chiamate</string>
     <string name="help">Aiuto</string>
     <string name="switch_to_conversation">Vai alla conversazione</string>
     <string name="only_one_call_at_a_time">È possibile effettuare una sola chiamata alla volta.</string>
@@ -1169,5 +1158,4 @@
     <string name="btc_address_copied_to_clipboard">Indirizzo Bitcoin copiato negli appunti</string>
     <string name="choose_camera_app">Scegli app fotocamera</string>
     <string name="pref_choose_camera_summary">Scegli una app di fotocamera personalizzata</string>
-    <string name="orbot_not_found">Orbot non trovato</string>
 </resources>

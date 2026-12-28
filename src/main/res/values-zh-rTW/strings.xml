@@ -405,7 +405,6 @@
     <string name="update">更新</string>
     <string name="no_update_available">已经是最新版本</string>
     <string name="download_started">下载已开始</string>
-    <string name="account_status_tor_unavailable">Tor网络不可用</string>
     <string name="account_status_bind_failure">绑定失败</string>
     <string name="account_status_host_unknown">服务器不负责域名</string>
     <string name="server_info_broken">失败</string>
@@ -588,8 +587,6 @@
     <string name="block_entire_domain">封禁整个域名</string>
     <string name="pref_use_auto_rotate_summary">全屏旋转图像和视频以适应屏幕大小</string>
     <string name="pref_use_auto_rotate">全屏时旋转图像和视频</string>
-    <string name="pref_use_tor">通过Tor连接</string>
-    <string name="pref_use_tor_summary">通过Tor网络隧道连接所有连接。</string>
     <string name="pref_connection_options">连接选项</string>
     <string name="image_low">低（720p）</string>
     <string name="image_mid">中（1920p）</string>
@@ -598,8 +595,6 @@
     <string name="last_seen_just_away">最近</string>
     <string name="send_message">发送消息</string>
     <string name="send_failed_resend">传送失败，重新发送…</string>
-    <string name="pref_show_connection_options_summary">设置帐户时显示主机名和端口设置</string>
-    <string name="pref_show_connection_options">其他连接设置</string>
     <string name="retry_decryption">重试解密</string>
     <string name="session_failure">对话失败</string>
     <string name="sasl_downgrade">降级SASL机制</string>
@@ -638,8 +633,6 @@
     <string name="no_write_access_in_public_muc">您没有参与此群聊，所以现在不能发消息。\n请点<b>确定</b>，进入群聊详情，然后长按任何一个管理员的名称，发送一条私信请求许可。</string>
     <string name="snooze">稍后再响</string>
     <string name="huawei_protected_apps">受保护的应用</string>
-    <string name="pref_enable_multi_accounts_title">启用多个帐户</string>
-    <string name="pref_enable_multi_accounts_summary">您想使用多个帐户吗？</string>
     <string name="mtm_accept_cert">接受未知证书？</string>
     <string name="mtm_trust_anchor">服务器证书不是由已知的证书颁发机构签名</string>
     <string name="mtm_accept_servername">接受不匹配的服务器名称？</string>
@@ -746,8 +739,6 @@
     <string name="pref_screen_security_summary">将内容视为保密并防止其出现在屏幕截图中。</string>
     <string name="pref_screen_security">禁止截图</string>
     <string name="omemo_decryption_failed">无法解密OMEMO消息。</string>
-    <string name="install_orbot">安装Orbot</string>
-    <string name="start_orbot">启动Orbot</string>
     <string name="no_market_app_installed">没有安装应用商店。</string>
     <string name="group_chat_will_make_your_jabber_id_public">此群聊会将您的Jabber用户名公开</string>
     <string name="ebook">电子书</string>

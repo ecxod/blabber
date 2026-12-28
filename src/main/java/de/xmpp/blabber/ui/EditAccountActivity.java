@@ -74,7 +74,6 @@ import de.xmpp.blabber.utils.EasyOnboardingInvite;
 import de.xmpp.blabber.utils.MenuDoubleTabUtil;
 import de.xmpp.blabber.utils.Resolver;
 import de.xmpp.blabber.utils.SignupUtils;
-import de.xmpp.blabber.utils.TorServiceUtils;
 import de.xmpp.blabber.utils.UIHelper;
 import de.xmpp.blabber.utils.XmppUri;
 import de.xmpp.blabber.xml.Element;
@@ -96,7 +95,6 @@ public class EditAccountActivity extends OmemoActivity implements OnAccountUpdat
 
     private static final int REQUEST_DATA_SAVER = 0xf244;
     private static final int REQUEST_CHANGE_STATUS = 0xee11;
-    private static final int REQUEST_ORBOT = 0xff22;
     private static final int REQUEST_IMPORT_BACKUP = 0x63fb;
     private AlertDialog mCaptchaDialog = null;
     private final AtomicBoolean mPendingReconnect = new AtomicBoolean(false);
@@ -106,7 +104,6 @@ public class EditAccountActivity extends OmemoActivity implements OnAccountUpdat
     private boolean mExisting = false;
     private Boolean mForceRegister = null;
     private boolean mUsernameMode = Config.DOMAIN_LOCK != null;
-    private boolean mShowOptions = false;
     private boolean useOwnProvider = false;
     private boolean register = false;
     private boolean appendRegistrationDomain = false;
@@ -143,16 +140,7 @@ public class EditAccountActivity extends OmemoActivity implements OnAccountUpdat
             }
 
             XmppConnection connection = mAccount == null ? null : mAccount.getXmppConnection();
-            final boolean startOrbot = mAccount != null && mAccount.getStatus() == Account.State.TOR_NOT_AVAILABLE;
             final boolean startI2P = mAccount != null && mAccount.getStatus() == Account.State.I2P_NOT_AVAILABLE;
-            if (startOrbot) {
-                if (TorServiceUtils.isOrbotInstalled(EditAccountActivity.this)) {
-                    TorServiceUtils.startOrbot(EditAccountActivity.this, REQUEST_ORBOT);
-                } else {
-                    TorServiceUtils.downloadOrbot(EditAccountActivity.this, REQUEST_ORBOT);
-                }
-                return;
-            }
 
             if (startI2P) {
                 return; // just exit
@@ -213,35 +201,28 @@ public class EditAccountActivity extends OmemoActivity implements OnAccountUpdat
                 removeErrorsOnAllBut(binding.accountJidLayout);
                 return;
             }
-            final String hostname;
-            int numericPort = 5222;
-            if (mShowOptions) {
-                hostname = CharMatcher.whitespace().removeFrom(binding.hostname.getText());
-                final String port = CharMatcher.whitespace().removeFrom(binding.port.getText());
-                if (Resolver.invalidHostname(hostname)) {
-                    binding.hostnameLayout.setError(getString(R.string.not_valid_hostname));
-                    binding.hostname.requestFocus();
-                    removeErrorsOnAllBut(binding.hostnameLayout);
+            int numericPort;
+            final String hostname = CharMatcher.whitespace().removeFrom(binding.hostname.getText());
+            final String port = CharMatcher.whitespace().removeFrom(binding.port.getText());
+            if (Resolver.invalidHostname(hostname)) {
+                binding.hostnameLayout.setError(getString(R.string.not_valid_hostname));
+                binding.hostname.requestFocus();
+                removeErrorsOnAllBut(binding.hostnameLayout);
+                return;
+            }
+            try {
+                numericPort = Integer.parseInt(port);
+                if (numericPort < 1 || numericPort > 65535) {
+                    binding.portLayout.setError(getString(R.string.not_a_valid_port));
+                    removeErrorsOnAllBut(binding.portLayout);
+                    binding.port.requestFocus();
                     return;
                 }
-                if (!hostname.isEmpty()) {
-                    try {
-                        numericPort = Integer.parseInt(port);
-                        if (numericPort < 0 || numericPort > 65535) {
-                            binding.portLayout.setError(getString(R.string.not_a_valid_port));
-                            removeErrorsOnAllBut(binding.portLayout);
-                            binding.port.requestFocus();
-                            return;
-                        }
-                    } catch (NumberFormatException e) {
-                        binding.portLayout.setError(getString(R.string.not_a_valid_port));
-                        removeErrorsOnAllBut(binding.portLayout);
-                        binding.port.requestFocus();
-                        return;
-                    }
-                }
-            } else {
-                hostname = null;
+            } catch (NumberFormatException e) {
+                binding.portLayout.setError(getString(R.string.not_a_valid_port));
+                removeErrorsOnAllBut(binding.portLayout);
+                binding.port.requestFocus();
+                return;
             }
 
             if (jid.getLocal() == null) {
@@ -292,9 +273,6 @@ public class EditAccountActivity extends OmemoActivity implements OnAccountUpdat
             }
             binding.hostnameLayout.setError(null);
             binding.portLayout.setError(null);
-            if (mAccount.isOnion()) {
-                ToastCompat.makeText(EditAccountActivity.this, R.string.audio_video_disabled_tor, ToastCompat.LENGTH_LONG).show();
-            }
             if (mAccount.isEnabled()
                     && !registerNewAccount
                     && !mInitMode) {
@@ -314,7 +292,6 @@ public class EditAccountActivity extends OmemoActivity implements OnAccountUpdat
     private String mSavedInstanceAccount;
     private boolean mSavedInstanceInit = false;
     private XmppUri pendingUri = null;
-    private boolean mUseTor;
     private boolean mUseI2P;
     private ActivityEditAccountBinding binding;
 
@@ -489,7 +466,7 @@ public class EditAccountActivity extends OmemoActivity implements OnAccountUpdat
                         ? R.string.account_settings_example_xmpp_de
                         : R.string.account_settings_example_jabber_id;
                 if (view.getId() == R.id.hostname) {
-                    resId = mUseTor ? R.string.hostname_or_onion : R.string.hostname_example;
+                    resId = R.string.hostname_example;
                 }
                 if (view.getId() == R.id.port) {
                     resId = R.string.port_example;
@@ -602,12 +579,6 @@ public class EditAccountActivity extends OmemoActivity implements OnAccountUpdat
         } else if (mAccount != null && mAccount.getStatus() == Account.State.DISABLED && !mInitMode) {
             this.binding.saveButton.setEnabled(true);
             this.binding.saveButton.setText(R.string.enable);
-        } else if (torNeedsInstall(mAccount)) {
-            this.binding.saveButton.setEnabled(true);
-            this.binding.saveButton.setText(R.string.install_orbot);
-        } else if (torNeedsStart(mAccount)) {
-            this.binding.saveButton.setEnabled(true);
-            this.binding.saveButton.setText(R.string.start_orbot);
         } else {
             this.binding.saveButton.setEnabled(true);
             if (!mInitMode) {
@@ -643,13 +614,7 @@ public class EditAccountActivity extends OmemoActivity implements OnAccountUpdat
         }
     }
 
-    private boolean torNeedsInstall(final Account account) {
-        return account != null && account.getStatus() == Account.State.TOR_NOT_AVAILABLE && !TorServiceUtils.isOrbotInstalled(this);
-    }
 
-    private boolean torNeedsStart(final Account account) {
-        return account != null && account.getStatus() == Account.State.TOR_NOT_AVAILABLE;
-    }
 
     protected boolean accountInfoEdited() {
         if (this.mAccount == null) {
@@ -847,10 +812,8 @@ public class EditAccountActivity extends OmemoActivity implements OnAccountUpdat
             }
         }
         SharedPreferences preferences = getPreferences();
-        mUseTor = QuickConversationsService.isConversations() && preferences.getBoolean("use_tor", getResources().getBoolean(R.bool.use_tor));
         mUseI2P = QuickConversationsService.isConversations() && preferences.getBoolean("use_i2p", getResources().getBoolean(R.bool.use_i2p));
-        this.mShowOptions = mUseTor || mUseI2P || (QuickConversationsService.isConversations() && preferences.getBoolean("show_connection_options", getResources().getBoolean(R.bool.show_connection_options)));
-        this.binding.namePort.setVisibility(mShowOptions ? View.VISIBLE : View.GONE);
+        this.binding.namePort.setVisibility(View.VISIBLE);
         updateRegistrationUi();
     }
 
@@ -1213,7 +1176,7 @@ public class EditAccountActivity extends OmemoActivity implements OnAccountUpdat
             }
             this.binding.port.setText("");
             this.binding.port.getEditableText().append(String.valueOf(this.mAccount.getPort()));
-            this.binding.namePort.setVisibility(mShowOptions ? View.VISIBLE : View.GONE);
+            this.binding.namePort.setVisibility(View.VISIBLE);
 
         }
 
@@ -1391,8 +1354,7 @@ public class EditAccountActivity extends OmemoActivity implements OnAccountUpdat
             if (this.mAccount.errorStatus()) {
                 if (this.mAccount.getStatus() == Account.State.UNAUTHORIZED || this.mAccount.getStatus() == Account.State.DOWNGRADE_ATTACK) {
                     errorLayout = this.binding.accountPasswordLayout;
-                } else if (mShowOptions
-                        && this.mAccount.getStatus() == Account.State.SERVER_NOT_FOUND
+                } else if (this.mAccount.getStatus() == Account.State.SERVER_NOT_FOUND
                         && this.binding.hostname.getText().length() > 0) {
                     errorLayout = this.binding.hostnameLayout;
                 } else {

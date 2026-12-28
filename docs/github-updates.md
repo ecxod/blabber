@@ -21,7 +21,7 @@ content URI and performs Android's own installation/signature checks. There is
 no install-without-confirmation flag or signature-error override.
 
 Store builds omit the APK-install permission and retain Play update delivery.
-When Tor or I2P is configured, release checks use the configured proxy and APK
+When I2P is configured, release checks use the configured proxy and APK
 download opens in the browser instead of starting a direct DownloadManager job.
 
 ## Publishing from obsi

@@ -364,7 +364,6 @@
     <string name="update">memperbarui</string>
     <string name="no_update_available">Tidak ada pembaruan yang tersedia</string>
     <string name="download_started">Unduhan dimulai</string>
-    <string name="account_status_tor_unavailable">Jaringan Tor tidak tersedia</string>
     <string name="account_status_host_unknown">Server tidak bertanggung jawab atas domain</string>
     <string name="server_info_broken">Rusak</string>
     <string name="pref_dnd_on_silent_mode">\"Jangan diganggu\" dalam mode diam</string>
@@ -504,8 +503,6 @@
     <string name="block_entire_domain">Blokir seluruh wewenang</string>
     <string name="pref_use_auto_rotate_summary">Putar gambar dan video di layar penuh agar sesuai dengan ukuran</string>
     <string name="pref_use_auto_rotate">Putar media dalam layar penuh</string>
-    <string name="pref_use_tor">Terhubung melalui Tor</string>
-    <string name="pref_use_tor_summary">Menghubungkan semua koneksi melalui jaringan Tor.</string>
     <string name="pref_connection_options">Pilihan koneksi</string>
     <string name="image_low">rendah (720p)</string>
     <string name="image_mid">tengah (1920p)</string>
@@ -513,8 +510,6 @@
     <string name="last_seen_just_away">baru saja</string>
     <string name="send_message">Mengirim pesan</string>
     <string name="send_failed_resend">pengiriman gagal, kirim ulang…</string>
-    <string name="pref_show_connection_options_summary">Tampilkan pengaturan nama perangkat dan alamat jaringan saat membuat akun</string>
-    <string name="pref_show_connection_options">Pengaturan koneksi yang diperluas</string>
     <string name="retry_decryption">Deskripsi kembali</string>
     <string name="session_failure">Kegagalan sesi</string>
     <string name="sasl_downgrade">Menurunkan mekanisme SASL</string>

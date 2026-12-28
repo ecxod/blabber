@@ -434,7 +434,6 @@
     <string name="no_update_available">No hay actualizaciones disponibles</string>
     <string name="download_started">Se ha iniciado la descarga</string>
     <string name="download_failed_invalid_file">La descarga ha fallado: fichero no válido</string>
-    <string name="account_status_tor_unavailable">Red Tor no disponible</string>
     <string name="account_status_bind_failure">Fallo de enlace</string>
     <string name="account_status_host_unknown">El servidor no es responsable del dominio</string>
     <string name="server_info_broken">Error</string>
@@ -465,7 +464,6 @@
     <string name="changelog">Modificaciones</string>
     <string name="account_settings_hostname">Nombre del host</string>
     <string name="account_settings_port">Puerto</string>
-    <string name="hostname_or_onion">Nombre de host o dirección .onion</string>
     <string name="not_a_valid_port">Éste no es un número de puerto válido</string>
     <string name="not_valid_hostname">Éste no es un hostame válido</string>
     <string name="connected_accounts">%1$d de %2$d cuentas conectadas</string>
@@ -649,8 +647,6 @@
     <string name="block_entire_domain">Bloquear el dominio completo</string>
     <string name="pref_use_auto_rotate_summary">Girar imágenes y videos en pantalla completa para ajustarse al tamaño de la pantalla</string>
     <string name="pref_use_auto_rotate">Girar multimedia en pantalla completa</string>
-    <string name="pref_use_tor">Conectar via Tor</string>
-    <string name="pref_use_tor_summary">Todas las conexiones se realizan a través de la red TOR. Requiere Orbot</string>
     <string name="pref_connection_options">Conexión</string>
     <string name="image_low">baja (720p)</string>
     <string name="image_mid">medio (1920p)</string>
@@ -659,8 +655,6 @@
     <string name="last_seen_just_away">recientemente</string>
     <string name="send_message">Enviar mensaje</string>
     <string name="send_failed_resend">entrega fallida, reenvío…</string>
-    <string name="pref_show_connection_options_summary">Mostrar el hostname y el puerto cuando se está creando una cuenta</string>
-    <string name="pref_show_connection_options">Opciones de conexión</string>
     <string name="retry_decryption">Reintentar descifrado</string>
     <string name="session_failure">Fallo de sesión</string>
     <string name="sasl_downgrade">Mecanismo de autentificación SASL degradado</string>
@@ -701,8 +695,6 @@
     <string name="snooze">Dormitar</string>
     <string name="huawei_protected_apps">Aplicaciones protegidas</string>
     <string name="huawei_protected_apps_summary">Para recibir notificaciones incluso cuando la pantalla está apagada, necesitas añadir Blabber a la lista de aplicaciones protegidas.</string>
-    <string name="pref_enable_multi_accounts_title">Habilitar múltiples cuentas</string>
-    <string name="pref_enable_multi_accounts_summary">¿Quieres usar cuentas múltiples?</string>
     <string name="mtm_accept_cert">¿Aceptar certificado desconocido?</string>
     <string name="mtm_trust_anchor">El certificado del servidor no está firmado por una Autoridad Certificadora conocida.</string>
     <string name="mtm_accept_servername">¿Aceptar el nombre del servidor que no coincide?</string>
@@ -818,8 +810,6 @@
     <string name="pref_screen_security_summary">Tratar el contenido como seguro y evitar que aparezca en capturas de pantalla.</string>
     <string name="pref_screen_security">Capturas de pantalla no permitidas</string>
     <string name="omemo_decryption_failed">El descifrado del mensaje OMEMO ha fallado.</string>
-    <string name="install_orbot">Instalar Orbot</string>
-    <string name="start_orbot">Arrancar Orbot</string>
     <string name="no_market_app_installed">Aplicación no instalada.</string>
     <string name="group_chat_will_make_your_jabber_id_public">Este canal publicará tu ID de Jabber</string>
     <string name="ebook">e-book (libro electrónico)</string>
@@ -1046,7 +1036,6 @@
     <string name="outgoing_call_duration">%s · Llamada en curso · %s</string>
     <string name="outgoing_call_time">%s · Llamada en curso</string>
     <string name="outgoing_call">Llamada en curso</string>
-    <string name="disable_tor_to_make_call">Deshabilita Tor para hacer llamadas</string>
     <string name="help">Ayuda</string>
     <string name="switch_to_conversation">Cambiar a conversación</string>
     <string name="only_one_call_at_a_time">Solo puedes estar en una llamada a la vez.</string>
@@ -1148,7 +1137,6 @@
     <string name="account_registrations_are_not_supported">El registro de cuentas no está soportado</string>
     <string name="no_xmpp_adddress_found">Dirección XMPP no encontrada</string>
     <string name="account_status_temporary_auth_failure">Fallo temporal de autenticación</string>
-    <string name="audio_video_disabled_tor">Las llamadas están deshabilitadas cuando se usa Tor</string>
     <string name="pref_allowmergemessages">Fusionar mensajes</string>
     <string name="pref_allowmergemessages_sum">Intentar fusionar mensajes si vienen del mismo jid</string>
     <string name="show_edit_log">Historial de mensajes</string>
@@ -1179,7 +1167,6 @@
     <string name="btc_address_copied_to_clipboard">Dirección de Bitcoin copiada al portapapeles</string>
     <string name="choose_camera_app">Seleccionar aplicación de cámara</string>
     <string name="pref_choose_camera_summary">Elegir una aplicación de cámara personalizada</string>
-    <string name="orbot_not_found">Orbot no encontrado</string>
     <string name="title_undo_swipe_out_group_chat">Deshacer eliminar grupo</string>
     <string name="title_undo_swipe_out_channel">Deshacer eliminar canal</string>
     <string name="title_undo_swipe_out_conversation">Deshacer eliminar conversación</string>

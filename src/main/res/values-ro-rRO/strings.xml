@@ -431,7 +431,6 @@
     <string name="no_update_available">Nici o actualizare disponibilă</string>
     <string name="download_started">Descărcarea a început</string>
     <string name="download_failed_invalid_file">Descărcarea a eșuat: Fișier invalid</string>
-    <string name="account_status_tor_unavailable">Rețeaua Tor nu este disponibilă</string>
     <string name="account_status_bind_failure">Eroare de conexiune</string>
     <string name="account_status_host_unknown">Gazdă fără domeniu</string>
     <string name="server_info_broken">Deteriorat</string>
@@ -462,7 +461,6 @@
     <string name="changelog">Istoric schimbări</string>
     <string name="account_settings_hostname">Nume gazdă</string>
     <string name="account_settings_port">Port</string>
-    <string name="hostname_or_onion">Numele de gazdă sau adresa .onion</string>
     <string name="not_a_valid_port">Acesta nu este un numar de port valabil</string>
     <string name="not_valid_hostname">Acesta nu este un nume de gazdă valabil</string>
     <string name="connected_accounts">%1$d din %2$d conturi conectate</string>
@@ -653,8 +651,6 @@
     <string name="block_entire_domain">Blocare tot domeniu</string>
     <string name="pref_use_auto_rotate_summary">Rotiți imaginile și clipurile video în ecran complet pentru a se adapta la dimensiunea ecranului</string>
     <string name="pref_use_auto_rotate">Rotiți mediile în ecran complet</string>
-    <string name="pref_use_tor">Conectare prin Tor</string>
-    <string name="pref_use_tor_summary">Trimite toate conexiunile prin rețeaua Tor. Necesită aplicația Orbot</string>
     <string name="pref_connection_options">Opțiuni conexiune</string>
     <string name="image_low">Mică (720p)</string>
     <string name="image_mid">Medie (1920p)</string>
@@ -663,8 +659,6 @@
     <string name="last_seen_just_away">recent</string>
     <string name="send_message">Trimite mesaj</string>
     <string name="send_failed_resend">livrare eșuată, retrimitere…</string>
-    <string name="pref_show_connection_options_summary">Arată opțiunea de setare a numelui de gazdă și a portului, atunci când se configurează un cont</string>
-    <string name="pref_show_connection_options">Opțiuni avansate conexiune</string>
     <string name="retry_decryption">Reîncearcă decriptarea</string>
     <string name="session_failure">Sesiune eșuată</string>
     <string name="sasl_downgrade">Mecanism SASL degradat</string>
@@ -705,8 +699,6 @@
     <string name="snooze">Amânare</string>
     <string name="huawei_protected_apps">Aplicații protejate</string>
     <string name="huawei_protected_apps_summary">Pentru a continua să primiți notificări, chiar și atunci când ecranul este oprit, trebuie să adăugați Blabber la lista de aplicații protejate.</string>
-    <string name="pref_enable_multi_accounts_title">Activează conturi multiple</string>
-    <string name="pref_enable_multi_accounts_summary">Doriți să folosiți conturi multiple?</string>
     <string name="mtm_accept_cert">Acceptați certificatul necunoscut?</string>
     <string name="mtm_trust_anchor">Certificatul serverului nu este semnat de o autoritate de certificare (CA) cunoscută.</string>
     <string name="mtm_accept_servername">Acceptați numele serverului ce nu corespunde?</string>
@@ -822,8 +814,6 @@
     <string name="pref_screen_security_summary">Tratați conținutul ca fiind securizat și împiedicați-l să apară în capturi de ecran.</string>
     <string name="pref_screen_security">Capturi de ecran Forbid</string>
     <string name="omemo_decryption_failed">Nu s-a reușit decriptarea mesajului OMEMO.</string>
-    <string name="install_orbot">Instalare Orbot</string>
-    <string name="start_orbot">Pornire Orbot</string>
     <string name="no_market_app_installed">Nici un magazin de aplicații instalat.</string>
     <string name="group_chat_will_make_your_jabber_id_public">Acest canal vă face publică adresa XMPP</string>
     <string name="ebook">carte electronică</string>
@@ -1051,7 +1041,6 @@
     <string name="outgoing_call_duration">%s · Apel de ieșire · %s</string>
     <string name="outgoing_call_time">%s · Apel de ieșire</string>
     <string name="outgoing_call">Apel de ieșire</string>
-    <string name="disable_tor_to_make_call">Dezactivați Tor pentru a efectua apeluri</string>
     <string name="help">Ajutor</string>
     <string name="switch_to_conversation">Treceți la conversație</string>
     <string name="only_one_call_at_a_time">Puteți avea doar un singur apel la un moment dat.</string>
@@ -1184,5 +1173,4 @@
     <string name="btc_address_copied_to_clipboard">Adresa Bitcoin copiată în clipboard</string>
     <string name="choose_camera_app">Alegeți camera foto</string>
     <string name="pref_choose_camera_summary">Alegeți o cameră personalizată</string>
-    <string name="orbot_not_found">Orbot nu a fost găsit</string>
 </resources>

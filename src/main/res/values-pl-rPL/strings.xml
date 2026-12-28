@@ -423,7 +423,6 @@ Nie spowoduje to usunięcia kopii wiadomości przechowywanych na innych urządze
     <string name="update">aktualizacja</string>
     <string name="no_update_available">Brak dostępnych aktualizacji</string>
     <string name="download_started">Rozpoczęto pobieranie</string>
-    <string name="account_status_tor_unavailable">Sieć TOR jest niedostepna</string>
     <string name="account_status_bind_failure">Błąd połączenia (zasób)</string>
     <string name="account_status_host_unknown">Serwer nie odpowiada domenie</string>
     <string name="server_info_broken">Zepsute</string>
@@ -452,7 +451,6 @@ Nie spowoduje to usunięcia kopii wiadomości przechowywanych na innych urządze
     <string name="changelog">Zmiany</string>
     <string name="account_settings_hostname">Nazwa hosta</string>
     <string name="account_settings_port">Port</string>
-    <string name="hostname_or_onion">Adres hosta lub adres .onion</string>
     <string name="not_a_valid_port">To nie jest prawidłowy numer portu</string>
     <string name="not_valid_hostname">To nie jest prawidłowa nazwa hosta</string>
     <string name="connected_accounts">%1$d z %2$d kont połączonych</string>
@@ -638,8 +636,6 @@ Nie spowoduje to usunięcia kopii wiadomości przechowywanych na innych urządze
     <string name="block_entire_domain">Zablokuj całą domenę</string>
     <string name="pref_use_auto_rotate_summary">Obracaj zdjęcia i filmy na pełnym ekranie, aby dopasować rozmiar ekranu</string>
     <string name="pref_use_auto_rotate">Obróć media w trybie pełnoekranowym</string>
-    <string name="pref_use_tor">Połącz przez sieć TOR</string>
-    <string name="pref_use_tor_summary">Tuneluj wszystkie połączenia przez sieć TOR. Wymaga zainstalowania aplikacji \"Orbot\"</string>
     <string name="pref_connection_options">Połączenie</string>
     <string name="image_low">Niska (720p)</string>
     <string name="image_mid">Średnia (1920p)</string>
@@ -648,8 +644,6 @@ Nie spowoduje to usunięcia kopii wiadomości przechowywanych na innych urządze
     <string name="last_seen_just_away">ostatnio</string>
     <string name="send_message">Wyślij wiadomość</string>
     <string name="send_failed_resend">dostarczenie nie powiodło się, ponowne wysyłanie…</string>
-    <string name="pref_show_connection_options_summary">Pokaż nazwę hosta i ustawienia portu przy dodawaniu konta</string>
-    <string name="pref_show_connection_options">Rozszerzone ustawienia połączenia</string>
     <string name="retry_decryption">Ponownie spróbuj odszyfrować</string>
     <string name="session_failure">Błąd sesji</string>
     <string name="sasl_downgrade">Starszy mechanizm SASL</string>
@@ -690,8 +684,6 @@ Nie spowoduje to usunięcia kopii wiadomości przechowywanych na innych urządze
     <string name="snooze">Drzemka</string>
     <string name="huawei_protected_apps">Chronione aplikacje</string>
     <string name="huawei_protected_apps_summary">Aby otrzymywać powiadomienia, nawet jeśli ekran jest wyłączony, musisz dodać Pix-Art Messenger do listy chronionych aplikacji.</string>
-    <string name="pref_enable_multi_accounts_title">Włącz obsługę wielu kont</string>
-    <string name="pref_enable_multi_accounts_summary">Zaznacz tę opcję jeżeli chcesz używać wielu kont</string>
     <string name="mtm_accept_cert">Zaakceptować nieznany certyfikat?</string>
     <string name="mtm_trust_anchor">Certyfikat serwera nie został podpisany przez zaufane Centrum Certyfikacji.</string>
     <string name="mtm_accept_servername">Zaakceptować niepasującą nazwę serwera?</string>
@@ -805,8 +797,6 @@ Nie spowoduje to usunięcia kopii wiadomości przechowywanych na innych urządze
     <string name="pref_screen_security_summary">Potraktuj zawartość wiadomości jako wrażliwą i nie pokazuj jej na screenshotach (zrzutach ekranu).</string>
     <string name="pref_screen_security">Zabroń wykonywania screenshotów (zrzutów ekranu)</string>
     <string name="omemo_decryption_failed">Nie udało się odszyfrować wiadomości OMEMO.</string>
-    <string name="install_orbot">Zainstaluj Orbot</string>
-    <string name="start_orbot">Uruchom Orbot</string>
     <string name="no_market_app_installed">Brak aplikacji sklepu na urządzeniu.</string>
     <string name="group_chat_will_make_your_jabber_id_public">Ten kanał upubliczni Twój Jabber ID</string>
     <string name="ebook">e-book</string>
@@ -1028,7 +1018,6 @@ Nie spowoduje to usunięcia kopii wiadomości przechowywanych na innych urządze
     <string name="outgoing_call_duration">%s · Połączenie wychodzące · %s</string>
     <string name="outgoing_call_time">%s · Połączenie wychodzące</string>
     <string name="outgoing_call">Połączenie wychodzące</string>
-    <string name="disable_tor_to_make_call">Wyłącz sieć Tor aby wykonywać połączenia</string>
     <string name="help">Pomoc</string>
     <string name="switch_to_conversation">Przejdź do konwersacji</string>
     <string name="only_one_call_at_a_time">Możesz prowadzić tylko jedno połączenie jednocześnie.</string>

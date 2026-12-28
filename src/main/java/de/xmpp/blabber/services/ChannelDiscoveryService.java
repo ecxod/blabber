@@ -51,8 +51,8 @@ public class ChannelDiscoveryService {
 
     void initializeMuclumbusService() {
         final OkHttpClient.Builder builder = new OkHttpClient.Builder();
-        if (service.useTorToConnect() || service.useI2PToConnect()) {
-            builder.proxy(HttpConnectionManager.getProxy(service.useI2PToConnect()));
+        if (service.useI2PToConnect()) {
+            builder.proxy(HttpConnectionManager.getProxy());
         }
         Retrofit retrofit = new Retrofit.Builder()
                 .client(builder.build())

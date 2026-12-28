@@ -271,9 +271,13 @@ public class Account extends AbstractEntity implements AvatarService.Avatarable 
         this.hostname = hostname;
     }
 
-    public boolean isOnion() {
-        final String server = getServer();
-        return server != null && server.endsWith(".onion");
+
+    public boolean hasConnectionOverride() {
+        return !getHostname().isEmpty() || getPort() != 5222;
+    }
+
+    public String getConnectionHostname() {
+        return getHostname().isEmpty() ? getServer() : getHostname();
     }
 
     public boolean isI2P() {
@@ -697,7 +701,6 @@ public class Account extends AbstractEntity implements AvatarService.Avatarable 
         TLS_ERROR_DOMAIN,
         INCOMPATIBLE_SERVER,
         INCOMPATIBLE_CLIENT,
-        TOR_NOT_AVAILABLE,
         I2P_NOT_AVAILABLE,
         DOWNGRADE_ATTACK,
         SESSION_FAILURE,
@@ -769,8 +772,6 @@ public class Account extends AbstractEntity implements AvatarService.Avatarable 
                     return R.string.account_status_incompatible_server;
                 case INCOMPATIBLE_CLIENT:
                     return R.string.account_status_incompatible_client;
-                case TOR_NOT_AVAILABLE:
-                    return R.string.account_status_tor_unavailable;
                 case I2P_NOT_AVAILABLE:
                     return R.string.account_status_i2p_unavailable;
                 case BIND_FAILURE:

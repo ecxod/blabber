@@ -306,7 +306,6 @@
     <string name="download_failed_server_not_found">Transferência falhou: Servidor não encontrado</string>
     <string name="download_failed_file_not_found">Transferência falhou: Ficheiro não encontrado</string>
     <string name="download_failed_could_not_connect">Transferência falhou: Não foi possível conectar ao host</string>
-    <string name="account_status_tor_unavailable">Rede Tor indisponível</string>
     <string name="server_info_broken">Existe um problema</string>
     <string name="pref_treat_vibrate_as_silent">Tratar vibrar como modo silencioso</string>
     <string name="action_add_account_with_certificate">Adicionar conta com certificado</string>
@@ -348,10 +347,6 @@
     <string name="share_uri_with">Partilhar URI com...</string>
     <string name="create_account">Criar conta</string>
     <string name="contact_is_typing">%s está a escrever...</string>
-    <string name="pref_use_tor">Conectar via TOR</string>
-    <string name="pref_use_tor_summary">Usar a rede Tor para todas as conexões. Requer a aplicação Orbot</string>
     <string name="pref_connection_options">Conexão</string>
-    <string name="pref_show_connection_options_summary">Mostrar as definições do hostname e do porto ao configurar uma conta</string>
-    <string name="pref_show_connection_options">Definições de conexão</string>
     <string name="contact_has_read_up_to_this_point">%s leu até este ponto</string>
 </resources>

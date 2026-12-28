@@ -434,7 +434,6 @@
     <string name="no_update_available">Geen update beschikbaar</string>
     <string name="download_started">Download gestart</string>
     <string name="download_failed_invalid_file">Downloaden mislukt: ongeldig bestand</string>
-    <string name="account_status_tor_unavailable">Tor-netwerk niet beschikbaar</string>
     <string name="account_status_bind_failure">Bindingsfout</string>
     <string name="account_status_host_unknown">Server niet verantwoordelijk voor domein</string>
     <string name="server_info_broken">Gebroken</string>
@@ -465,7 +464,6 @@
     <string name="changelog">Verbeteringen</string>
     <string name="account_settings_hostname">Hostnaam</string>
     <string name="account_settings_port">Poort</string>
-    <string name="hostname_or_onion">Domeinnaam of .onion-adres</string>
     <string name="not_a_valid_port">Dit is geen geldig poortnummer</string>
     <string name="not_valid_hostname">Dit is geen geldige hostnaam</string>
     <string name="connected_accounts">%1$d van %2$d accounts verbonden</string>
@@ -649,8 +647,6 @@
     <string name="block_entire_domain">Volledig domein blokkeren</string>
     <string name="pref_use_auto_rotate_summary">Afbeeldingen en video\'s in volledig scherm draaien zodat ze op het scherm passen</string>
     <string name="pref_use_auto_rotate">Media roteren in volledig scherm</string>
-    <string name="pref_use_tor">Verbinden via Tor</string>
-    <string name="pref_use_tor_summary">Tunnel alle verbindingen door het Tor-netwerk. Hiervoor is de app Orbot nodig.</string>
     <string name="pref_connection_options">Verbinding</string>
     <string name="image_low">Laag (720p)</string>
     <string name="image_mid">Gemiddeld (1920p)</string>
@@ -659,8 +655,6 @@
     <string name="last_seen_just_away">recent</string>
     <string name="send_message">Verstuur bericht</string>
     <string name="send_failed_resend">de levering is mislukt, opnieuw verzenden…</string>
-    <string name="pref_show_connection_options_summary">Toon hostnaam- en poortinstellingen bij instellen van een account</string>
-    <string name="pref_show_connection_options">Uitgebreide verbindingsinstellingen</string>
     <string name="retry_decryption">Ontsleutelen opnieuw proberen</string>
     <string name="session_failure">Sessiefout</string>
     <string name="sasl_downgrade">SASL-mechanisme neergewaardeerd</string>
@@ -701,8 +695,6 @@
     <string name="snooze">Sluimeren</string>
     <string name="huawei_protected_apps">Beschermde apps</string>
     <string name="huawei_protected_apps_summary">Om meldingen te blijven ontvangen, zelfs wanneer het scherm uit staat, moet je Blabber toevoegen aan de lijst met beschermde apps.</string>
-    <string name="pref_enable_multi_accounts_title">Meerdere accounts gebruiken</string>
-    <string name="pref_enable_multi_accounts_summary">Wil je meerdere accounts gebruiken?</string>
     <string name="mtm_accept_cert">Onbekend certificaat accepteren?</string>
     <string name="mtm_trust_anchor">Het servercertificaat is niet ondertekend door een erkende Certificate Authority.</string>
     <string name="mtm_accept_servername">Servernaam komt niet overeen, accepteren?</string>
@@ -818,8 +810,6 @@
     <string name="pref_screen_security_summary">Beschouw de inhoud als beveiligd en voorkom dat het in schermafbeeldingen verschijnt.</string>
     <string name="pref_screen_security">Screenshots voorkomen</string>
     <string name="omemo_decryption_failed">Fout bij het ontsleutelen van het OMEMO-bericht.</string>
-    <string name="install_orbot">Orbot installeren</string>
-    <string name="start_orbot">Orbot starten</string>
     <string name="no_market_app_installed">Geen appwinkel geïnstalleerd.</string>
     <string name="group_chat_will_make_your_jabber_id_public">Dit kanaal openbaart je XMPP-adres</string>
     <string name="ebook">e-book</string>
@@ -1046,7 +1036,6 @@
     <string name="outgoing_call_duration">%s · Uitgaande oproep · %s</string>
     <string name="outgoing_call_time">%s · Uitgaande oproep</string>
     <string name="outgoing_call">Uitgaande oproep</string>
-    <string name="disable_tor_to_make_call">Schakel Tor uit voor oproepen</string>
     <string name="help">Help</string>
     <string name="switch_to_conversation">Overschakelen naar gesprek</string>
     <string name="only_one_call_at_a_time">Je kunt maar één gesprek tegelijk voeren.</string>
@@ -1148,7 +1137,6 @@
     <string name="account_registrations_are_not_supported">Het is niet mogelijk om een nieuwe account te registreren</string>
     <string name="no_xmpp_adddress_found">Geen XMPP-adres gevonden</string>
     <string name="account_status_temporary_auth_failure">Tijdelijke fout bij authenticatie</string>
-    <string name="audio_video_disabled_tor">Oproepen zijn uitgeschakeld wanneer Tor wordt gebruikt</string>
     <string name="pref_allowmergemessages">Berichten samenvoegen</string>
     <string name="pref_allowmergemessages_sum">Probeer berichten van dezelfde afzender samen te voegen</string>
     <string name="show_edit_log">Berichtgeschiedenis</string>
@@ -1179,7 +1167,6 @@
     <string name="btc_address_copied_to_clipboard">Bitcoin-adres gekopieerd naar het klembord</string>
     <string name="choose_camera_app">Camera selecteren</string>
     <string name="pref_choose_camera_summary">Kies een alternatieve camera-app</string>
-    <string name="orbot_not_found">Orbot niet gevonden</string>
     <string name="title_undo_swipe_out_group_chat">Groepsgesprek herstellen</string>
     <string name="title_undo_swipe_out_channel">Kanaal herstellen</string>
     <string name="title_undo_swipe_out_conversation">Gesprek herstellen</string>

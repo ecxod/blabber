@@ -427,7 +427,6 @@
     <string name="no_update_available">Nenhuma atualização disponível</string>
     <string name="download_started">Download iniciado</string>
     <string name="download_failed_invalid_file">A transferência falhou: arquivo inválido</string>
-    <string name="account_status_tor_unavailable">Rede Tor indisponível</string>
     <string name="account_status_bind_failure">Falha na conexão</string>
     <string name="account_status_host_unknown">Servidor não responsável pelo domínio</string>
     <string name="server_info_broken">Existe um problema</string>
@@ -458,7 +457,6 @@
     <string name="changelog">Alterações</string>
     <string name="account_settings_hostname">Nome do host</string>
     <string name="account_settings_port">Porto</string>
-    <string name="hostname_or_onion">Nome do host ou endereço .onion</string>
     <string name="not_a_valid_port">Este não é um número de porto válido</string>
     <string name="not_valid_hostname">Este não é um hostname válido</string>
     <string name="connected_accounts">%1$d de %2$d contas conectadas</string>
@@ -637,8 +635,6 @@
     <string name="block_entire_domain">Bloquear domínio inteiro</string>
     <string name="pref_use_auto_rotate_summary">Rotacionar imagens e vídeos em tela cheia para melhor enquadramento da tela</string>
     <string name="pref_use_auto_rotate">Rotacionar mídia em tela cheia</string>
-    <string name="pref_use_tor">Conectar via TOR</string>
-    <string name="pref_use_tor_summary">Usar a rede Tor para todas as conexões. Requer a aplicação Orbot</string>
     <string name="pref_connection_options">Conexão</string>
     <string name="image_low">Baixa (720p)</string>
     <string name="image_mid">Média (1920p)</string>
@@ -647,8 +643,6 @@
     <string name="last_seen_just_away">recentemente</string>
     <string name="send_message">Enviar mensagem</string>
     <string name="send_failed_resend">envio falhou, reenviando…</string>
-    <string name="pref_show_connection_options_summary">Mostrar as definições do hostname e do porto ao configurar uma conta</string>
-    <string name="pref_show_connection_options">Definições de conexão</string>
     <string name="retry_decryption">Tentar descriptografar novamente</string>
     <string name="session_failure">Sessão falhou</string>
     <string name="sasl_downgrade">Mecanismo SASL rebaixado</string>
@@ -689,8 +683,6 @@
     <string name="snooze">Adiar</string>
     <string name="huawei_protected_apps">Aplicativos protegidos</string>
     <string name="huawei_protected_apps_summary">Para continuar recebendo notificações, mesmo que a tela esteja desligada, você precisa adicionar o Blabber à lista de aplicativos protegidos.</string>
-    <string name="pref_enable_multi_accounts_title">Habilitar múltiplas contas</string>
-    <string name="pref_enable_multi_accounts_summary">Você quer usar múltiplas contas?</string>
     <string name="mtm_accept_cert">Aceitar Certificado desconhecido?</string>
     <string name="mtm_trust_anchor">O certificado do servidor não é assinado por uma Autoridade de Certificado conhecida.</string>
     <string name="mtm_accept_servername">Aceitar o nome do servidor incompatível?</string>
@@ -791,8 +783,6 @@
     <string name="feature_not_implemented">Recurso não implementado</string>
     <string name="pref_screen_security">Proibir screenshots</string>
     <string name="omemo_decryption_failed">Impossível descriptografar mensagem OMEMO.</string>
-    <string name="install_orbot">Instalar Orbot</string>
-    <string name="start_orbot">Iniciar Orbot</string>
     <string name="ebook">e-book</string>
     <string name="your_name">Seu nome</string>
     <string name="enter_your_name">Insira seu nome</string>
@@ -941,7 +931,6 @@
     <string name="outgoing_call_duration">%s · Fazendo chamada · %s</string>
     <string name="outgoing_call_time">%s · Fazendo chamada</string>
     <string name="outgoing_call">Fazendo chamada</string>
-    <string name="disable_tor_to_make_call">Desabilitar o Tor para fazer chamadas</string>
     <string name="help">Ajuda</string>
     <string name="switch_to_conversation">Trocar para conversa</string>
     <string name="only_one_call_at_a_time">Você só pode estar em uma chamada de cada vez.</string>
