@@ -1180,12 +1180,8 @@ public class EditAccountActivity extends OmemoActivity implements OnAccountUpdat
             binding.accountPassword.getEditableText().clear();
             binding.accountPassword.getEditableText().append(this.mAccount.getPassword());
             binding.accountPassword.setText(this.mAccount.getPassword());
-            this.binding.hostname.setText("");
-            if (this.mAccount.getHostname().length() > 0) {
-                this.binding.hostname.getEditableText().append(this.mAccount.getHostname());
-            } else {
-                this.binding.hostname.getEditableText().append(this.mAccount.getDomain());
-            }
+            // Empty means automatic service discovery, not a hostname override.
+            this.binding.hostname.setText(this.mAccount.getHostname());
             this.binding.port.setText("");
             this.binding.port.getEditableText().append(String.valueOf(this.mAccount.getPort()));
             this.binding.namePort.setVisibility(View.VISIBLE);
