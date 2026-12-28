@@ -98,3 +98,9 @@ contact picker retained its full-width layout without the account sidebar.
 
 Device checks exercised browsing and navigation. The phone action continues to
 use the existing CallManager permission and single-call checks.
+
+When the Self panel detaches the chat fragment, the fragment releases its shared
+Activity menu. Restoring the chat recreates that menu and reloads the saved
+composer draft. Selecting a chat closes the Self panel even when that chat was
+already selected before the panel opened. Attachment-menu updates tolerate the
+brief interval before its entries have been inflated.

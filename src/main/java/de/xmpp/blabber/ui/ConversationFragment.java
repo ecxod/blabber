@@ -1374,7 +1374,16 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
     }
 
     @Override
+    public void onDestroyOptionsMenu() {
+        mOptionsMenu = null;
+        super.onDestroyOptionsMenu();
+    }
+
+    @Override
     public void onDestroyView() {
+        mOptionsMenu = null;
+        // Attaching after the Self panel recreates the composer; reload its saved draft.
+        reInitRequiredOnStart = true;
         super.onDestroyView();
         Log.d(Config.LOGTAG, "ConversationFragment.onDestroyView()");
         messageListAdapter.setOnContactPictureClicked(null);
