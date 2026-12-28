@@ -49,6 +49,25 @@ public final class PushProbeInstrumentation extends Instrumentation {
             result.putString("status", registration.optString("status"));
             result.putString("accountStatus", account.getStatus().toString());
             result.putString("provider", service[0].getPushManagementService().provider());
+            if ("room-setup".equals(arguments.getString("phase"))) {
+                long onlineDeadline=System.currentTimeMillis()+30000L;
+                while(!account.isOnlineAndConnected() && System.currentTimeMillis()<onlineDeadline)Thread.sleep(100);
+                if(!account.isOnlineAndConnected())throw new IllegalStateException("Fixture account offline");
+                de.xmpp.blabber.xmpp.Jid room=de.xmpp.blabber.xmpp.Jid.of(input.getString("room"));
+                if(!room.getLocal().startsWith("blabber-push-test-"))throw new IllegalStateException("Temporary room required");
+                de.xmpp.blabber.entities.Conversation[] conversation=new de.xmpp.blabber.entities.Conversation[1];
+                runOnMainSync(()-> {
+                    conversation[0]=service[0].findOrCreateConversation(account,room.withResource("NativeB"),true,true,false);
+                    if(!conversation[0].getMucOptions().online())service[0].joinMuc(conversation[0]);
+                });
+                long roomDeadline=System.currentTimeMillis()+25000L;
+                while(!conversation[0].getMucOptions().online() && System.currentTimeMillis()<roomDeadline)Thread.sleep(100);
+                result.putBoolean("roomOnline",conversation[0].getMucOptions().online());
+                if(!conversation[0].getMucOptions().online())throw new IllegalStateException("Room join failed");
+                java.util.concurrent.CountDownLatch idle=new java.util.concurrent.CountDownLatch(1);
+                runOnMainSync(()->service[0].beginBoundPushSync(idle::countDown));
+                result.putBoolean("cleanIdle",idle.await(65,java.util.concurrent.TimeUnit.SECONDS));
+            }
             if ("client-version".equals(arguments.getString("phase")) && registration.optBoolean("ready")) {
                 de.xmpp.blabber.xmpp.Jid peer = de.xmpp.blabber.xmpp.Jid.of(input.getString("peer"));
                 long presenceDeadline = System.currentTimeMillis() + 20000L;

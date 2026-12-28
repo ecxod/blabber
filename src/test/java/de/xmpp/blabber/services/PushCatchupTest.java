@@ -47,6 +47,10 @@ public class PushCatchupTest {
         record(queue,"propose",true,now-1000);record(queue,"propose",false,now);
         assertFalse(queue.hasPending(now));
     }
+    @Test public void ringingReceiptsDoNotCancelAnArchivedProposal() {
+        DeferredCallQueue queue=new DeferredCallQueue();record(queue,"propose",true,now-2000);record(queue,"ringing",true,now-1000);
+        assertEquals(1,queue.take(Collections.singleton("account"),now+2000).size());
+    }
     @Test public void aCallThatExpiresDuringCatchupBecomesOnlyAMissedCall() {
         DeferredCallQueue queue=new DeferredCallQueue();record(queue,"propose",true,now-2000);
         assertTrue(queue.take(Collections.singleton("account"),now+31000).isEmpty());
