@@ -15,6 +15,9 @@
         android:title="@string/scan_qr_code"
         app:showAsAction="always" />
 
+    <item android:id="@+id/action_phone_contacts"
+        android:title="@string/phone_contacts_title"
+        android:orderInCategory="80" app:showAsAction="never" />
     <item
         android:id="@+id/action_hide_offline"
         android:checkable="true"

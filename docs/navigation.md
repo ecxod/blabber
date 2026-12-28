@@ -104,3 +104,9 @@ Activity menu. Restoring the chat recreates that menu and reloads the saved
 composer draft. Selecting a chat closes the Self panel even when that chat was
 already selected before the panel opened. Attachment-menu updates tolerate the
 brief interval before its entries have been inflated.
+
+Opening Contacts never requests access to the device phone book. The overflow
+menu's Phone contacts action explicitly starts the optional permission flow.
+Cancel/denial is remembered across Activity recreation and process restarts;
+a subsequent explicit action opens Android app settings instead of re-prompting.
+Existing XMPP contacts remain available without READ_CONTACTS.
