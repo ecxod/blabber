@@ -135,6 +135,7 @@ class Component(ComponentXMPP):
                 device = self.protocol.store.get(field.text)
                 probe = dict(device)
                 probe["created"] = time.time()
+                probe["check"] = True
                 async with self.registration_slots:
                     status = await asyncio.to_thread(
                         send_status, probe, self.config, "normal"

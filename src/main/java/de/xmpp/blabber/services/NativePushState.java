@@ -63,7 +63,7 @@ public final class NativePushState {
                 String publicKey = endpoint.getPubKeySet() == null ? "" : endpoint.getPubKeySet().getPubKey();
                 String auth = endpoint.getPubKeySet() == null ? "" : endpoint.getPubKeySet().getAuth();
                 if (endpoint.getUrl().equals(data.optString("endpoint"))
-                        && publicKey.equals(data.optString("p256dh")) && auth.equals(data.optString("auth"))) return true;
+                        && publicKey.equals(data.optString("p256dh")) && auth.equals(data.optString("auth"))) return !data.optBoolean("ready");
                 data.put("endpoint", endpoint.getUrl()).put("p256dh", publicKey).put("auth", auth)
                         .put("revision", UUID.randomUUID().toString()).put("ready", false).put("status", "registering");
                 save(instance, data);
@@ -79,6 +79,11 @@ public final class NativePushState {
                 data.put("status", status).put("ready", false);
                 save(instance, data);
             } catch (Exception ignored) {}
+        }
+    }
+    public void status(String instance, String revision, String status) {
+        synchronized (LOCK) {
+            if (revision.equals(read(instance).optString("revision"))) status(instance, status);
         }
     }
     public boolean acknowledge(String instance, String revision, String node, String secret) {
@@ -99,7 +104,7 @@ public final class NativePushState {
             try {
                 JSONObject message = new JSONObject(new String(payload, StandardCharsets.UTF_8));
                 JSONObject state = read(instance);
-                return state.optBoolean("ready") && message.optInt("v") == 1
+                return state.optBoolean("ready") && message.optInt("v") == 1 && !message.optBoolean("check")
                         && !state.optString("node").isEmpty() && state.optString("node").equals(message.optString("node"))
                         && PushPolicy.fresh(message.optLong("time"), System.currentTimeMillis());
             } catch (Exception ignored) { return false; }

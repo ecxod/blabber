@@ -127,7 +127,8 @@ public final class PushManagementService {
             service.sendIqPacket(a, service.getIqGenerator().enablePush(Jid.of(APP_SERVER), node, secret),
                     (enabledAccount, ack) -> main.post(() -> {
                         inFlight.remove(key);
-                        if (closed || !enabledAccount.isEnabled()) return;
+                        if (closed || !enabledAccount.isEnabled()
+                                || !revision.equals(state.read(a.getUuid()).optString("revision"))) return;
                         if (ack.getType() == IqPacket.TYPE.RESULT && state.acknowledge(a.getUuid(), revision, node, secret)) {
                             enabledThisSession.add(key);
                         } else state.status(a.getUuid(), "server-error");
@@ -135,7 +136,7 @@ public final class PushManagementService {
                     }));
         }));
         // Bound registration work even if a server never answers. Do not retry in a tight loop.
-        main.postDelayed(() -> { if (inFlight.remove(key)) state.status(account.getUuid(), "timeout"); }, 25_000L);
+        main.postDelayed(() -> { if (inFlight.remove(key)) state.status(account.getUuid(), revision, "timeout"); }, 25_000L);
     }
     private void failed(NativePushState state, Account account, String key, String status) {
         inFlight.remove(key);

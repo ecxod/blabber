@@ -56,7 +56,7 @@ public final class PushProbeInstrumentation extends Instrumentation {
         try {
             Context context = getTargetContext();
             if (!context.getPackageName().equals("de.xmpp.blabber.pushprobe")) throw new IllegalStateException("Isolated package required");
-            if (arguments.getBoolean("native", false) || "true".equals(arguments.getString("native"))) {
+            if ("true".equals(arguments.getString("native"))) {
                 nativeSetup(context, result);
                 finish(Activity.RESULT_OK, result);
                 return;

@@ -348,12 +348,12 @@ class Protocol:
 
 
 def wake_payload(job):
-    return json.dumps(
-        {
-            "v": 1,
-            "node": job["node"],
-            "time": int(job["created"] * 1000),
-            "urgent": bool(dict(job).get("urgent", True)),
-        },
-        separators=(",", ":"),
-    )
+    payload = {
+        "v": 1,
+        "node": job["node"],
+        "time": int(job["created"] * 1000),
+        "urgent": bool(dict(job).get("urgent", True)),
+    }
+    if dict(job).get("check"):
+        payload["check"] = True
+    return json.dumps(payload, separators=(",", ":"))
