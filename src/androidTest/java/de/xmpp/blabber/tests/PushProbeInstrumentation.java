@@ -80,6 +80,19 @@ public final class PushProbeInstrumentation extends Instrumentation {
         try {
             Context context = getTargetContext();
             if (!context.getPackageName().equals("de.xmpp.blabber.pushprobe")) throw new IllegalStateException("Isolated package required");
+            if ("keyboard".equals(arguments.getString("phase"))) {
+                String mode = arguments.getString("mode", "normal");
+                android.content.Intent editor = new android.content.Intent().setClassName(context.getPackageName(),
+                        "de.xmpp.blabber.tests.KeyboardProbeActivity").putExtra("mode",mode)
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                Activity activity = startActivitySync(editor);
+                Thread.sleep(1500);
+                Bundle ready = new Bundle(); ready.putString("keyboardProbeReady", mode); sendStatus(0,ready);
+                Thread.sleep(15000);
+                runOnMainSync(activity::finish);
+                result.putString("keyboardProbeCompleted",mode);
+                finish(Activity.RESULT_OK,result); return;
+            }
             if ("true".equals(arguments.getString("native"))) {
                 nativeSetup(context, result);
                 finish(Activity.RESULT_OK, result);
