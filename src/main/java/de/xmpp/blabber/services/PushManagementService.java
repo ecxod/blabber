@@ -213,9 +213,11 @@ public final class PushManagementService {
         service.updateAccountUi();
         int attempt=attempts.getOrDefault(key,3);
         if(temporary && attempt<3) {
+            inFlight.add(key);
             // Some UP distributors announce their endpoint just before their first stream subscribes.
             // A wait error is transient; stop after three attempts and never poll permanently.
             main.postDelayed(()-> {
+                inFlight.remove(key);
                 String current=account.getUuid()+":"+state.read(account.getUuid()).optString("revision")+":"+sessions.get(account.getUuid());
                 if(!closed && account.isEnabled() && key.equals(current) && !enabledThisSession.contains(key))register(account);
             },attempt*3000L);
