@@ -1214,6 +1214,15 @@ public abstract class XmppActivity extends ActionBarActivity {
         if(focused&&callPermissionWarning!=null)callPermissionWarning.refresh();
     }
 
+    private boolean profileStateSaved;
+    boolean canChangeProfileFragments() { return !profileStateSaved && !isFinishing() && !isDestroyed(); }
+
+    @Override protected void onPostResume() {
+        super.onPostResume();
+        profileStateSaved = false;
+        FloatingNavigation.refreshSelf(this);
+    }
+
     @Override public void onBackPressed() {
         if (!FloatingNavigation.consumeBack(this)) super.onBackPressed();
     }
@@ -1224,6 +1233,7 @@ public abstract class XmppActivity extends ActionBarActivity {
     }
 
     @Override protected void onSaveInstanceState(Bundle out) {
+        profileStateSaved = true;
         FloatingNavigation.saveSelfState(this, out);
         if(callPermissionWarning!=null)callPermissionWarning.save(out);
         super.onSaveInstanceState(out);

@@ -133,7 +133,7 @@ public final class ProfileWorkspace {
         void refresh() {
             if (!isOpen()) return;
             Fragment fragment = activity.getFragmentManager().findFragmentById(R.id.secondary_fragment);
-            if (fragment instanceof ConversationFragment) {
+            if (fragment instanceof ConversationFragment && activity.canChangeProfileFragments()) {
                 detached = fragment;
                 if (fragment.isAdded() && !fragment.isDetached()) {
                     activity.getFragmentManager().beginTransaction().detach(fragment).commit();

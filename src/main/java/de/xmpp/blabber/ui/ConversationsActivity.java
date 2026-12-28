@@ -240,7 +240,8 @@ public class ConversationsActivity extends XmppActivity implements OnConversatio
             handleActivityResult(activityResult);
         }
 
-        if (binding.secondaryFragment != null && ConversationFragment.getConversation(this) == null) {
+        if (binding.secondaryFragment != null && ConversationFragment.getConversation(this) == null &&
+                !getIntent().getBooleanExtra(FloatingNavigation.EXTRA_SELF_PANEL, false)) {
             Conversation conversation = ConversationsOverviewFragment.getSuggestion(this);
             if (conversation != null) {
                 openConversation(conversation, null);
@@ -808,6 +809,8 @@ public class ConversationsActivity extends XmppActivity implements OnConversatio
             }
         }
         setIntent(createLauncherIntent(this));
+        if (intent != null && intent.getBooleanExtra(FloatingNavigation.EXTRA_SELF_PANEL, false))
+            FloatingNavigation.showSelf(this);
     }
 
     public void endConversation(Conversation conversation) {

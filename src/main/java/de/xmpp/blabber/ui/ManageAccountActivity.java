@@ -81,6 +81,12 @@ public class ManageAccountActivity extends XmppActivity implements OnAccountUpda
         super.onCreate(savedInstanceState);
 
         mainNavigationMode = getIntent().getBooleanExtra(FloatingNavigation.EXTRA_ROOT, false);
+        if (mainNavigationMode && getResources().getBoolean(R.bool.main_navigation_two_pane)) {
+            startActivity(new Intent(this, ConversationsActivity.class)
+                    .putExtra(FloatingNavigation.EXTRA_SELF_PANEL, true));
+            finish();
+            return;
+        }
         setContentView(R.layout.activity_manage_accounts);
         setSupportActionBar(findViewById(R.id.toolbar));
         configureActionBar(getSupportActionBar());
@@ -98,7 +104,10 @@ public class ManageAccountActivity extends XmppActivity implements OnAccountUpda
         accountListView = findViewById(R.id.account_list);
         this.mAccountAdapter = new AccountAdapter(this, accountList, !mainNavigationMode);
         accountListView.setAdapter(this.mAccountAdapter);
-        accountListView.setOnItemClickListener((arg0, view, position, arg3) -> switchToAccount(accountList.get(position)));
+        accountListView.setOnItemClickListener((arg0, view, position, arg3) -> {
+            if (mainNavigationMode) ProfileWorkspace.openProfile(this, accountList.get(position));
+            else switchToAccount(accountList.get(position));
+        });
         registerForContextMenu(accountListView);
         if (mainNavigationMode) {
             FloatingNavigation.attach(this, R.id.main_nav_you);
@@ -203,7 +212,8 @@ public class ManageAccountActivity extends XmppActivity implements OnAccountUpda
         }
         switch (item.getItemId()) {
             case R.id.action_add_account:
-                startActivity(new Intent(this, EditAccountActivity.class));
+                if (mainNavigationMode) ProfileWorkspace.openProfile(this, null);
+                else startActivity(new Intent(this, EditAccountActivity.class));
                 overridePendingTransition(R.animator.fade_in, R.animator.fade_out);
                 break;
             case R.id.action_import_backup:

@@ -126,4 +126,30 @@ public class ProfileWorkspaceTest {
             assertNotNull(controller.get().findViewById(R.id.main_navigation));
         }
     }
+    @Test public void wideSelfRootsReturnToTheInlineAccountPanel() {
+        Intent intent = new Intent().putExtra(FloatingNavigation.EXTRA_ROOT, true);
+        try (org.robolectric.android.controller.ActivityController<ManageAccountActivity> controller =
+                     Robolectric.buildActivity(ManageAccountActivity.class, intent).create()) {
+            Intent opened = Shadows.shadowOf(controller.get()).getNextStartedActivity();
+            assertNotNull(opened);
+            assertEquals(ConversationsActivity.class.getName(), opened.getComponent().getClassName());
+            assertTrue(opened.getBooleanExtra(FloatingNavigation.EXTRA_SELF_PANEL, false));
+            assertTrue(controller.get().isFinishing());
+        }
+    }
+
+    @Test public void returningToSelfOpensInlineAndReselectingChatsRestoresItsDetail() {
+        try (org.robolectric.android.controller.ActivityController<Host> controller = Robolectric.buildActivity(Host.class).create().visible()) {
+            Host host = controller.get();
+            FloatingNavigation.showSelf(host);
+            Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            assertNotNull(host.findViewById(R.id.profile_accounts_root));
+            assertTrue(host.getIntent().getBooleanExtra(FloatingNavigation.EXTRA_SELF_PANEL, false));
+            ((BottomNavigationView) host.findViewById(R.id.main_navigation)).setSelectedItemId(R.id.main_nav_chats);
+            assertNull(host.findViewById(R.id.profile_accounts_root));
+            assertEquals(View.VISIBLE, host.detail.getVisibility());
+            assertNull(Shadows.shadowOf(host).getNextStartedActivity());
+        }
+    }
+
 }

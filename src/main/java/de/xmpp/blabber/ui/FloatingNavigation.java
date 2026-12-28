@@ -124,6 +124,19 @@ public final class FloatingNavigation {
         });
     }
 
+    public static void showSelf(AppCompatActivity activity) {
+        activity.getWindow().getDecorView().post(() -> {
+            Object tag = activity.getWindow().getDecorView().getTag(R.id.main_navigation_controller);
+            if (!(tag instanceof FloatingNavigation) || activity.isFinishing() || activity.isDestroyed()) return;
+            FloatingNavigation navigation = (FloatingNavigation) tag;
+            if (navigation.profilePanel != null) {
+                navigation.profilePanel.show();
+                navigation.displayedSelection = R.id.main_nav_you;
+                navigation.bar.getMenu().findItem(R.id.main_nav_you).setChecked(true);
+            }
+        });
+    }
+
     private void closeProfilePanel() {
         if (profilePanel != null) profilePanel.hide();
         displayedSelection = selected;

@@ -311,6 +311,7 @@ public class StartConversationActivity extends XmppActivity implements XmppConne
                 };
                 accountPane.setAdapter(tabletAccountAdapter);
                 accountPane.setOnItemClickListener((parent, view, position, id) -> {
+                    FloatingNavigation.consumeBack(this);
                     selectedTabletAccount = tabletAccounts.get(position).getUuid();
                     getPreferences().edit().putString("main_navigation_contact_account", selectedTabletAccount).apply();
                     binding.speedDial.close();
