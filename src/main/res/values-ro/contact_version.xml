@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="contact_version_title">Versiunea aplicației</string>
+    <string name="contact_version_loading">Se verifică versiunea…</string>
+    <string name="contact_version_unavailable">Versiune necomunicată</string>
+    <string name="contact_version_offline">Versiunea este disponibilă când contactul este online</string>
+</resources>

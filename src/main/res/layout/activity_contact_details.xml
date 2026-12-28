@@ -130,6 +130,19 @@
                                         android:layout_marginTop="4dp"
                                         android:layout_marginBottom="4dp"
                                         android:textAppearance="@style/TextAppearance.Conversations.Status" />
+
+                                    <LinearLayout android:id="@+id/contact_client_version_box"
+                                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                                        android:layout_marginTop="8dp" android:orientation="vertical">
+                                        <TextView android:id="@+id/contact_client_version_label"
+                                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                            android:text="@string/contact_version_title"
+                                            android:textAppearance="@style/TextAppearance.Conversations.Caption" />
+                                        <TextView android:id="@+id/contact_client_versions"
+                                            android:layout_width="match_parent" android:layout_height="wrap_content"
+                                            android:textIsSelectable="true"
+                                            android:textAppearance="@style/TextAppearance.Conversations.Body1" />
+                                    </LinearLayout>
                                 </LinearLayout>
 
                                 <ImageButton

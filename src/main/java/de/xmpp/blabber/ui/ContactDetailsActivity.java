@@ -87,6 +87,7 @@ public class ContactDetailsActivity extends OmemoActivity implements OnAccountUp
     private final int REQUEST_SYNC_CONTACTS = 0x28cf;
 
     private Contact contact;
+    private de.xmpp.blabber.ui.util.ContactClientVersions clientVersions;
     private Conversation mConversation;
     private ConversationFragment mConversationFragment;
     ActivityContactDetailsBinding binding;
@@ -281,6 +282,7 @@ public class ContactDetailsActivity extends OmemoActivity implements OnAccountUp
         }
         this.messageFingerprint = getIntent().getStringExtra("fingerprint");
         this.binding = DataBindingUtil.setContentView(this, R.layout.activity_contact_details);
+        clientVersions = new de.xmpp.blabber.ui.util.ContactClientVersions(binding.contactClientVersions);
         setSupportActionBar((Toolbar) binding.toolbar);
         configureActionBar(getSupportActionBar());
         binding.showInactiveDevices.setOnClickListener(v -> {
@@ -513,10 +515,19 @@ public class ContactDetailsActivity extends OmemoActivity implements OnAccountUp
         return super.onCreateOptionsMenu(menu);
     }
 
+    @Override protected void onDestroy() {
+        if (clientVersions != null) clientVersions.close();
+        super.onDestroy();
+    }
+
     private void populateView() {
         if (contact == null) {
             return;
         }
+        clientVersions.show(contact, contact.getAccount().isOnlineAndConnected(), (target, reply) ->
+                xmppConnectionService.sendIqPacket(contact.getAccount(),
+                        de.xmpp.blabber.ui.util.ContactClientVersions.request(target),
+                        (account, response) -> reply.received(response)));
         int ic_notifications = getThemeResource(R.attr.icon_notifications, R.drawable.ic_notifications_black_24dp);
         int ic_notifications_off = getThemeResource(R.attr.icon_notifications_off, R.drawable.ic_notifications_off_black_24dp);
         int ic_notifications_paused = getThemeResource(R.attr.icon_notifications_paused, R.drawable.ic_notifications_paused_black_24dp);
