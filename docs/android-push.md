@@ -5,7 +5,8 @@ FCM distributor (3.1.0). The embedded provider wins when working Google services
 are detected. Otherwise a saved available external UnifiedPush distributor is
 used; a single available distributor is selected automatically. Multiple external
 distributors require a choice in Settings → Push delivery. There is no off switch.
-Google delivery uses the SDK's encrypted Web Push support and does not require a
+The connector uses official Tink Android 1.24.0, whose isolated protobuf runtime
+coexists with the existing Signal protocol storage. Google delivery uses the SDK's encrypted Web Push support and does not require a
 Firebase project or google-services.json.
 
 Each enabled account registers its private SDK endpoint with the separate
@@ -61,3 +62,4 @@ Build the regular signed APK with `tools/build-github-apk.sh git`. Build the Pla
 bundle with `Tools/build-play-bundle.sh`; this uses scoped storage, API 24 minimum,
 no APK installer, the normal signing identity and 16 KB native-library checks.
 Both commands require a clean committed tree. Build on the configured remote host.
+AGP 8.13.2 / Gradle 8.13 support the Kotlin 2.3 metadata used by the push SDK.
