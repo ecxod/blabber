@@ -964,6 +964,10 @@ public class MessageParser extends AbstractParser implements OnMessagePacketRece
                         if (sessionId == null) {
                             break;
                         }
+                        if(query==null || query.isCatchup()) {
+                            mXmppConnectionService.getPushManagementService().observeCall(account,packet.getFrom(),child,
+                                    query!=null,remoteMsgId,serverMsgId,timestamp);
+                        }
                         if (query == null) {
                             if (serverMsgId == null) {
                                 serverMsgId = extractStanzaId(account, packet);

@@ -19,6 +19,7 @@ final class PushSyncController {
     private volatile boolean closing;
     private boolean closed;
     private boolean foregroundAllowed;
+    private android.os.PowerManager.WakeLock cpu;
     private final Runnable tick = this::tick;
     PushSyncController(XmppConnectionService service) { this.service = service; }
     boolean closing() { return closing; }
@@ -31,6 +32,7 @@ final class PushSyncController {
         changed = now;
         generation++;
         active = true;
+        if (service.checkListeners()) holdCpu();
         foregroundAllowed |= foreground;
         main.removeCallbacks(tick);
         main.postDelayed(tick, 1000);
@@ -41,6 +43,8 @@ final class PushSyncController {
     private void tick() {
         if (closed || closing || !active) return;
         long now = SystemClock.elapsedRealtime();
+        if (service.checkListeners()) holdCpu(); else releaseCpu();
+        service.getPushManagementService().deliverPendingCalls();
         if (!service.checkListeners() || service.hasProtectedPushWork()) {
             started = now;
             changed = now;
@@ -50,6 +54,7 @@ final class PushSyncController {
         boolean quiet = now - started >= 10_000L && now - changed >= 3000L && !service.hasPendingPushWork();
         if (quiet || now - started >= 60_000L) {
             closing = true;
+            if (cpu != null) cpu.acquire(45_000L);
             long closingGeneration = generation;
             service.disconnectForPushIdle(() -> {
                 closing = false;
@@ -63,14 +68,25 @@ final class PushSyncController {
                 }
                 active = false;
                 foregroundAllowed = false;
+                releaseCpu();
                 service.finishPushIdle();
                 for (Runnable callback : new ArrayList<>(completion)) callback.run();
                 completion.clear();
             });
         } else main.postDelayed(tick, 1000);
     }
+    private void holdCpu() {
+        if (cpu == null) {
+            android.os.PowerManager manager = (android.os.PowerManager) service.getSystemService(android.content.Context.POWER_SERVICE);
+            cpu = manager.newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "blabber:push-sync");
+            cpu.setReferenceCounted(false);
+        }
+        if (!cpu.isHeld()) cpu.acquire(65_000L);
+    }
+    private void releaseCpu() { if (cpu != null && cpu.isHeld()) cpu.release(); }
     void close() {
         closed = true;
+        releaseCpu();
         main.removeCallbacksAndMessages(null);
         for (Runnable callback : new ArrayList<>(completion)) callback.run();
         completion.clear();

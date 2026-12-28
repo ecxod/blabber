@@ -214,7 +214,7 @@ public class XmppConnectionService extends Service {
 
     public static boolean isRunningForPush() {
         XmppConnectionService service = runningPushService.get();
-        return service != null && !service.destroyed;
+        return service != null && !service.destroyed && !service.pushSync.closing();
     }
 
     public static final String ACTION_FCM_TOKEN_REFRESH = "fcm_token_refresh";
@@ -399,9 +399,7 @@ public class XmppConnectionService extends Service {
                 });
             }
             sendPresence(account);
-            if (mPushManagementService.available(account)) {
-                mPushManagementService.registerPushTokenOnServer(account);
-            }
+            mPushManagementService.onBound(account);
             connectMultiModeConversations(account);
             syncDirtyContacts(account);
 
@@ -1688,13 +1686,15 @@ public class XmppConnectionService extends Service {
         }
         try {
             startForeground(id, notification, types);
-        } catch (android.app.ForegroundServiceStartNotAllowedException e) {
-            PushSyncJob.schedule(this, true);
         } catch (SecurityException e) {
             // While-in-use camera/microphone grants may be unavailable in the background.
             // Keep messaging alive; the OS continues to enforce media access restrictions.
             Log.w(Config.LOGTAG, "Call media foreground permissions are unavailable", e);
             startForeground(id, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+        } catch (RuntimeException error) {
+            if (Build.VERSION.SDK_INT >= 31 && error instanceof android.app.ForegroundServiceStartNotAllowedException) {
+                PushSyncJob.schedule(this, true);
+            } else throw error;
         }
     }
 
@@ -1761,7 +1761,7 @@ public class XmppConnectionService extends Service {
             if (alarm != null) { manager.cancel(alarm); alarm.cancel(); }
         }
         for (String action : new String[]{ACTION_IDLE_PING, ACTION_POST_CONNECTIVITY_CHANGE}) {
-            PendingIntent alarm = PendingIntent.getBroadcast(this, 1, new Intent(this, EventReceiver.class).setAction(action),
+            PendingIntent alarm = PendingIntent.getBroadcast(this, ACTION_IDLE_PING.equals(action) ? 0 : 1, new Intent(this, EventReceiver.class).setAction(action),
                     PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_NO_CREATE);
             if (alarm != null) { manager.cancel(alarm); alarm.cancel(); }
         }
@@ -1839,6 +1839,7 @@ public class XmppConnectionService extends Service {
     }
 
     public void scheduleWakeUpCall(int seconds, int requestCode) {
+        if (destroyed || pushSync.closing()) return;
         final long timeToWake = SystemClock.elapsedRealtime() + (seconds < 0 ? 1 : seconds + 1) * 1000L;
         final AlarmManager alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
         if (alarmManager == null) {
@@ -1859,6 +1860,7 @@ public class XmppConnectionService extends Service {
 
     @TargetApi(Build.VERSION_CODES.M)
     private void scheduleNextIdlePing() {
+        if (destroyed || pushSync.closing()) return;
         final long timeToWake = SystemClock.elapsedRealtime() + (Config.IDLE_PING_INTERVAL * 1000);
         final AlarmManager alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
         if (alarmManager == null) {

@@ -172,12 +172,9 @@ public class JingleRtpConnection extends AbstractJingleConnection
                 jingleConnectionManager
                         .getXmppConnectionService()
                         .findOrCreateConversation(id.account, id.with.asBareJid(), false, false);
-        this.message =
-                new Message(
-                        conversation,
-                        isInitiator() ? Message.STATUS_SEND : Message.STATUS_RECEIVED,
-                        Message.TYPE_RTP_SESSION,
-                        id.sessionId);
+        Message existing=conversation.findRtpSession(id.sessionId,isInitiator()?Message.STATUS_SEND:Message.STATUS_RECEIVED);
+        this.message = existing!=null?existing:new Message(conversation,
+                isInitiator()?Message.STATUS_SEND:Message.STATUS_RECEIVED,Message.TYPE_RTP_SESSION,id.sessionId);
     }
 
     private static State reasonToState(Reason reason) {
@@ -2148,9 +2145,14 @@ public class JingleRtpConnection extends AbstractJingleConnection
     private void writeMessage() {
         final Conversational conversational = message.getConversation();
         if (conversational instanceof Conversation) {
-            ((Conversation) conversational).add(this.message);
-            xmppConnectionService.createMessageAsync(message);
-            xmppConnectionService.updateConversationUi();
+            Conversation conversation=(Conversation)conversational;
+            if(conversation.findRtpSession(id.sessionId,message.getStatus())==message) {
+                xmppConnectionService.updateMessage(message);
+            } else {
+                conversation.add(this.message);
+                xmppConnectionService.createMessageAsync(message);
+                xmppConnectionService.updateConversationUi();
+            }
 
         } else {
             throw new IllegalStateException("Somehow the conversation in a message was a stub");

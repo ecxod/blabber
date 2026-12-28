@@ -27,7 +27,9 @@ public final class PushManagementService {
     private final Set<String> requested = new HashSet<>();
     private final Set<String> inFlight = new HashSet<>();
     private final Set<String> enabledThisSession = new HashSet<>();
-    private boolean closed;
+    private volatile boolean closed;
+    private final DeferredCallQueue calls = new DeferredCallQueue();
+    private final java.util.Map<String,String> sessions = new java.util.HashMap<>();
 
     public PushManagementService(XmppConnectionService service) { this.service = service; }
     void initialize() {
@@ -38,7 +40,7 @@ public final class PushManagementService {
         PushManagementService manager = running.get();
         if (manager == null || manager.closed) return false;
         manager.main.post(() -> {
-            if (manager.closed) return;
+            if (manager.closed) { PushSyncJob.schedule(manager.service.getApplicationContext(), false); return; }
             for (java.util.Iterator<String> iterator = manager.enabledThisSession.iterator(); iterator.hasNext();) {
                 if (iterator.next().startsWith(instance + ":")) iterator.remove();
             }
@@ -69,6 +71,14 @@ public final class PushManagementService {
     void registerPushTokenOnServer(Account account) {
         main.post(() -> register(account));
     }
+    void onBound(Account account) {
+        main.post(() -> {
+            sessions.put(account.getUuid(), java.util.UUID.randomUUID().toString());
+            for (java.util.Iterator<String> it=enabledThisSession.iterator();it.hasNext();) if(it.next().startsWith(account.getUuid()+":"))it.remove();
+            for (java.util.Iterator<String> it=inFlight.iterator();it.hasNext();) if(it.next().startsWith(account.getUuid()+":"))it.remove();
+            register(account);
+        });
+    }
     private void register(Account account) {
         if (closed || !account.isEnabled()) return;
         NativePushState state = new NativePushState(service);
@@ -90,7 +100,10 @@ public final class PushManagementService {
         if (!available(account)) return;
         JSONObject endpoint = state.read(account.getUuid());
         String revision = endpoint.optString("revision");
-        String key = account.getUuid() + ":" + revision;
+        String session = sessions.get(account.getUuid());
+        if(session==null) {session=java.util.UUID.randomUUID().toString();sessions.put(account.getUuid(),session);}
+        final String registrationSession=session;
+        String key = account.getUuid() + ":" + revision + ":" + session;
         if (revision.isEmpty() || inFlight.contains(key) || enabledThisSession.contains(key)) return;
         inFlight.add(key);
         IqPacket register = new IqPacket(IqPacket.TYPE.SET);
@@ -109,7 +122,7 @@ public final class PushManagementService {
         }
         command.addChild(form);
         service.sendIqPacket(account, register, (a, response) -> main.post(() -> {
-            if (closed || !a.isEnabled() || !revision.equals(state.read(a.getUuid()).optString("revision"))) {
+            if (closed || !a.isEnabled() || !registrationSession.equals(sessions.get(a.getUuid())) || !revision.equals(state.read(a.getUuid()).optString("revision"))) {
                 inFlight.remove(key);
                 return;
             }
@@ -127,7 +140,7 @@ public final class PushManagementService {
             service.sendIqPacket(a, service.getIqGenerator().enablePush(Jid.of(APP_SERVER), node, secret),
                     (enabledAccount, ack) -> main.post(() -> {
                         inFlight.remove(key);
-                        if (closed || !enabledAccount.isEnabled()
+                        if (closed || !enabledAccount.isEnabled() || !registrationSession.equals(sessions.get(a.getUuid()))
                                 || !revision.equals(state.read(a.getUuid()).optString("revision"))) return;
                         if (ack.getType() == IqPacket.TYPE.RESULT && state.acknowledge(a.getUuid(), revision, node, secret)) {
                             enabledThisSession.add(key);
@@ -143,15 +156,45 @@ public final class PushManagementService {
         state.status(account.getUuid(), status);
         service.updateAccountUi();
     }
-    public boolean hasPending() { return !inFlight.isEmpty(); }
+    public boolean hasPending() { return !inFlight.isEmpty() || calls.hasPending(System.currentTimeMillis()); }
+    public void observeCall(Account account, Jid from, Element element, boolean catchup, String remoteId, String serverId, long timestamp) {
+        calls.observe(account.getUuid(),account.getJid(),from,element,catchup,remoteId,serverId,timestamp,System.currentTimeMillis());
+    }
+    void deliverPendingCalls() {
+        java.util.Set<String> complete=new java.util.HashSet<>();
+        for(String uuid:calls.accounts(System.currentTimeMillis())) {
+            Account account=service.findAccountByUuid(uuid);
+            if(account!=null && account.isOnlineAndConnected() && !service.getMessageArchiveService().inCatchup(account))complete.add(uuid);
+        }
+        for(DeferredCallQueue.Call call:calls.take(complete,System.currentTimeMillis())) {
+            Account account=service.findAccountByUuid(call.account);
+            if(account!=null && account.isEnabled())service.getJingleConnectionManager().deliverMessage(account,account.getJid(),call.from,call.proposal,call.remoteId,call.serverId,call.timestamp);
+        }
+    }
     public boolean ready(Account account) { return new NativePushState(service).read(account.getUuid()).optBoolean("ready"); }
     public boolean available(Account account) {
         return account.isEnabled() && account.getXmppConnection() != null
-                && account.getXmppConnection().getFeatures().sm()
                 && account.getXmppConnection().getFeatures().push() && provider() != null;
     }
     public boolean isStub() { return false; }
-    void registerPushTokenOnServer(Conversation conversation) { /* MUC offline registration is handled separately. */ }
+    public void registerPushTokenOnServer(Conversation conversation) {
+        main.post(() -> {
+            if(closed || !conversation.getAccount().isEnabled() || !conversation.getMucOptions().online())return;
+            String roomSession=sessions.get(conversation.getAccount().getUuid());
+            String key=conversation.getAccount().getUuid()+":muc:"+conversation.getUuid()+":"+roomSession;
+            if(!enabledThisSession.add(key))return;
+            inFlight.add(key);
+            IqPacket query=new IqPacket(IqPacket.TYPE.GET);
+            query.setTo(conversation.getJid().asBareJid());query.addChild("query",MucOfflineRegistration.REGISTER);
+            service.sendIqPacket(conversation.getAccount(),query,(account,response)->main.post(()-> {
+                if(closed || !java.util.Objects.equals(roomSession,sessions.get(account.getUuid()))) {inFlight.remove(key);return;}
+                IqPacket submit=MucOfflineRegistration.submit(conversation.getJid(),conversation.getMucOptions().getActualNick(),response);
+                if(submit==null) {inFlight.remove(key);return;}
+                service.sendIqPacket(account,submit,(a,result)->main.post(()->inFlight.remove(key)));
+            }));
+            main.postDelayed(()->inFlight.remove(key),25_000L);
+        });
+    }
     void unregisterChannel(Account account, String hash) { /* No legacy Firebase channel is retained. */ }
     void connectionClosed() { enabledThisSession.clear(); }
     void close() {
@@ -159,5 +202,7 @@ public final class PushManagementService {
         if (running.get() == this) running.clear();
         main.removeCallbacksAndMessages(null);
         inFlight.clear();
+        calls.clear();
+        sessions.clear();
     }
 }
