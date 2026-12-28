@@ -33,7 +33,6 @@ public final class ProfileWorkspace {
             if (account != null) intent.putExtra("jid", account.getJid().asBareJid().toEscapedString());
             activity.startActivity(intent);
             activity.overridePendingTransition(0, 0);
-            if (activity instanceof EditAccountActivity) activity.finish();
         };
         if (activity instanceof NavigationGuard) ((NavigationGuard) activity).beforeProfileNavigation(action);
         else action.run();

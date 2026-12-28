@@ -90,6 +90,7 @@ import okhttp3.HttpUrl;
 public class EditAccountActivity extends OmemoActivity implements OnAccountUpdate, OnUpdateBlocklist,
         OnKeyStatusUpdated, OnCaptchaRequested, KeyChainAliasCallback, XmppConnectionService.OnShowErrorToast, XmppConnectionService.OnMamPreferencesFetched, ProfileWorkspace.NavigationGuard {
 
+    private static final String EXTRA_RESET_PROFILE = "de.xmpp.blabber.RESET_PROFILE";
     public static final String EXTRA_OPENED_FROM_NOTIFICATION = "opened_from_notification";
     public static final String EXTRA_FORCE_REGISTER = "force_register";
 
@@ -647,6 +648,11 @@ public class EditAccountActivity extends OmemoActivity implements OnAccountUpdat
 
     @Override
     protected void onCreate(final Bundle savedInstanceState) {
+        if (getIntent().getBooleanExtra(EXTRA_RESET_PROFILE, false)) {
+            getIntent().removeExtra(EXTRA_RESET_PROFILE);
+            // A singleTop profile switch must not restore the previous account's fields.
+            if (savedInstanceState != null) savedInstanceState.clear();
+        }
         super.onCreate(savedInstanceState);
         if (savedInstanceState != null) {
             this.mSavedInstanceAccount = savedInstanceState.getString("account");
@@ -843,6 +849,11 @@ public class EditAccountActivity extends OmemoActivity implements OnAccountUpdat
     @Override
     public void onNewIntent(final Intent intent) {
         super.onNewIntent(intent);
+        if (intent != null && intent.getBooleanExtra(ProfileWorkspace.EXTRA_COLUMNS, false)) {
+            setIntent(intent.putExtra(EXTRA_RESET_PROFILE, true));
+            recreate();
+            return;
+        }
         if (intent != null && intent.getData() != null) {
             final XmppUri uri = new XmppUri(intent.getData());
             if (xmppConnectionServiceBound) {
