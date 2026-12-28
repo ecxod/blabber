@@ -1,0 +1,4 @@
+pywebpush==2.5.0
+slixmpp==1.18.0
+requests==2.34.2
+urllib3==2.8.1
