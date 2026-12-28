@@ -49,6 +49,30 @@ public final class PushProbeInstrumentation extends Instrumentation {
             result.putString("status", registration.optString("status"));
             result.putString("accountStatus", account.getStatus().toString());
             result.putString("provider", service[0].getPushManagementService().provider());
+            if ("client-version".equals(arguments.getString("phase")) && registration.optBoolean("ready")) {
+                de.xmpp.blabber.xmpp.Jid peer = de.xmpp.blabber.xmpp.Jid.of(input.getString("peer"));
+                long presenceDeadline = System.currentTimeMillis() + 20000L;
+                while (System.currentTimeMillis() < presenceDeadline
+                        && account.getRoster().getContact(peer).getPresences().getPresencesMap().isEmpty()) Thread.sleep(100);
+                runOnMainSync(() -> service[0].findOrCreateConversation(account, peer, false, false));
+                android.content.Intent profile = new android.content.Intent(context, de.xmpp.blabber.ui.ContactDetailsActivity.class)
+                        .setAction(de.xmpp.blabber.ui.ContactDetailsActivity.ACTION_VIEW_CONTACT)
+                        .putExtra("account", account.getJid().asBareJid().toEscapedString())
+                        .putExtra("contact", peer.asBareJid().toEscapedString()).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                Activity activity = startActivitySync(profile);
+                java.util.concurrent.atomic.AtomicReference<String> label = new java.util.concurrent.atomic.AtomicReference<>("");
+                long versionDeadline = System.currentTimeMillis() + 20000L;
+                while (System.currentTimeMillis() < versionDeadline) {
+                    runOnMainSync(() -> {
+                        android.widget.TextView view = activity.findViewById(de.xmpp.blabber.R.id.contact_client_versions);
+                        label.set(view == null ? "" : view.getText().toString());
+                    });
+                    if (label.get().contains("Blabber 9.8.7-fixture")) break;
+                    Thread.sleep(100);
+                }
+                result.putBoolean("clientVersionShown", label.get().contains("Blabber 9.8.7-fixture"));
+                runOnMainSync(activity::finish);
+            }
         } finally { if (didBind) context.unbindService(connection); }
     }
     @Override public void onStart() {
