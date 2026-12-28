@@ -112,6 +112,8 @@ dependencies {
     implementation 'io.sentry:sentry-android-core:8.38.0'
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.16'
+    debugImplementation 'org.unifiedpush.android:connector:3.3.6'
+    debugImplementation 'org.unifiedpush.android:embedded-fcm-distributor:3.1.0'
     testImplementation 'org.conscrypt:conscrypt-openjdk-uber:2.10.0'
     implementation 'com.otaliastudios:transcoder:0.9.1' // 0.10.4 seems to be buggy
     implementation project(':libs:AXML')
@@ -147,6 +149,10 @@ android {
 
         archivesBaseName = "Blabber-$versionName"
         applicationId "de.xmpp.blabber"
+        if (providers.gradleProperty("pushProbe").getOrElse("false").toBoolean()) {
+            applicationId "de.xmpp.blabber.pushprobe"
+            testInstrumentationRunner "de.xmpp.blabber.tests.PushProbeInstrumentation"
+        }
         if (providers.gradleProperty("cryptoProbe").getOrElse("false").toBoolean()) {
             testInstrumentationRunner "de.xmpp.blabber.services.CryptoProbeInstrumentation"
         }
