@@ -675,8 +675,6 @@
     <string name="error_no_keys_to_trust_presence">No hi ha claus disponibles per a aquest contacte.\n Assegura\'t que teniu subscripció de presència mútua.</string>
     <string name="mark_as_read">Marcar como a llegit</string>
     <string name="server_info_partial">Parcial</string>
-    <string name="pref_show_foreground_service_summary">Alguns dispositius Android tancaràn algunes aplicacions després d\'un temps i no podrà rebre nous missatges. Si te aquests problemes, intente activar el servei de primer pla. Però tingui en compte que tindrà una notificació permanent amb aquesta opció marcada.</string>
-    <string name="pref_show_foreground_service">Utilitzar servei en primer pla</string>
     <string name="update_service">Servei d\'actualització de Blabber</string>
     <string name="install_update">Instal·lar actualizació?</string>
     <string name="highlight_in_muc">anomena usuari</string>
@@ -934,9 +932,7 @@
     <string name="waiting_for_transfer">A l\'espera d\'un enviament</string>
     <string name="me_quote">Jo:</string>
     <string name="your_status">El teu estat</string>
-    <string name="pref_use_invidious">Substituir els enllaços de YouTube per Invidious</string>
     <string name="pref_use_inner_storage">Utilitzar l\'emmagatzematge intern per a guardar els mitjans de comunicació</string>
-    <string name="pref_use_invidious_summary">Invidious és una alternativa a YouTube que respecta la privacitat</string>
     <string name="pref_use_inner_storage_summary">Cap aplicació podrà llegir els mitjans de comunicació des de l\'emmagatzematge intern</string>
     <string name="this_device">Aquest dispositiu</string>
     <string name="intro_desc_main">Més informació…</string>
@@ -1077,8 +1073,6 @@
     <string name="n_missed_calls_from_x">%1$d trucades perdudes de %2$s</string>
     <string name="n_missed_calls">%d trucades perdudes</string>
     <string name="n_missed_calls_from_m_contacts">%1$d trucades perdudes de %2$d contactes</string>
-    <string name="pref_invidious_host_summary">Utilitzar un servidor invidious personalitzat</string>
-    <string name="pref_invidious_host">Servidor invidious</string>
     <string name="updated_to_blabber">Hem actualitzat amb èxit Pix-Art Messenger a Blabber\n\nLa cooperació dels dos projectes Blabber i Pix-Art Messenger es va ampliar al novembre de 2020. En el futur, l\'aplicació per a Android Pix-Art Messenger continuarà sota el nom de Blabber.\n\nEl que pots esperar:\n- La gamma de funcions continua sent la mateixa\n- Les sales de xat de suport es fusionen\n- Els colors i els logotips s\'adapten a Blabber\n- L\'aplicació continua estant disponible de manera gratuïta en Google Play Store i F-Droid Store\n\n- El teu equip de Blabber</string>
     <string name="updated_to_blabber_google">Hem de disculpar-nos per no haver pogut actualitzar directament a Blabber. En el següent enllaç rebrà les instruccions per a transferir tots els seus perfils de Pix-Art Messenger a Blabber. En fer clic a moure dades s\'intenten moure tots els arxius enviats i rebuts de Pix-Art Messenger a Blabber. Després d\'una migració reeixida tingui en compte que ha d\'eliminar Pix-Art Messenger del teu dispositiu.</string>
     <string name="link">Enllaç</string>

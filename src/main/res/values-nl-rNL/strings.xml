@@ -678,8 +678,6 @@
     <string name="error_no_keys_to_trust_presence">Er zijn geen bruikbare sleutels beschikbaar voor dit contact.\nZorg dat je allebei op elkaars aanwezigheidsupdates bent geabonneerd.</string>
     <string name="mark_as_read">Als gelezen markeren</string>
     <string name="server_info_partial">gedeeltelijk</string>
-    <string name="pref_show_foreground_service_summary">Sommige Android-apparaten sluiten apps af na een bepaalde tijd, waardoor het niet meer mogelijk is om berichten te ontvangen. Als je zulke problemen ondervindt, probeer dan de voorgrondservice in te schakelen. Dit betekent wel dat er een permanente melding over die voorgrondservice zal verschijnen.</string>
-    <string name="pref_show_foreground_service">Voorgrondservice gebruiken</string>
     <string name="update_service">Blabber updateservice</string>
     <string name="install_update">Update installeren?</string>
     <string name="highlight_in_muc">gebruiker uitlichten</string>
@@ -937,9 +935,7 @@
     <string name="waiting_for_transfer">Wachten op overdracht</string>
     <string name="me_quote">Ik:</string>
     <string name="your_status">Je status</string>
-    <string name="pref_use_invidious">YouTube-links vervangen met Invidious</string>
     <string name="pref_use_inner_storage">Afgeschermde opslag gebruiken voor media</string>
-    <string name="pref_use_invidious_summary">Invidious is een privacy-vriendelijk alternatief voor YouTube</string>
     <string name="pref_use_inner_storage_summary">Andere apps zullen de media niet kunnen benaderen</string>
     <string name="this_device">Dit apparaat</string>
     <string name="intro_desc_main">Meer informatie…</string>
@@ -1080,8 +1076,6 @@
     <string name="n_missed_calls_from_x">%1$d gemiste oproepen van %2$s</string>
     <string name="n_missed_calls">%d gemiste oproepen</string>
     <string name="n_missed_calls_from_m_contacts">%1$d gemiste oproepen van %2$d contacten</string>
-    <string name="pref_invidious_host_summary">Gebruik een andere server voor Invidious</string>
-    <string name="pref_invidious_host">Invidious-server</string>
     <string name="updated_to_blabber">We hebben Pix-Art Messenger succesvol geüpdatet naar Blabber\n\nDe samenwerking van de projecten Blabber en Pix-Art Messenger is in november 2020 uitgebreid. In de toekomst zal de Android-app Pix-Art Messenger worden voortgezet onder de naam Blabber.\n\nWat je kunt verwachten:\n- Functieaanbod blijft gelijk\n- Ondersteunende chatrooms worden samengevoegd\n- Kleuren en logo\'s worden aangepast aan Blabber\n- App is nog steeds gratis beschikbaar in Google Play Store en F-Droid Store\n\nHet Blabber Team</string>
     <string name="updated_to_blabber_google">We moeten ons verontschuldigen dat we niet rechtstreeks konden updaten naar Blabber. Via de volgende link krijg je instructies over hoe je al je profielen van Pix-Art Messenger kunt overzetten naar Blabber. Door op gegevens verplaatsen te klikken proberen we alle verzonden en ontvangen bestanden van Pix-Art Messenger te verplaatsen naar Blabber. Vergeet niet om na een succesvolle migratie Pix-Art Messenger van je toestel te verwijderen.</string>
     <string name="link">Link</string>

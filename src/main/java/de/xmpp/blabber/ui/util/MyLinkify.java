@@ -29,18 +29,13 @@
 
 package de.xmpp.blabber.ui.util;
 
-import android.content.Context;
-import android.content.SharedPreferences;
 import android.net.Uri;
-import android.preference.PreferenceManager;
 import android.text.Editable;
 import android.text.SpannableString;
-import android.text.SpannableStringBuilder;
 import android.text.TextUtils;
 import android.text.util.Linkify;
 import android.util.Base64;
 import android.util.Log;
-import android.webkit.URLUtil;
 
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
@@ -48,59 +43,13 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import de.xmpp.blabber.Config;
-import de.xmpp.blabber.R;
-import de.xmpp.blabber.ui.SettingsActivity;
 import de.xmpp.blabber.ui.text.FixedURLSpan;
 import de.xmpp.blabber.utils.Patterns;
 import de.xmpp.blabber.utils.XmppUri;
 
 public class MyLinkify {
-
-    private final static Pattern youtubePattern = Pattern.compile("(www\\.|m\\.)?(youtube\\.com|youtu\\.be|youtube-nocookie\\.com)/(((?!([\"'<])).)*)");
-    private final static String youtubeURLPattern = "(?:youtube(?:-nocookie)?\\.com\\/(?:[^\\/\\n\\s]+\\/\\S+\\/|(?:v|e(?:mbed)?)\\/|\\S*?[?&]v=)|youtu\\.be\\/)([a-zA-Z0-9_-]{11})";
-
-    public static boolean isYoutubeUrl(String url) {
-        return !url.isEmpty() && url.matches("(?i:http|https):\\/\\/" + youtubePattern);
-    }
-
-    public static String getYoutubeVideoId(String url) {
-        if (url == null || url.trim().length() <= 0) {
-            return null;
-        }
-        final Pattern pattern = Pattern.compile(youtubeURLPattern, Pattern.CASE_INSENSITIVE);
-        final Matcher matcher = pattern.matcher(url);
-        if (matcher.find()) {
-            return matcher.group(1);
-        }
-        return null;
-    }
-
-    public static String getYoutubeImageUrl(String url) {
-        return "https://img.youtube.com/vi/" + getYoutubeVideoId(url) + "/0.jpg";
-    }
-
-    public static String replaceYoutube(Context context, String content) {
-        return replaceYoutube(context, new SpannableStringBuilder(content)).toString();
-    }
-
-    public static SpannableStringBuilder replaceYoutube(Context context, SpannableStringBuilder content) {
-        Matcher matcher = youtubePattern.matcher(content);
-        if (useInvidious(context)) {
-            while (matcher.find()) {
-                final String youtubeId = matcher.group(3);
-                if (matcher.group(2) != null && matcher.group(2).equals("youtu.be")) {
-                    content = new SpannableStringBuilder(content.toString().replaceAll("https://" + Pattern.quote(matcher.group()), Matcher.quoteReplacement("https://" + invidiousHost(context) + "/watch?v=" + youtubeId + "&local=true")));
-                } else {
-                    content = new SpannableStringBuilder(content.toString().replaceAll("https://" + Pattern.quote(matcher.group()), Matcher.quoteReplacement("https://" + invidiousHost(context) + "/" + youtubeId + "&local=true")));
-                }
-            }
-        }
-        return content;
-    }
 
     // https://github.com/M66B/FairEmail/blob/master/app/src/main/java/eu/faircode/email/UriHelper.java
     // https://github.com/newhouse/url-tracking-stripper
@@ -294,19 +243,6 @@ public class MyLinkify {
         return (changed ? new SpannableString(builder.build().toString()) : new SpannableString(uri.toString()));
     }
 
-    private static boolean isValid(String url) {
-        String urlstring = url;
-        if (!urlstring.toLowerCase(Locale.US).startsWith("http://") && !urlstring.toLowerCase(Locale.US).startsWith("https://")) {
-            urlstring = "https://" + url;
-        }
-        try {
-            return URLUtil.isValidUrl(urlstring) && Patterns.WEB_URL.matcher(urlstring).matches();
-        } catch (Exception e) {
-            Log.d(Config.LOGTAG, "Could not use invidious host and using youtube-nocookie " + e);
-        }
-        return false;
-    }
-
     private static final Linkify.TransformFilter WEBURL_TRANSFORM_FILTER = (matcher, url) -> {
         if (url == null) {
             return null;
@@ -359,20 +295,6 @@ public class MyLinkify {
 
     private static boolean isAlphabetic(final int code) {
         return Character.isAlphabetic(code);
-    }
-
-    private static String invidiousHost(Context context) {
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-        String invidioushost = sharedPreferences.getString(SettingsActivity.INVIDIOUS_HOST, context.getResources().getString(R.string.invidious_host));
-        if (invidioushost.length() == 0) {
-            invidioushost = context.getResources().getString(R.string.invidious_host);
-        }
-        return invidioushost;
-    }
-
-    private static boolean useInvidious(Context context) {
-        SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
-        return sharedPreferences.getBoolean(SettingsActivity.USE_INVIDIOUS, context.getResources().getBoolean(R.bool.use_invidious));
     }
 
     public static void addLinks(Editable body, boolean includeGeo, boolean includePhone) {

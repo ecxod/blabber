@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     android:key="main_screen">
+    <ListPreference android:key="app_language" android:persistent="false"
+        android:title="@string/pref_app_language" android:dialogTitle="@string/pref_app_language" />
     <Preference android:key="app_updates" android:title="@string/github_update_title" />
     <Preference android:key="call_permissions" android:title="@string/call_permission_title" />
     <!--UI-->
@@ -418,18 +420,6 @@
             android:key="use_inner_storage"
             android:summary="@string/pref_use_inner_storage_summary"
             android:title="@string/pref_use_inner_storage" />
-        <CheckBoxPreference
-            android:defaultValue="@bool/use_invidious"
-            android:disableDependentsState="false"
-            android:key="use_invidious"
-            android:summary="@string/pref_use_invidious_summary"
-            android:title="@string/pref_use_invidious" />
-        <EditTextPreference
-            android:defaultValue="@string/invidious_host"
-            android:dependency="use_invidious"
-            android:key="invidious_host"
-            android:summary="@string/pref_invidious_host_summary"
-            android:title="@string/pref_invidious_host" />
 
         <PreferenceCategory android:title="@string/pref_create_backup">
             <Preference
@@ -467,11 +457,6 @@
         <PreferenceCategory
             android:key="general"
             android:title="@string/pref_general">
-            <CheckBoxPreference
-                android:defaultValue="@bool/show_foreground_service"
-                android:key="show_foreground_service"
-                android:summary="@string/pref_show_foreground_service_summary"
-                android:title="@string/pref_show_foreground_service" />
             <PreferenceScreen
                 android:key="huawei"
                 android:summary="@string/huawei_protected_apps_summary"

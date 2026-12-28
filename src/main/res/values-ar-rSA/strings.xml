@@ -762,8 +762,6 @@
     <string name="n_missed_calls_from_x">%1$d مكالمات فائتة من %2$s</string>
     <string name="n_missed_calls">%d مكالمة فائتة</string>
     <string name="n_missed_calls_from_m_contacts">%1$d مكالمات فائتة من %2$d متراسلين</string>
-    <string name="pref_invidious_host_summary">استخدم خادم Invidious مخصص</string>
-    <string name="pref_invidious_host">خادم Invidious</string>
     <string name="link">رابط</string>
     <string name="no_application_found">لم يُعثر على أيّ تطبيق</string>
     <string name="move_data">انقل البيانات</string>

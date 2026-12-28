@@ -1,6 +1,5 @@
 package de.xmpp.blabber.services;
 
-import static de.xmpp.blabber.ui.util.MyLinkify.replaceYoutube;
 import static de.xmpp.blabber.utils.Compatibility.s;
 
 import android.app.Notification;
@@ -1411,14 +1410,14 @@ public class NotificationService {
                 SpannableString styledString;
                 for (Message message : messages) {
                     final SpannableString name = UIHelper.getColoredUsername(mXmppConnectionService, message);
-                    styledString = new SpannableString(name + ": " + replaceYoutube(mXmppConnectionService, message.getBody()));
+                    styledString = new SpannableString(name + ": " + message.getBody());
                     style.addLine(styledString);
                 }
                 builder.setStyle(style);
                 int count = messages.size();
                 if (count == 1) {
                     final SpannableString name = UIHelper.getColoredUsername(mXmppConnectionService, messages.get(0));
-                    styledString = new SpannableString(name + ": " + replaceYoutube(mXmppConnectionService, messages.get(0).getBody()));
+                    styledString = new SpannableString(name + ": " + messages.get(0).getBody());
                     builder.setContentText(styledString);
                     builder.setTicker(styledString);
                 } else {

@@ -670,8 +670,6 @@
     <string name="error_no_keys_to_trust_presence">Bu kontakt üçün istifadə edilə bilən açarlar mövcud deyil.\nQarşılıqlı iştirak abunə olduğunuzdan əmin olun.</string>
     <string name="mark_as_read">Oxunulmuş kimi qeyd edin</string>
     <string name="server_info_partial">hissəli</string>
-    <string name="pref_show_foreground_service_summary">Bəzi Android cihazları bir müddət sonra bəzi tətbiqləri bağlayacaq və yeni mesajlar ala bilməyəcəksiniz. Bu cür problemləriniz varsa, ön planda olan xidməti aktivləşdirməyə çalışın. Ancaq unutmayın ki, bu seçim yoxlanılaraq daimi bir bildiriş olacaq.</string>
-    <string name="pref_show_foreground_service">Ön plan xidmətləri</string>
     <string name="update_service">Blabber serveri yenilədi</string>
     <string name="install_update">Yeniləmə quraşdırılsın?</string>
     <string name="highlight_in_muc">istifadəçi vurğulamaq</string>
@@ -929,9 +927,7 @@
     <string name="waiting_for_transfer">Transferi gözləyirəm</string>
     <string name="me_quote">Mən:</string>
     <string name="your_status">Sənin statusun</string>
-    <string name="pref_use_invidious">YouTube linkləri Invidious ilə əvəz edin</string>
     <string name="pref_use_inner_storage">Faylları saxlamaq üçün daxili yaddaşdan istifadə</string>
-    <string name="pref_use_invidious_summary">Invidious-bu YouTube-un şəxsi və dostsayağı alternativ servisdir</string>
     <string name="pref_use_inner_storage_summary">Digər tətbiqlər daxili yaddaşdan faylları oxuya bilməyəcək</string>
     <string name="this_device">Bu cihaz</string>
     <string name="intro_desc_main">Daha ətraflı…</string>
@@ -1070,8 +1066,6 @@
     <string name="n_missed_calls_from_x">%2$s kontaktından %1$d cavabsız zəng</string>
     <string name="n_missed_calls">%d cavabsız zəng</string>
     <string name="n_missed_calls_from_m_contacts">%2$d kontaktdan %1$d cavabsız zəng</string>
-    <string name="pref_invidious_host_summary">Əlavə invidious hostun istifadəsi</string>
-    <string name="pref_invidious_host">Invidious hostu</string>
     <string name="updated_to_blabber">Biz uğurla Pix-Art Messenger-dən Blabber-ə keçdik\n\nİki layihənin əməkdaşlığı Blabber- i düzəltdik. Pıx-Art Messenger isə 2020-ci ilin noyabrında genişləndirilib. Gələcəkdə Pıx-Art Messenger Android tətbiqi blabber adı altında davam edəcək.\n\nNə gözləmək olar:\n- Həmin funksiyalar qalır\n- Çat otağların köçürmə imkanı\n- Rənglər və loqotiplər Blabber-ə uyğunlaşdırılmışdır\n- Tətbiq Google Play Store və F-Droid Store-da pulsuz olaraq mövcuddur\n\nSizin Blabber Team</string>
     <string name="updated_to_blabber_google">Birbaşa Blabber-ə yeniləyə bilmədiyimiz üçün üzr istəməliyik. Aşağıdakı keçid altında bütün profillərinizi Pix-Art Messenger-dən Blabber-ə köçürmək barədə təlimat alacaqsınız. Hərəkət məlumatlarına tıklayaraq göndərilən və alınan bütün sənədləri Pix-Art Messenger-dən Blabber-ə köçürməyə çalışırıq. Uğurlu bir köçdən sonra Pix-Art Messenger\'i cihazınızdan silməyi unutmayın.</string>
     <string name="link">Link</string>

@@ -9,7 +9,6 @@ import static de.xmpp.blabber.ui.SettingsActivity.PLAY_GIF_INSIDE;
 import static de.xmpp.blabber.ui.SettingsActivity.SHOW_LINKS_INSIDE;
 import static de.xmpp.blabber.ui.util.MyLinkify.removeTrackingParameter;
 import static de.xmpp.blabber.ui.util.MyLinkify.removeTrailingBracket;
-import static de.xmpp.blabber.ui.util.MyLinkify.replaceYoutube;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -618,7 +617,7 @@ public class MessageAdapter extends ArrayAdapter<Message> {
         viewHolder.messageBody.setTypeface(null, Typeface.NORMAL);
         if (message.getBody() != null) {
             final SpannableString nick = UIHelper.getColoredUsername(activity.xmppConnectionService, message);
-            SpannableStringBuilder body = new SpannableStringBuilder(replaceYoutube(activity.getApplicationContext(), message.getMergedBody()));
+            SpannableStringBuilder body = new SpannableStringBuilder(message.getMergedBody());
             if (message.getBody().equals(DELETED_MESSAGE_BODY)) {
                 body = body.replace(0, DELETED_MESSAGE_BODY.length(), activity.getString(R.string.message_deleted));
             } else if (message.getBody().equals(DELETED_MESSAGE_BODY_OLD)) {
@@ -816,7 +815,7 @@ public class MessageAdapter extends ArrayAdapter<Message> {
         } else {
             url = removeTrackingParameter(Uri.parse(message.getWebUri())).toString();
         }
-        final String link = replaceYoutube(activity.getApplicationContext(), url);
+        final String link = url;
         final boolean dataSaverDisabled = activity.xmppConnectionService.isDataSaverDisabled();
         viewHolder.richlinkview.setVisibility(mShowLinksInside ? View.VISIBLE : View.GONE);
         if (mShowLinksInside) {
@@ -993,7 +992,7 @@ public class MessageAdapter extends ArrayAdapter<Message> {
 
     private void toggleWhisperInfo(ViewHolder viewHolder, final Message message,
                                    final boolean includeBody, final boolean darkBackground) {
-        SpannableStringBuilder messageBody = new SpannableStringBuilder(replaceYoutube(activity.getApplicationContext(), message.getBody()));
+        SpannableStringBuilder messageBody = new SpannableStringBuilder(message.getBody());
 
         final String mimeType = message.getMimeType();
         if (mimeType != null && message.getMimeType().contains("audio")) {

@@ -70,6 +70,7 @@
 
     <application
         android:name=".BlabberApplication"
+        android:localeConfig="@xml/locales_config"
         android:enableOnBackInvokedCallback="false"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -87,6 +88,10 @@
         tools:ignore="GoogleAppIndexingWarning"
         tools:replace="android:label, android:allowBackup"
         tools:targetApi="r">
+        <service android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false" android:exported="false">
+            <meta-data android:name="autoStoreLocales" android:value="true" />
+        </service>
         <meta-data android:name="de.xmpp.blabber.GITHUB_UPDATES" android:value="${githubUpdatesEnabled}" />
         <activity android:name=".ui.CallPermissionsActivity" android:exported="false" android:label="@string/call_permission_title" />
         <activity android:name=".ui.AppUpdateActivity" android:exported="false" android:label="@string/github_update_title" />

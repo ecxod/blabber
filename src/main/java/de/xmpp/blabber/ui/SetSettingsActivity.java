@@ -7,7 +7,6 @@ import static de.xmpp.blabber.ui.SettingsActivity.EASY_DOWNLOADER;
 import static de.xmpp.blabber.ui.SettingsActivity.FORBID_SCREENSHOTS;
 import static de.xmpp.blabber.ui.SettingsActivity.SHOW_LINKS_INSIDE;
 import static de.xmpp.blabber.ui.SettingsActivity.USE_INNER_STORAGE;
-import static de.xmpp.blabber.ui.SettingsActivity.USE_INVIDIOUS;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -38,7 +37,6 @@ public class SetSettingsActivity extends XmppActivity implements XmppConnectionS
     static final int CHATSTATES = 4;
     static final int CONFIRMMESSAGES = 5;
     static final int LASTSEEN = 6;
-    static final int INVIDIOUS = 7;
     static final int INNER_STORAGE = 8;
     static final int EASY_DOWNLOADER_ATTACHMENTS = 9;
 
@@ -59,6 +57,7 @@ public class SetSettingsActivity extends XmppActivity implements XmppConnectionS
         this.binding = DataBindingUtil.setContentView(this, R.layout.activity_set_settings);
         setSupportActionBar((Toolbar) this.binding.toolbar);
         this.binding.next.setOnClickListener(this::next);
+        this.binding.appLanguageButton.setOnClickListener(v -> de.xmpp.blabber.ui.util.LanguageSettings.showPicker(this));
         createInfoMenu();
         getDefaults();
         setTheme(ThemeHelper.find(this));
@@ -70,7 +69,6 @@ public class SetSettingsActivity extends XmppActivity implements XmppConnectionS
         this.binding.actionInfoChatStates.setOnClickListener(string -> showInfo(CHATSTATES));
         this.binding.actionInfoConfirmMessages.setOnClickListener(string -> showInfo(CONFIRMMESSAGES));
         this.binding.actionInfoLastSeen.setOnClickListener(string -> showInfo(LASTSEEN));
-        this.binding.actionInfoInvidious.setOnClickListener(string -> showInfo(INVIDIOUS));
         this.binding.actionInfoUsingInnerStorage.setOnClickListener(string -> showInfo(INNER_STORAGE));
         this.binding.actionInfoEasyDownloader.setOnClickListener(string -> showInfo(EASY_DOWNLOADER_ATTACHMENTS));
     }
@@ -81,7 +79,6 @@ public class SetSettingsActivity extends XmppActivity implements XmppConnectionS
         this.binding.chatStates.setChecked(getResources().getBoolean(R.bool.chat_states));
         this.binding.confirmMessages.setChecked(getResources().getBoolean(R.bool.confirm_messages));
         this.binding.lastSeen.setChecked(getResources().getBoolean(R.bool.last_activity));
-        this.binding.invidious.setChecked(getResources().getBoolean(R.bool.use_invidious));
         this.binding.usingInnerStorage.setChecked(getResources().getBoolean(R.bool.use_inner_storage));
         this.binding.easyDownloader.setChecked(getResources().getBoolean(R.bool.easy_downloader));
     }
@@ -124,10 +121,6 @@ public class SetSettingsActivity extends XmppActivity implements XmppConnectionS
                 title = getString(R.string.pref_broadcast_last_activity);
                 message = getString(R.string.pref_broadcast_last_activity_summary);
                 break;
-            case INVIDIOUS:
-                title = getString(R.string.pref_use_invidious);
-                message = getString(R.string.pref_use_invidious_summary);
-                break;
             case INNER_STORAGE:
                 title = getString(R.string.pref_use_inner_storage);
                 message = getString(R.string.pref_use_inner_storage_summary);
@@ -156,7 +149,6 @@ public class SetSettingsActivity extends XmppActivity implements XmppConnectionS
         preferences.edit().putBoolean(CHAT_STATES, this.binding.chatStates.isChecked()).apply();
         preferences.edit().putBoolean(CONFIRM_MESSAGES, this.binding.confirmMessages.isChecked()).apply();
         preferences.edit().putBoolean(BROADCAST_LAST_ACTIVITY, this.binding.lastSeen.isChecked()).apply();
-        preferences.edit().putBoolean(USE_INVIDIOUS, this.binding.invidious.isChecked()).apply();
         preferences.edit().putBoolean(USE_INNER_STORAGE, this.binding.usingInnerStorage.isChecked()).apply();
         preferences.edit().putBoolean(EASY_DOWNLOADER, this.binding.easyDownloader.isChecked()).apply();
         FileBackend.switchStorage(xmppConnectionService.usingInnerStorage());

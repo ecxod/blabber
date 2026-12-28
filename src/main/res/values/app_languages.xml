@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="app_language_tags" translatable="false">
+        <item>ar-SA</item>
+        <item>az-AZ</item>
+        <item>bg-BG</item>
+        <item>ca-ES</item>
+        <item>ceb-PH</item>
+        <item>cs-CZ</item>
+        <item>de-DE</item>
+        <item>el-GR</item>
+        <item>en</item>
+        <item>es-ES</item>
+        <item>eu-ES</item>
+        <item>fil-PH</item>
+        <item>fr-FR</item>
+        <item>gl-ES</item>
+        <item>id-ID</item>
+        <item>it-IT</item>
+        <item>ja-JP</item>
+        <item>kn-IN</item>
+        <item>nl-NL</item>
+        <item>pl-PL</item>
+        <item>pt-BR</item>
+        <item>pt-PT</item>
+        <item>ro-RO</item>
+        <item>ru-RU</item>
+        <item>sv-SE</item>
+        <item>tr-TR</item>
+        <item>uk-UA</item>
+        <item>zh-CN</item>
+        <item>zh-TW</item>
+    </string-array>
+</resources>

@@ -678,8 +678,6 @@
     <string name="error_no_keys_to_trust_presence">No hay claves disponibles para este contacto.\n Asegúrate que tenéis suscripción de presencia mutua.</string>
     <string name="mark_as_read">Marcar como leído</string>
     <string name="server_info_partial">Parcial</string>
-    <string name="pref_show_foreground_service_summary">Algunos dispositivos Android cerrarán algunas aplicaciones al cabo de un tiempo y no podrás recibir nuevos mensajes. Si tiene estos problemas, intente activar el servicio de primer plano. Pero tenga en cuenta que tendrá una notificación permanente con esta opción marcada.</string>
-    <string name="pref_show_foreground_service">Usar servicio en primer plano</string>
     <string name="update_service">Servicio de actualización de Blabber</string>
     <string name="install_update">¿Instalar actualización?</string>
     <string name="highlight_in_muc">menciona usuario</string>
@@ -937,9 +935,7 @@
     <string name="waiting_for_transfer">Esperando la transferencia</string>
     <string name="me_quote">Yo:</string>
     <string name="your_status">Tu estado</string>
-    <string name="pref_use_invidious">Cambiar los enlaces de YouTube con Invidious</string>
     <string name="pref_use_inner_storage">Usando almacenamiento interno para almacenar medios</string>
-    <string name="pref_use_invidious_summary">Invidious es una alternativa a YouTube respetuosa con la privacidad</string>
     <string name="pref_use_inner_storage_summary">Otra aplicación no podrá leer los medios desde el almacenamiento interno</string>
     <string name="this_device">Este dispositivo</string>
     <string name="intro_desc_main">Averiguar más…</string>
@@ -1080,8 +1076,6 @@
     <string name="n_missed_calls_from_x">%1$d llamadas perdidas de %2$s</string>
     <string name="n_missed_calls">%d llamadas perdidas</string>
     <string name="n_missed_calls_from_m_contacts">%1$d llamadas perdidas de %2$d contactos</string>
-    <string name="pref_invidious_host_summary">Usar un servidor invidious personalizado</string>
-    <string name="pref_invidious_host">Servidor invidious</string>
     <string name="updated_to_blabber">Hemos actualizado con éxito Pix-Art Messenger a Blabber\n\nLa cooperación de los dos proyectos Blabber y Pix-Art Messenger se amplió en noviembre de 2020. En el futuro, la aplicación de Android Pix-Art Messenger continuará bajo el nombre Blabber.\n\nLo que puede esperar:\n- El rango de funciones sigue siendo el mismo\n- Las salas de chat de soporte se fusionan\n- Los colores y logotipos se adaptan a Blabber\n- La aplicación aún está disponible gratis en Google Play Store y F-Droid Store\n\nTu equipo de Blabber</string>
     <string name="updated_to_blabber_google">Tenemos que disculparnos porque no pudimos actualizar directamente a Blabber. En el siguiente enlace, recibirás instrucciones sobre cómo transferir todos tus perfiles de Pix-Art Messenger a Blabber. Al hacer clic en mover datos, intentamos mover todos los archivos enviados y recibidos desde Pix-Art Messenger a Blabber. Después de una migración exitosa, recuerda eliminar Pix-Art Messenger de su dispositivo.</string>
     <string name="link">Enlace</string>

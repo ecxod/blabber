@@ -532,8 +532,6 @@
     <string name="error_no_keys_to_trust_presence">Tidak ada kunci yang bisa digunakan untuk kontak ini.\nPastikan Anda memiliki langganan kehadiran bersama.</string>
     <string name="mark_as_read">Tandai sudah dibaca</string>
     <string name="server_info_partial">sebagian</string>
-    <string name="pref_show_foreground_service_summary">Beberapa perangkat Android akan menutup beberapa aplikasi setelah jangka waktu tertentu dan Anda tidak akan dapat menerima pesan baru. Jika Anda memiliki masalah seperti itu, cobalah untuk mengaktifkan layanan latar depan. Namun perlu diingat, bahwa Anda akan memiliki pemberitahuan permanen dengan pilihan ini dicentang.</string>
-    <string name="pref_show_foreground_service">Gunakan layanan latar depan</string>
     <string name="install_update">Memasang pembaharuan?</string>
     <string name="highlight_in_muc">sorot pengguna</string>
     <string name="no_application_found_to_open_link">Tidak ada aplikasi yang ditemukan untuk membuka tautan</string>

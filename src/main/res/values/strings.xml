@@ -695,8 +695,6 @@
     <string name="error_no_keys_to_trust_presence">There are no usable keys available for this contact.\nMake sure you have mutual presence subscription.</string>
     <string name="mark_as_read">Mark as read</string>
     <string name="server_info_partial">partial</string>
-    <string name="pref_show_foreground_service_summary">Some Android devices will close some apps after a period of time and you won’t be able to receive new messages. If you have such problems, try to activate the foreground service. But keep in mind, that you will have a permanent notification with this option checked.</string>
-    <string name="pref_show_foreground_service">Use foreground service</string>
     <string name="update_service">Blabber update service</string>
     <string name="install_update">Install update?</string>
     <string name="highlight_in_muc">highlight user</string>
@@ -955,10 +953,8 @@
     <string translatable="false" name="x_user_quote">%s:</string>
     <string name="me_quote">Me:</string>
     <string name="your_status">Your status</string>
-    <string name="pref_use_invidious">Replace YouTube links with Invidious</string>
-    <string name="pref_use_inner_storage">Using inner storage to store Media</string>
-    <string name="pref_use_invidious_summary">Invidious is a privacy friendly alternative to YouTube</string>
-    <string name="pref_use_inner_storage_summary">Other App won\'t be able to read the media from inner storage</string>
+    <string name="pref_use_inner_storage">Store media only in Blabber</string>
+    <string name="pref_use_inner_storage_summary">Off: save new media in shared storage, accessible to other apps with permission. On: save new media in private app storage. Existing files are not moved or hidden. You can still share media explicitly.</string>
     <string name="this_device">This device</string>
     <string name="intro_desc_main">Learn more…</string>
     <string name="welcome_header">Welcome to\nBlabber</string>
@@ -1099,8 +1095,6 @@
     <string name="n_missed_calls_from_x">%1$d missed calls from %2$s</string>
     <string name="n_missed_calls">%d missed calls</string>
     <string name="n_missed_calls_from_m_contacts">%1$d missed calls from %2$d contacts</string>
-    <string name="pref_invidious_host_summary">Use a custom invidious host</string>
-    <string name="pref_invidious_host">Invidious host</string>
     <string name="updated_to_blabber">We have successfully updated Pix-Art Messenger to Blabber\n\nThe cooperation of the two projects Blabber and Pix-Art Messenger was expanded in November 2020. In the future, the Android app Pix-Art Messenger will be continued under the name Blabber.\n\nWhat you can expect:\n- Range of functions remains the same\n- Support chat rooms are merged\n- Colors and logos are adapted to Blabber\n- App is still available for free in Google Play Store and F-Droid Store\n\nYour Blabber Team</string>
     <string name="updated_to_blabber_google">We have to apologize that we could not update directly to Blabber. Under the following link you will receive instructions on how to transfer all your profiles from Pix-Art Messenger to Blabber. By clicking on move data we try to move all sent and received files from Pix-Art Messenger to Blabber. After a successfully migration keep in mind to remove Pix-Art Messenger from your device.</string>
     <string name="link">Link</string>

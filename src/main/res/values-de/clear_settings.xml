@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pref_app_language">Sprache der App</string>
+    <string name="pref_system_language">Systemsprache</string>
+    <string name="pref_use_inner_storage">Medien nur in Blabber speichern</string>
+    <string name="pref_use_inner_storage_summary">Aus: neue Medien im gemeinsamen Speicher, für andere Apps mit Berechtigung erreichbar. An: neue Medien im privaten App-Speicher. Vorhandene Dateien werden nicht verschoben oder versteckt. Gezieltes Teilen bleibt möglich.</string>
+</resources>

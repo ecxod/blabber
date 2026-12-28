@@ -666,8 +666,6 @@
     <string name="error_no_keys_to_trust_presence">Não existem chaves utilizáveis disponíveis para esse contato.\nCertifique-se de ter a subscrição de presença mútua.</string>
     <string name="mark_as_read">Marcar como lido</string>
     <string name="server_info_partial">parcial</string>
-    <string name="pref_show_foreground_service_summary">Alguns dispositivos Android fecham alguns aplicativos depois de um tempo e você não conseguirá receber novas mensagens. Se você tiver tais problemas, tente ativar o serviço em primeiro plano. Mas lembre-se que você terá uma notificação permanente ao marcar essa opção.</string>
-    <string name="pref_show_foreground_service">Usar serviço em primeiro plano</string>
     <string name="update_service">serviço de atualização Blabber</string>
     <string name="install_update">Instalar atualização?</string>
     <string name="highlight_in_muc">destacar usuário</string>
@@ -874,7 +872,6 @@
     <string name="waiting_for_transfer">Esperando para transferir</string>
     <string name="me_quote">Eu:</string>
     <string name="your_status">Seu status</string>
-    <string name="pref_use_invidious">Substituir links do YouTube pelo Invidious</string>
     <string name="pref_use_inner_storage">Usando o armazenamento interno para armazenar mídia</string>
     <string name="this_device">Este dispositivo</string>
     <string name="intro_desc_main">Saiba mais…</string>
@@ -971,7 +968,6 @@
     <string name="missed_call_from_x">Chamada perdida de %s</string>
     <string name="n_missed_calls">%d chamadas perdidas</string>
     <string name="n_missed_calls_from_m_contacts">%1$d chamadas perdidas de %2$d contatos</string>
-    <string name="pref_invidious_host">Host Invidious</string>
     <string name="link">Link</string>
     <string name="no_application_found">Nenhum aplicativo encontrado</string>
     <string name="move_data">Mover dados</string>

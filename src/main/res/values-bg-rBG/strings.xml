@@ -609,8 +609,6 @@
     <string name="error_no_keys_to_trust_presence">Нема налични ключове за този контакт.\nУвери се, че имаш абонамент за взаимно присъствие.</string>
     <string name="mark_as_read">Маркирай като прочетено</string>
     <string name="server_info_partial">частично</string>
-    <string name="pref_show_foreground_service_summary">Някои устройства с Android ще затворят някои приложения след определен период от време и няма да можете да получавате нови съобщения. Ако имате такива проблеми, опитайте да активирате услугата на преден план. Но имайте предвид, че ще имате постоянно уведомление с тази опция.</string>
-    <string name="pref_show_foreground_service">Използвай услугата на преден план</string>
     <string name="install_update">Инсталирай подножението?</string>
     <string name="highlight_in_muc">маркирай потребителя</string>
     <string name="no_application_found_to_open_link">Не е намерена програма за отваряне на адреса</string>

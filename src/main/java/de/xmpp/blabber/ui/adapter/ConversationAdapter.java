@@ -1,6 +1,5 @@
 package de.xmpp.blabber.ui.adapter;
 
-import static de.xmpp.blabber.ui.util.MyLinkify.replaceYoutube;
 
 import android.content.SharedPreferences;
 import android.graphics.Typeface;
@@ -250,7 +249,7 @@ public class ConversationAdapter
                 if (message.hasDeletedBody()) {
                     viewHolder.binding.conversationLastmsg.setText(UIHelper.shorten(activity.getString(R.string.message_deleted)));
                 } else {
-                    SpannableStringBuilder body = new SpannableStringBuilder(replaceYoutube(activity.getApplicationContext(), preview.first.toString()));
+                    SpannableStringBuilder body = new SpannableStringBuilder(preview.first.toString());
                     StylingHelper.format(body, viewHolder.binding.conversationLastmsg.getCurrentTextColor(), true);
                     viewHolder.binding.conversationLastmsg.setText(UIHelper.shorten(body));
                 }

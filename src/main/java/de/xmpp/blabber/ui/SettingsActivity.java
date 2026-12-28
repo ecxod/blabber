@@ -84,9 +84,7 @@ public class SettingsActivity extends XmppActivity implements OnSharedPreference
     public static final String FORBID_SCREENSHOTS = "screen_security";
     public static final String CONFIRM_MESSAGES = "confirm_messages";
     public static final String INDICATE_RECEIVED = "indicate_received";
-    public static final String USE_INVIDIOUS = "use_invidious";
     public static final String USE_INNER_STORAGE = "use_inner_storage";
-    public static final String INVIDIOUS_HOST = "invidious_host";
     public static final String ALLOW_MESSAGE_CORRECTION = "allow_message_correction";
     public static final String ALLOW_MESSAGE_RETRACTION = "allow_message_retraction";
     public static final String USE_UNICOLORED_CHATBG = "unicolored_chatbg";
@@ -159,6 +157,7 @@ public class SettingsActivity extends XmppActivity implements OnSharedPreference
                 if (category != null) category.removePreference(importMedia);
             }
         }
+        de.xmpp.blabber.ui.util.LanguageSettings.configure((ListPreference) mSettingsFragment.findPreference("app_language"));
         Preference appUpdates = mSettingsFragment.findPreference("app_updates");
         if (appUpdates != null) {
             appUpdates.setSummary(getString(R.string.github_update_installed, de.xmpp.blabber.BuildConfig.VERSION_NAME));
@@ -701,12 +700,13 @@ public class SettingsActivity extends XmppActivity implements OnSharedPreference
                 TREAT_VIBRATE_AS_SILENT,
                 MANUALLY_CHANGE_PRESENCE,
                 BROADCAST_LAST_ACTIVITY);
-        FileBackend.switchStorage(preferences.getBoolean(USE_INNER_STORAGE, true));
+        if (USE_INNER_STORAGE.equals(name)) {
+            FileBackend.switchStorage(preferences.getBoolean(name, getResources().getBoolean(R.bool.use_inner_storage)));
+        }
         if (name.equals(OMEMO_SETTING)) {
             OmemoSetting.load(this, preferences);
             changeOmemoSettingSummary();
-        } else if (name.equals(SHOW_FOREGROUND_SERVICE)) {
-            xmppConnectionService.toggleForegroundService();
+
         } else if (resendPresence.contains(name)) {
             if (xmppConnectionServiceBound) {
                 if (name.equals(AWAY_WHEN_SCREEN_IS_OFF)

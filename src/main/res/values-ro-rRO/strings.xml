@@ -682,8 +682,6 @@
     <string name="error_no_keys_to_trust_presence">Nu există chei disponibile ce pot fi folosite pentru acest contact.\nAsigurați-vă că ați activat trimiterea de actualizări de prezență reciproce.</string>
     <string name="mark_as_read">Marchează ca citit</string>
     <string name="server_info_partial">parțial</string>
-    <string name="pref_show_foreground_service_summary">Unele dispozitive Android vor închide unele aplicații după o anumită perioadă de timp și nu veți mai putea primi mesaje noi. Dacă aveți astfel de probleme, încercați să activați serviciul de prim-plan. Dar țineți cont de faptul că veți avea o notificare permanentă cu această opțiune bifată.</string>
-    <string name="pref_show_foreground_service">Folosește serviciul activ în prim-plan</string>
     <string name="update_service">serviciul de actualizare Blabber</string>
     <string name="install_update">Instalare actualizare?</string>
     <string name="highlight_in_muc">evidențiere utilizator</string>
@@ -942,10 +940,8 @@
     <string name="waiting_for_transfer">În așteptare pentru transfer</string>
     <string name="me_quote">Eu:</string>
     <string name="your_status">Statusul dumneavoastră</string>
-    <string name="pref_use_invidious">Înlocuiți linkurile YouTube cu Invidious</string>
-    <string name="pref_use_inner_storage">Utilizarea memoriei interne pentru a stoca Media</string>
-    <string name="pref_use_invidious_summary">Invidious este o alternativă la YouTube care respectă confidențialitatea</string>
-    <string name="pref_use_inner_storage_summary">Alte aplicații nu vor putea să citească mediile din memoria internă</string>
+    <string name="pref_use_inner_storage">Stochează media doar în Blabber</string>
+    <string name="pref_use_inner_storage_summary">Debifat: salvează fișierele media noi în spațiul comun, accesibil altor aplicații cu permisiune. Bifat: salvează fișierele noi în spațiul privat al aplicației. Fișierele existente nu sunt mutate sau ascunse. Partajarea explicită rămâne posibilă.</string>
     <string name="this_device">Acest dispozitiv</string>
     <string name="intro_desc_main">Află mai multe…</string>
     <string name="welcome_header">Bine ați venit pe\nBlabber</string>
@@ -1086,8 +1082,6 @@
     <string name="n_missed_calls_from_x">%1$d apeluri ratate de la %2$s</string>
     <string name="n_missed_calls">%d apeluri pierdute</string>
     <string name="n_missed_calls_from_m_contacts">%1$d apeluri ratate de la %2$d contacte</string>
-    <string name="pref_invidious_host_summary">Utilizați o gazdă invidioasă personalizată</string>
-    <string name="pref_invidious_host">Gazdă invidioasă</string>
     <string name="updated_to_blabber">Am actualizat cu succes Pix-Art Messenger la Blabber\n\nCooperarea dintre cele două proiecte Blabber și Pix-Art Messenger a fost extinsă în noiembrie 2020. În viitor, aplicația Android Pix-Art Messenger va fi continuată sub numele Blabber.\n\nLa ce vă puteți aștepta:\n- Gama de funcții rămâne aceeași\n- Camerele de chat de suport sunt unite\n- Culorile și logo-urile sunt adaptate la Blabber\n- Aplicația este în continuare disponibilă gratuit în Google Play Store și F-Droid Store\n\n\n\nAceasta este echipa dumneavoastră Blabber</string>
     <string name="updated_to_blabber_google">Trebuie să ne cerem scuze pentru că nu am putut actualiza direct pe Blabber. Sub următorul link veți primi instrucțiuni despre cum să vă transferați toate profilurile de pe Pix-Art Messenger pe Blabber. Făcând clic pe muta date încercăm să mutăm toate fișierele trimise și primite de pe Pix-Art Messenger pe Blabber. După o migrare reușită țineți cont să eliminați Pix-Art Messenger de pe dispozitivul dumneavoastră.</string>
     <string name="link">Link</string>

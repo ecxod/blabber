@@ -617,8 +617,6 @@
     <string name="error_no_keys_to_trust_presence">此联系人没有可用的密钥。\n确保你们有共同的在线订阅。</string>
     <string name="mark_as_read">标记为已读</string>
     <string name="server_info_partial">部分</string>
-    <string name="pref_show_foreground_service_summary">一些Android设备会在一段时间后关闭一些应用程序，您将无法接收到新的消息。如果您遇到此类问题，请尝试激活前台服务。但请记住，选中此选项后，您将获得永久通知。</string>
-    <string name="pref_show_foreground_service">使用前台服务</string>
     <string name="install_update">安装更新？</string>
     <string name="highlight_in_muc">突出显示用户</string>
     <string name="no_application_found_to_open_link">找不到打开链接的应用程序</string>
@@ -856,8 +854,6 @@
     <string name="unable_to_perform_this_action">无法执行此操作</string>
     <string name="waiting_for_transfer">等待传输</string>
     <string name="your_status">您的状态</string>
-    <string name="pref_use_invidious">用 Invidio 链接替换 Youtube 链接</string>
-    <string name="pref_use_invidious_summary">Invidious是一个更注重隐私的YouTube替代品</string>
     <string name="this_device">此设备</string>
     <string name="intro_desc_main">了解更多...</string>
     <string name="intro_required_permissions">所需权限:</string>

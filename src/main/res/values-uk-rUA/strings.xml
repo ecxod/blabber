@@ -644,8 +644,6 @@
     <string name="error_no_keys_to_trust_presence">Для цього контакту відсутні потрібні ключі.\nПеревірте, що ви обмінялися інформацією про доступність.</string>
     <string name="mark_as_read">Позначити як прочитане</string>
     <string name="server_info_partial">частково</string>
-    <string name="pref_show_foreground_service_summary">Окремі пристрої на ОС Android припиняють дію окремих застосункіа через певний час й таким чином ви можете не мати змоги отримувати нові повідомлення. Якщо у вас виникають такі проблеми, спробуйте увімкнути фонові служби. Зверніть увагу, що з такими налаштуваннями система вас постійно сповіщуватиме про це.</string>
-    <string name="pref_show_foreground_service">Запускати у фоновому режимі</string>
     <string name="install_update">Встановити оновлення?</string>
     <string name="highlight_in_muc">підсвітити контакт</string>
     <string name="no_application_found_to_open_link">Не знайдено застосунку для відкриття посилання</string>
@@ -891,8 +889,6 @@
     <string name="unable_to_perform_this_action">Неможливо виконати цю дію</string>
     <string name="waiting_for_transfer">Очікуємо на передачу</string>
     <string name="your_status">Ваш стан</string>
-    <string name="pref_use_invidious">Замінювати посилання Youtube посиланнями Invidious</string>
-    <string name="pref_use_invidious_summary">Invidious є альтернативою YouTube, яка чутлива до питань конфіденційності</string>
     <string name="this_device">Цей пристрій</string>
     <string name="intro_desc_main">Дізнатися більше…</string>
     <string name="intro_required_permissions">Потрібні дозволи</string>

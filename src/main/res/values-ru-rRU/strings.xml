@@ -698,8 +698,6 @@
     <string name="error_no_keys_to_trust_presence">Для этого контакта не существует доступных ключей.\nMake убедитесь, что у вас есть подписка на взаимное присутствие.</string>
     <string name="mark_as_read">Отметить как прочитанное</string>
     <string name="server_info_partial">частичный</string>
-    <string name="pref_show_foreground_service_summary">Некоторые устройства Android закрывают приложения по прошествии некоторого времени, и вы теряете возможность получать новые сообщения. Если вы столкнулись с такой проблемой - попробуйте активировать фоновую службу. Имейте ввиду, что если эта опция включена - значок уведомления будет отображаться постоянно.</string>
-    <string name="pref_show_foreground_service">Использовать фоновую службу</string>
     <string name="update_service">Служба обновлений Blabber</string>
     <string name="install_update">Установить обновление?</string>
     <string name="highlight_in_muc">отметить пользователя</string>
@@ -959,9 +957,7 @@
     <string name="waiting_for_transfer">Ожидание передачи</string>
     <string name="me_quote">Я:</string>
     <string name="your_status">Ваш статус</string>
-    <string name="pref_use_invidious">Замена ссылок YouTube на Invidious</string>
     <string name="pref_use_inner_storage">Использование внутреннего хранилища для хранения медиа</string>
-    <string name="pref_use_invidious_summary">Invidious - это приватный способ просмотра YouTube</string>
     <string name="pref_use_inner_storage_summary">Другое приложение не сможет прочитать медиа из внутреннего хранилища</string>
     <string name="this_device">Это устройство</string>
     <string name="intro_desc_main">Узнать больше…</string>
@@ -1105,8 +1101,6 @@
     <string name="n_missed_calls_from_x">%1$d пропущенных звонка от %2$s</string>
     <string name="n_missed_calls">%d пропущенных звонков</string>
     <string name="n_missed_calls_from_m_contacts">%1$d пропущенных звонков от %2$d контактов</string>
-    <string name="pref_invidious_host_summary">Использовать пользовательский invidious хост</string>
-    <string name="pref_invidious_host">Invidious хост</string>
     <string name="updated_to_blabber">Мы успешно обновили Pix-Art Messenger до Blabber\n\nСотрудничество проектов Blabber и Pix-Art Messenger было расширено в ноябре 2020 года. В будущем приложение Pix-Art Messenger будет развиваться как Blabber.\n\nЧто Вы можете ожидать:\n- Набор функций остается прежним\n- Чаты поддержки объединены\n- Цвета и логотипы адаптированы под Blabber\n- Приложение все еще доступно бесплатно в Google Play и F-Droid\n\nВаша команда Blabber</string>
     <string name="updated_to_blabber_google">Приносим извинения за то, что не смогли выполнить обновление до Blabber. По ссылке Вы получите инструкции о том, как перенести все свои профили из Pix-Art Messenger в Blabber. Нажимая на кнопку «Переместить данные», мы пытаемся переместить все отправленные и полученные файлы из Pix-Art Messenger в Blabber. После успешной миграции не забудьте удалить Pix-Art Messenger со своего устройства.</string>
     <string name="link">Ссылка</string>

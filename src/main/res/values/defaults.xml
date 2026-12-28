@@ -37,12 +37,9 @@
     <bool name="presence_colored_names">false</bool>
     <bool name="use_max_brightness">false</bool>
     <bool name="auto_rotate">false</bool>
-    <bool name="use_invidious">false</bool>
     <bool name="use_inner_storage">false</bool>
-    <string name="invidious_host">invidious.snopyta.org</string>
     <bool name="plain_text_logs">false</bool>
     <bool name="validate_hostname">false</bool>
-    <bool name="show_foreground_service">true</bool>
     <bool name="warn_unencrypted_chat">true</bool>
     <bool name="hide_you_are_not_participating">false</bool>
     <bool name="use_bundled_emoji">true</bool>
@@ -57,7 +54,7 @@
     <bool name="screen_security">false</bool>
     <bool name="play_gif_inside">false</bool>
     <bool name="prefer_xmpp_avatar">true</bool>
-    <bool name="show_links_inside">true</bool>
+    <bool name="show_links_inside">false</bool>
     <bool name="use_internal_updater">true</bool>
     <bool name="show_own_accounts">true</bool>
     <bool name="vibrate_in_chat">true</bool>
@@ -126,4 +123,5 @@
         <item>https://jabberfr.org/contact/</item>
         <item>https://anoxinon.de/kontakt/</item>
     </string-array>
+    <bool name="show_foreground_service">true</bool>
 </resources>

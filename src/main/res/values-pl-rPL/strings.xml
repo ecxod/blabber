@@ -667,8 +667,6 @@ Nie spowoduje to usunięcia kopii wiadomości przechowywanych na innych urządze
     <string name="error_no_keys_to_trust_presence">Brak dostępnych kluczy dla tego kontaktu.\nUpewnij się, że wzajemnie powiadamiacie się o obecności.</string>
     <string name="mark_as_read">Przeczytane</string>
     <string name="server_info_partial">częściowo</string>
-    <string name="pref_show_foreground_service_summary">Niektóre z urządzeń działających pod kontrolą systemu Android zamykają aplikacje po upływie pewnego okresu czasu i nie będziesz wtedy w stanie odbierać nowych wiadomości, jeśli dotyka Cię podobny problem spróbuj aktywować usługę działania aplikacji na pierwszym planie. Weź jednak pod uwagę, że spowoduje to trwałe wyświetlanie powiadomienia w pasku powiadomień.</string>
-    <string name="pref_show_foreground_service">Usługa na pierwszym planie</string>
     <string name="update_service">Blabber usługa aktualizacji</string>
     <string name="install_update">Zainstalować aktualizację?</string>
     <string name="highlight_in_muc">wymień użytkownika</string>
@@ -924,9 +922,7 @@ Nie spowoduje to usunięcia kopii wiadomości przechowywanych na innych urządze
     <string name="waiting_for_transfer">Oczekiwanie na transfer</string>
     <string name="me_quote">Ja:</string>
     <string name="your_status">Twój status</string>
-    <string name="pref_use_invidious">Zastąp linki do YouTube\'a linkami do Invidiousa</string>
     <string name="pref_use_inner_storage">Używanie pamięci wewnętrznej do przechowywania multimediów</string>
-    <string name="pref_use_invidious_summary">Invidious to szanująca twoją prywatność strona wyświetlająca filmy z YouTube\'a</string>
     <string name="this_device">To urządzenie</string>
     <string name="intro_desc_main">Dowiedz się więcej…</string>
     <string name="welcome_header">Witamy w \nBlabber</string>

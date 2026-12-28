@@ -667,8 +667,6 @@ Blabber mümkün olduğunca veri korumak için çaba gösterecektir.</string>
     <string name="error_no_keys_to_trust_presence">Bu kişinin kullanabileceği kullanılabilir bir anahtar yok.\n Karşılıklı abone olduğunuzdan emin olun.</string>
     <string name="mark_as_read">Okundu olarak işaretle</string>
     <string name="server_info_partial">kısmi</string>
-    <string name="pref_show_foreground_service_summary">Bazı Android cihazlar belirli bir süre sonra bazı uygulamaları kapatacak ve yeni mesajlar alamayacaksınız. Bu tür sorunlarınız varsa, ön plan hizmetini etkinleştirmeyi deneyin. Fakat, bu seçeneği işaretleyerek kalıcı bir bildirimde bulunacağınızı unutmayın.</string>
-    <string name="pref_show_foreground_service">Ön plan hizmetini kullan</string>
     <string name="update_service">Blabber güncelleme hizmeti</string>
     <string name="install_update">Güncellemeyi yükle?</string>
     <string name="highlight_in_muc">kullanıcıyı vurgula</string>
@@ -927,8 +925,6 @@ Bu özelliği kullandığınız zaman IP adresiniz ve arama tercihlerini bu hizm
     <string name="unable_to_perform_this_action">Bu eylemi gerçekleştirilemiyor</string>
     <string name="waiting_for_transfer">Transfer için bekleniyor</string>
     <string name="your_status">Durumunuz</string>
-    <string name="pref_use_invidious">Youtube\'u Invidio.us ile değiştirin</string>
-    <string name="pref_use_invidious_summary">Invidious, YouTube\'a gizlilik dostu bir alternatiftir</string>
     <string name="this_device">Bu cihaz</string>
     <string name="intro_desc_main">Daha fazla bilgi </string>
     <string name="welcome_header">Blabber\'e hoşgeldiniz</string>

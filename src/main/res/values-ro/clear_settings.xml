@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pref_app_language">Limba aplicației</string>
+    <string name="pref_system_language">Limba sistemului</string>
+    <string name="pref_use_inner_storage">Stochează media doar în Blabber</string>
+    <string name="pref_use_inner_storage_summary">Debifat: salvează fișierele media noi în spațiul comun, accesibil altor aplicații cu permisiune. Bifat: salvează fișierele noi în spațiul privat al aplicației. Fișierele existente nu sunt mutate sau ascunse. Partajarea explicită rămâne posibilă.</string>
+</resources>

@@ -686,8 +686,6 @@
     <string name="error_no_keys_to_trust_presence">Für diesen Kontakt sind keine benutzbaren Schlüssel verfügbar.\nStelle sicher, dass du den gegenseitigen Online-Status aktiviert hast.</string>
     <string name="mark_as_read">Als gelesen markieren</string>
     <string name="server_info_partial">teilweise</string>
-    <string name="pref_show_foreground_service_summary">Einige Android-Geräte schließen manche Apps nach einer gewissen Zeitspanne automatisch und du wirst keine neuen Nachrichten mehr empfangen können. Falls du solche Probleme hast, versuche den Vordergrunddienst zu aktivieren. Bitte beachte, dass dadurch ein permanenter Eintrag in der Benachrichtigungsleiste erscheint.</string>
-    <string name="pref_show_foreground_service">Nutze Vordergrunddienst</string>
     <string name="update_service">Blabber-Update-Dienst</string>
     <string name="install_update">Update installieren?</string>
     <string name="highlight_in_muc">Benutzer erwähnen</string>
@@ -945,10 +943,8 @@
     <string name="waiting_for_transfer">Warte auf Übertragung</string>
     <string name="me_quote">Ich:</string>
     <string name="your_status">Dein Status</string>
-    <string name="pref_use_invidious">Ersetze YouTube-Links durch Invidious</string>
-    <string name="pref_use_inner_storage">Nutze versteckten Speicher als Medienspeicher</string>
-    <string name="pref_use_invidious_summary">Invidious ist eine datenschutzfreundliche Alternative zu YouTube</string>
-    <string name="pref_use_inner_storage_summary">Andere Apps können die Medien aus dem versteckten Speicher nicht lesen</string>
+    <string name="pref_use_inner_storage">Medien nur in Blabber speichern</string>
+    <string name="pref_use_inner_storage_summary">Aus: neue Medien im gemeinsamen Speicher, für andere Apps mit Berechtigung erreichbar. An: neue Medien im privaten App-Speicher. Vorhandene Dateien werden nicht verschoben oder versteckt. Gezieltes Teilen bleibt möglich.</string>
     <string name="this_device">Dieses Gerät</string>
     <string name="intro_desc_main">Mehr erfahren…</string>
     <string name="welcome_header">Willkommen bei\nBlabber</string>
@@ -1088,8 +1084,6 @@
     <string name="n_missed_calls_from_x">%1$d verpasste Anrufe von %2$s</string>
     <string name="n_missed_calls">%d verpasste Anrufe</string>
     <string name="n_missed_calls_from_m_contacts">%1$d verpasste Anrufe von %2$d Kontakten</string>
-    <string name="pref_invidious_host_summary">Nutze benutzerdefinierten Invidious-Server</string>
-    <string name="pref_invidious_host">Invidious-Server</string>
     <string name="updated_to_blabber">Pix-Art Messenger wurde erfolgreich auf Blabber aktualisiert\n\nDie Zusammenarbeit der beiden Projekte Blabber und Pix-Art Messenger wurde im November 2020 weiter ausgebaut. Zukünftig wird die Android-App Pix-Art Messenger unter dem Namen Blabber weitergeführt.\n\nWas euch erwartet:\n- Funktionsumfang bleibt erhalten\n- Support Chaträume werden zusammengelegt\n- Farben und Logos werden an Blabber angepasst\n- App ist weiterhin kostenlos im Google Play Store und F-Droid Store verfügbar\n\nEuer Blabber-Team</string>
     <string name="updated_to_blabber_google">Wir müssen uns entschuldigen, dass wir nicht direkt auf Blabber aktualisieren konnten. Unter dem folgenden Link erhältst du eine Anleitung, wie du alle deine Profile vom Pix-Art Messenger auf Blabber übertragen kannst. Mit einem Klick auf \"Daten verschieben\" versuchen wir, alle gesendeten und empfangenen Dateien vom Pix-Art Messenger auf Blabber zu verschieben. Nach einer erfolgreichen Migration solltest du daran denken, Pix-Art Messenger von deinem Gerät zu entfernen.</string>
     <string name="link">Link</string>

@@ -32,6 +32,12 @@
                         android:text="@string/set_settings_intro"
                         android:textAppearance="@style/TextAppearance.Conversations.Subhead" />
 
+                    <Button
+                        android:id="@+id/app_language_button"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/pref_app_language" />
+
                     <TableLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -189,35 +195,6 @@
                                 android:gravity="center_vertical" />
                         </TableRow>
 
-                        <TableRow
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:paddingBottom="@dimen/card_padding_regular">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="match_parent"
-                                android:ellipsize="end"
-                                android:gravity="center_vertical"
-                                android:text="@string/pref_use_invidious"
-                                android:textAppearance="@style/TextAppearance.Conversations.Body1" />
-
-                            <ImageButton
-                                android:id="@+id/action_info_invidious"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:alpha="?attr/icon_alpha"
-                                android:background="?attr/selectableItemBackgroundBorderless"
-                                android:gravity="center_vertical"
-                                android:padding="@dimen/image_button_padding"
-                                android:src="?attr/icon_help_black" />
-
-                            <androidx.appcompat.widget.AppCompatCheckBox
-                                android:id="@+id/invidious"
-                                android:layout_width="wrap_content"
-                                android:layout_height="match_parent"
-                                android:gravity="center_vertical" />
-                        </TableRow>
                       <TableRow
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"

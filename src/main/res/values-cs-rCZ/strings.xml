@@ -690,8 +690,6 @@
     <string name="error_no_keys_to_trust_presence">Nejsou dostupné žádné použitelné klíče pro tento kontakt.\nUjistěte se, že máte vzájemně povolené hlášení o stavu.</string>
     <string name="mark_as_read">Označit jako přečtené</string>
     <string name="server_info_partial">částečné</string>
-    <string name="pref_show_foreground_service_summary">Některá zařízení s Androidem po určité době ukončují aplikace běžící na pozadí a z toho důvodu nebudete moci přijímat nové zprávy. Pokud máte tento problém, zkuste aktivovat službu na popředí. S její aktivací se objeví stálé upozornění, že aplikace běží na popředí.</string>
-    <string name="pref_show_foreground_service">Použít službu na popředí</string>
     <string name="install_update">Instalovat aktualizaci?</string>
     <string name="highlight_in_muc">zvýraznit uživatele</string>
     <string name="no_application_found_to_open_link">Nebyla nalezena aplikace umožňující otevření odkazu</string>
@@ -947,9 +945,7 @@
     <string name="waiting_for_transfer">Čekání na přenos</string>
     <string name="me_quote">Já:</string>
     <string name="your_status">Váš stav</string>
-    <string name="pref_use_invidious">Nahradit odkazy YouTube pomocí Invidious</string>
     <string name="pref_use_inner_storage">Použít vnitřní úložiště k ukládání médií</string>
-    <string name="pref_use_invidious_summary">Invidious je alternativa k YouTube s větším důrazem na soukromí</string>
     <string name="pref_use_inner_storage_summary">Ostatní aplikace nebudou moci číst soubory médií z vnitřního úložiště</string>
     <string name="this_device">Toto zařízení</string>
     <string name="intro_desc_main">Zjistit více…</string>

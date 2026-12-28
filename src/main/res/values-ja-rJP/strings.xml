@@ -653,8 +653,6 @@
     <string name="certificate_does_not_contain_jid">証明書はJabber IDを含みません</string>
     <string name="error_no_keys_to_trust_presence">この連絡先で利用可能な鍵はありません。\n双方に出席情報の購読があることを確認してください。</string>
     <string name="mark_as_read">既読にする</string>
-    <string name="pref_show_foreground_service_summary">一部のAndroid端末では、一定時間が経過すると一部のアプリが終了してしまい、新着メッセージを受信できなくなります。このような問題が発生した場合は、フォアグラウンドサービスを有効にしてください。ただし、この選択肢をチェックすると、通知が永続的に表示されることに注意してください。</string>
-    <string name="pref_show_foreground_service">フォアグラウンドサービスを使用</string>
     <string name="update_service">Blabber更新サービス</string>
     <string name="install_update">更新をインストールしますか？</string>
     <string name="highlight_in_muc">目立つユーザー</string>
@@ -910,9 +908,7 @@
     <string name="unable_to_perform_this_action">このアクションを実行できません</string>
     <string name="waiting_for_transfer">転送待機中</string>
     <string name="your_status">あなたの状態</string>
-    <string name="pref_use_invidious">YouTubeのリンクをInvidiousに置換</string>
     <string name="pref_use_inner_storage">メディアを保存するのに内部ストレージを使用</string>
-    <string name="pref_use_invidious_summary">Invidiousはプライバシーに配慮された、YouTubeの代替です</string>
     <string name="pref_use_inner_storage_summary">他のアプリは、内部ストレージからメディアを読み取ることが不可能になります</string>
     <string name="this_device">このデバイス</string>
     <string name="intro_desc_main">詳細…</string>
@@ -1048,8 +1044,6 @@
     <string name="n_missed_calls_from_x">%2$s から%1$d件の不在着信通話</string>
     <string name="n_missed_calls">%d件の不在着信通話</string>
     <string name="n_missed_calls_from_m_contacts">%2$d人の連絡先から%1$d件の不在着信通話</string>
-    <string name="pref_invidious_host_summary">カスタムのinvidiousホストを使用</string>
-    <string name="pref_invidious_host">invidiousホスト</string>
     <string name="link">リンク</string>
     <string name="no_application_found">アプリケーションが見つかりません</string>
     <string name="move_data">データを移動</string>
