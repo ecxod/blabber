@@ -17,11 +17,20 @@ public final class PushProbeInstrumentation extends Instrumentation {
             Context context = getTargetContext();
             if (!context.getPackageName().equals("de.xmpp.blabber.pushprobe")) throw new IllegalStateException("Isolated package required");
             java.util.List<String> distributors = UnifiedPush.getDistributors(context);
-            if (!distributors.contains(context.getPackageName())) throw new IllegalStateException("Google distributor is unavailable");
-            UnifiedPush.saveDistributor(context, context.getPackageName());
-            UnifiedPush.register(context, "probe", "Blabber Push Probe", arguments.getString("vapid"));
+            boolean google = distributors.contains(context.getPackageName());
+            String selected = google ? context.getPackageName() : distributors.size() == 1 ? distributors.get(0) : null;
+            if (selected == null) throw new IllegalStateException("Single external distributor required when Google is absent");
+            String expected = arguments.getString("expectedDistributor");
+            if (expected != null && !expected.equals(selected)) throw new IllegalStateException("Unexpected distributor selection");
+            UnifiedPush.unregister(context, "probe");
             File directory = new File(context.getFilesDir(), "push-probe");
-            long deadline = System.currentTimeMillis() + 30000;
+            directory.mkdirs();
+            for (String name : new String[]{"endpoint.json", "failed.json", "receipt.json", "foreground.json"}) new File(directory, name).delete();
+            UnifiedPush.saveDistributor(context, selected);
+            UnifiedPush.register(context, "probe", "Blabber Push Probe", arguments.getString("vapid"));
+            result.putBoolean("googleAvailable", google);
+            result.putString("selectedDistributor", selected);
+            long deadline = System.currentTimeMillis() + 60000;
             while (System.currentTimeMillis() < deadline && !new File(directory, "endpoint.json").exists()
                     && !new File(directory, "failed.json").exists()) Thread.sleep(100);
             result.putBoolean("registered", new File(directory, "endpoint.json").exists());

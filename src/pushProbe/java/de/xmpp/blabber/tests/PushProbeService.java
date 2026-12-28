@@ -6,7 +6,10 @@ import android.app.NotificationManager;
 import android.os.Build;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
+import android.content.Intent;
+import android.util.Base64;
+import java.security.MessageDigest;
+import androidx.core.content.ContextCompat;
 import org.json.JSONObject;
 import org.unifiedpush.android.connector.PushService;
 import org.unifiedpush.android.connector.FailedReason;
@@ -42,6 +45,15 @@ public final class PushProbeService extends PushService {
             Notification.Builder builder = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, "push-probe") : new Notification.Builder(this);
             manager.notify(17037, builder.setSmallIcon(R.drawable.ic_link_white_24dp)
                     .setContentTitle("Blabber Push Probe").setContentText("Push-Test empfangen").build());
+            String digest = Base64.encodeToString(MessageDigest.getInstance("SHA-256").digest(message.getContent()), Base64.NO_WRAP);
+            Intent work = new Intent(this, PushProbeForegroundService.class).putExtra("digest", digest);
+            try {
+                if (Build.VERSION.SDK_INT >= 26) ContextCompat.startForegroundService(this, work);
+                else startService(work);
+            } catch (RuntimeException error) {
+                save("foreground.json", new JSONObject().put("foreground", false).put("digest", digest)
+                        .put("errorClass", error.getClass().getSimpleName()));
+            }
         } catch (Exception error) { throw new IllegalStateException(error); }
     }
     @Override public void onRegistrationFailed(FailedReason reason, String instance) {

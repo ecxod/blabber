@@ -4,5 +4,10 @@
         <service android:name="de.xmpp.blabber.tests.PushProbeService" android:exported="false">
             <intent-filter><action android:name="org.unifiedpush.android.connector.PUSH_EVENT" /></intent-filter>
         </service>
+        <service android:name="de.xmpp.blabber.tests.PushProbeForegroundService"
+            android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Short-lived push delivery integration check" />
+        </service>
     </application>
 </manifest>

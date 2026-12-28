@@ -21,7 +21,7 @@ LOG = logging.getLogger("blabber-android-push")
 TTL = 604800
 
 
-def send_wake(job, config):
+def send_wake(job, config, urgency="high"):
     body = wake_payload(job)
     session = PublicHTTPS()
     if job["p256dh"]:
@@ -34,7 +34,7 @@ def send_wake(job, config):
             vapid_private_key=config["vapid_key_file"],
             vapid_claims={"sub": config["vapid_subject"]},
             ttl=TTL,
-            headers={"Urgency": "high"},
+            headers={"Urgency": urgency},
             requests_session=session,
         )
     else:
@@ -44,15 +44,15 @@ def send_wake(job, config):
             headers={
                 "Content-Type": "application/octet-stream",
                 "TTL": str(TTL),
-                "Urgency": "high",
+                "Urgency": urgency,
             },
         )
     return response.status_code
 
 
-def send_status(job, config):
+def send_status(job, config, urgency="high"):
     try:
-        return send_wake(job, config)
+        return send_wake(job, config, urgency)
     except WebPushException as error:
         response = error.response
         return response.status_code if response is not None else 0
@@ -76,6 +76,7 @@ class Component(ComponentXMPP):
         self.ready = False
         self.stopping = False
         self.pending = set()
+        self.reconnect_handle = None
         self.registration_slots = asyncio.Semaphore(4)
         self.register_handler(
             CoroutineCallback(
@@ -88,14 +89,24 @@ class Component(ComponentXMPP):
         self.add_event_handler("disconnected", self.disconnected_event)
 
     def started(self, event):
+        if self.reconnect_handle is not None:
+            self.reconnect_handle.cancel()
+            self.reconnect_handle = None
         self.ready = True
         LOG.info("Connected to local XMPP server")
 
     def disconnected_event(self, event):
         self.ready = False
+        if not self.stopping and self.reconnect_handle is None:
+            LOG.warning("Local XMPP connection lost; retrying in five seconds")
+            self.reconnect_handle = asyncio.get_running_loop().call_later(
+                5, self.reconnect_after_loss
+            )
+
+    def reconnect_after_loss(self):
+        self.reconnect_handle = None
         if not self.stopping:
-            LOG.warning("Local XMPP connection lost; reconnecting")
-            self.reconnect(wait=5)
+            self.connect()
 
     async def handle_iq(self, iq):
         task = asyncio.current_task()
@@ -125,7 +136,9 @@ class Component(ComponentXMPP):
                 probe = dict(device)
                 probe["created"] = time.time()
                 async with self.registration_slots:
-                    status = await asyncio.to_thread(send_status, probe, self.config)
+                    status = await asyncio.to_thread(
+                        send_status, probe, self.config, "normal"
+                    )
                 if not 200 <= status < 300:
                     self.protocol.store.gone(probe)
                     response.set("type", "error")
@@ -190,6 +203,8 @@ async def run(config):
     worker = asyncio.create_task(deliver(store, config, stopping))
     await stopping.wait()
     component.stopping = True
+    if component.reconnect_handle is not None:
+        component.reconnect_handle.cancel()
     await component.disconnect()
     await worker
     if component.pending:

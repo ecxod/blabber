@@ -221,6 +221,12 @@ android {
             buildConfigField("boolean", "SHOW_MIGRATION_INFO", 'true')
         }
     }
+    if (providers.gradleProperty("pushProbe").getOrElse("false").toBoolean()) {
+        sourceSets.debug.java.srcDir 'src/pushProbe/java'
+        sourceSets.debug.res.srcDir 'src/pushProbe/res'
+        sourceSets.debug.manifest.srcFile providers.gradleProperty("fullPushProbe").getOrElse("false").toBoolean()
+                ? 'src/pushProbe/AndroidManifest.xml' : 'src/pushTransportProbe/AndroidManifest.xml'
+    }
     if (playScopedStorage || playInternalTest) {
         sourceSets.git.manifest.srcFile 'src/gitPlay/AndroidManifest.xml'
     }

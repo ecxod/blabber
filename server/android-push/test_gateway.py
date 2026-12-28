@@ -67,6 +67,41 @@ class DeliveryTest(unittest.TestCase):
             self.assertEqual(gateway.send_status(self.job, self.config), 410)
 
 
+class ReconnectTest(unittest.TestCase):
+    def test_disconnect_schedules_one_retry_and_stopping_prevents_new_retries(self):
+        from unittest.mock import Mock
+
+        component = SimpleNamespace(
+            ready=True,
+            stopping=False,
+            reconnect_handle=None,
+            reconnect_after_loss=Mock(),
+        )
+        loop = Mock()
+        with patch.object(gateway.asyncio, "get_running_loop", return_value=loop):
+            gateway.Component.disconnected_event(component, None)
+            gateway.Component.disconnected_event(component, None)
+            loop.call_later.assert_called_once_with(5, component.reconnect_after_loss)
+            self.assertFalse(component.ready)
+            component.stopping = True
+            component.reconnect_handle = None
+            gateway.Component.disconnected_event(component, None)
+            self.assertEqual(loop.call_later.call_count, 1)
+
+    def test_retry_connects_only_while_running(self):
+        from unittest.mock import Mock
+
+        component = SimpleNamespace(
+            stopping=False, reconnect_handle=Mock(), connect=Mock()
+        )
+        gateway.Component.reconnect_after_loss(component)
+        component.connect.assert_called_once()
+        self.assertIsNone(component.reconnect_handle)
+        component.stopping = True
+        gateway.Component.reconnect_after_loss(component)
+        self.assertEqual(component.connect.call_count, 1)
+
+
 class RegistrationDeliveryTest(unittest.IsolatedAsyncioTestCase):
     async def test_registration_returns_success_only_after_push_service_accepts_delivery(
         self,
@@ -100,10 +135,14 @@ class RegistrationDeliveryTest(unittest.IsolatedAsyncioTestCase):
                     component.registration_slots = asyncio.Semaphore(1)
                     sent = []
                     component.send_raw = sent.append
-                    with patch.object(gateway, "send_status", return_value=status):
+                    with patch.object(
+                        gateway, "send_status", return_value=status
+                    ) as delivery_check:
                         await gateway.Component.handle_iq(
                             component, SimpleNamespace(xml=request)
                         )
+                        delivery_check.assert_called_once()
+                        self.assertEqual(delivery_check.call_args.args[2], "normal")
                     self.assertEqual(len(sent), 1)
                     reply = ET.fromstring(sent[0])
                     self.assertEqual(

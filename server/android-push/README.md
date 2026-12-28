@@ -31,6 +31,15 @@ and environment proxies are disabled; response bodies are bounded.
 }
 ```
 
+The existing Prosody deployment uses explicit include statements. Add only
+`Include "conf.d/component_push_android-xmpp-de.cfg.lua";` to the root config,
+with the dedicated component and its matching private secret in that file.
+Validate the configuration, reload it and activate the new component with
+`prosodyctl shell host activate push-android.xmpp.de`; a configuration reload
+alone does not activate a newly added host. Existing Apple components remain
+unchanged. The bundled SysV init script runs only this new gateway under its
+own unprivileged user.
+
 Only configured account domains can register. Additional XMPP account providers
 need an explicit operator configuration. The production integration is not yet
 released; this folder alone does not enable push in the Android app.
@@ -38,7 +47,8 @@ released; this folder alone does not enable push in the Android app.
 The `register-webpush` ad-hoc command accepts a submit data form with FORM_TYPE
 `urn:blabber:webpush:1`, installation ID, endpoint URL and optional p256dh/auth Web
 Push keys. Before returning node/secret/jid, the gateway requires the push service
-to accept a delivery check. The client must then obtain an XEP-0357 enable result
+to accept a delivery check. That check uses normal urgency; actual queued
+wakes use high urgency. The client must then obtain an XEP-0357 enable result
 from its account server before reporting registration as complete.
 
 The `unregister-webpush` command needs only FORM_TYPE and installation ID. Push
