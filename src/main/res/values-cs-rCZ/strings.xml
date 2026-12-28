@@ -432,7 +432,6 @@
     <string name="no_update_available">Nejsou k dispozici žádné aktualizace</string>
     <string name="download_started">Stahování bylo zahájeno</string>
     <string name="download_failed_invalid_file">Stahování selhalo: Neplatný soubor</string>
-    <string name="account_status_tor_unavailable">Tor síť není dostupná</string>
     <string name="account_status_bind_failure">Bind chyba</string>
     <string name="account_status_host_unknown">Server není zodpovědný za doménu</string>
     <string name="server_info_broken">Rozbité</string>
@@ -463,7 +462,6 @@
     <string name="changelog">Změny</string>
     <string name="account_settings_hostname">Hostname</string>
     <string name="account_settings_port">Port</string>
-    <string name="hostname_or_onion">Hostname nebo .onion adresa</string>
     <string name="not_a_valid_port">Toto není platné číslo portu</string>
     <string name="not_valid_hostname">Toto není platné hostname</string>
     <string name="connected_accounts">%1$d z %2$d účtů připojeno</string>
@@ -661,8 +659,6 @@
     <string name="block_entire_domain">Blokovat celou doménu</string>
     <string name="pref_use_auto_rotate_summary">Automaticky otočit obrázky a videa v režimu celé obrazovky</string>
     <string name="pref_use_auto_rotate">Otočit média v režimu celé obrazovky</string>
-    <string name="pref_use_tor">Připojit přes Tor</string>
-    <string name="pref_use_tor_summary">Vedení všech připojení po Tor síti vyžaduje aplikaci Orbot</string>
     <string name="pref_connection_options">Připojení</string>
     <string name="image_low">Nízká (720p)</string>
     <string name="image_mid">Střední (1920p)</string>
@@ -671,8 +667,6 @@
     <string name="last_seen_just_away">nedávno</string>
     <string name="send_message">Odeslat zprávu</string>
     <string name="send_failed_resend">doručení selhalo, zkouším znovu…</string>
-    <string name="pref_show_connection_options_summary">Zobrazovat nastavení hostname a port  při vytváření účtu</string>
-    <string name="pref_show_connection_options">Rozšířená nastavení připojení</string>
     <string name="retry_decryption">Znovu zkusit dešifrování</string>
     <string name="session_failure">Chyba sezení</string>
     <string name="sasl_downgrade">Degradovaný SASL mechanismus</string>
@@ -712,8 +706,6 @@
     <string name="snooze">Odložit</string>
     <string name="huawei_protected_apps">Chráněné aplikace</string>
     <string name="huawei_protected_apps_summary">Abyste mohli dostávat upozornění, i když je obrazovka zařízení vypnuta, přidejte Blabber na seznam chráněných aplikací.</string>
-    <string name="pref_enable_multi_accounts_title">Povolit více účtů</string>
-    <string name="pref_enable_multi_accounts_summary">Chcete používat několik účtů?</string>
     <string name="mtm_accept_cert">Přijmout neznámý certifikát?</string>
     <string name="mtm_trust_anchor">Certifikát serveru nebyl podepsán známou certifikační autoritou.</string>
     <string name="mtm_accept_servername">Přijmout neodpovídající jméno serveru?</string>
@@ -826,8 +818,6 @@
     <string name="pref_screen_security_summary">Považovat obsah za soukromý a zabránit, aby se objevil na snímcích obrazovky.</string>
     <string name="pref_screen_security">Zakázat snímky obrazovky</string>
     <string name="omemo_decryption_failed">Chyba při dešifrování OMEMO zprávy.</string>
-    <string name="install_orbot">Nainstalovat Orbot</string>
-    <string name="start_orbot">Spustit Orbot</string>
     <string name="no_market_app_installed">Není nainstalována žádný obchod s aplikacemi.</string>
     <string name="group_chat_will_make_your_jabber_id_public">Tento kanál zveřejní Vaše Jabber ID</string>
     <string name="ebook">e-kniha</string>
@@ -1053,7 +1043,6 @@
     <string name="outgoing_call_duration">%s · Odchozí hovor · %s</string>
     <string name="outgoing_call_time">%s · Odchozí hovor</string>
     <string name="outgoing_call">Odchozí hovor</string>
-    <string name="disable_tor_to_make_call">Zakázat hovory přes Tor</string>
     <string name="help">Nápověda</string>
     <string name="switch_to_conversation">Přepnout na konverzaci</string>
     <string name="only_one_call_at_a_time">V jednom okamžiku můžete být pouze v jednom hovoru.</string>

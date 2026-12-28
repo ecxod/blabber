@@ -465,11 +465,6 @@
                     android:targetClass="com.huawei.systemmanager.optimize.process.ProtectActivity"
                     android:targetPackage="com.huawei.systemmanager" />
             </PreferenceScreen>
-            <CheckBoxPreference
-                android:defaultValue="@bool/enable_multi_accounts"
-                android:key="enable_multi_accounts"
-                android:summary="@string/pref_enable_multi_accounts_summary"
-                android:title="@string/pref_enable_multi_accounts_title" />
         </PreferenceCategory>
         <PreferenceCategory
             android:key="UI"
@@ -524,20 +519,10 @@
             android:key="connection_options"
             android:title="@string/pref_connection_options">
             <CheckBoxPreference
-                android:defaultValue="@bool/use_tor"
-                android:key="use_tor"
-                android:summary="@string/pref_use_tor_summary"
-                android:title="@string/pref_use_tor" />
-            <CheckBoxPreference
                 android:defaultValue="@bool/use_i2p"
                 android:key="use_i2p"
                 android:summary="@string/pref_use_i2p_summary"
                 android:title="@string/pref_use_i2p" />
-            <CheckBoxPreference
-                android:defaultValue="@bool/show_connection_options"
-                android:key="show_connection_options"
-                android:summary="@string/pref_show_connection_options_summary"
-                android:title="@string/pref_show_connection_options" />
         </PreferenceCategory>
         <PreferenceCategory android:title="@string/pref_input_options">
             <CheckBoxPreference

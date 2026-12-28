@@ -31,13 +31,13 @@ public class UpdateService extends AsyncTask<String,Object,UpdateService.Wrapper
     public static final String PRERELEASES="github_prereleases";
     public interface Callback {void complete(Wrapper result);}
     private final Context context;
-    private final boolean useTor,useI2P,ready;
+    private final boolean useI2P,ready;
     private final NotificationService notifications;
     private final Callback callback;
     public UpdateService(Context context,XmppConnectionService service){this(context,service,null);}
     public UpdateService(Context context,XmppConnectionService service,Callback callback) {
         this.context=context;this.callback=callback;this.ready=service!=null;
-        this.useTor=ready&&service.useTorToConnect();this.useI2P=ready&&service.useI2PToConnect();
+        this.useI2P=ready&&service.useI2PToConnect();
         this.notifications=ready?service.getNotificationService():null;
     }
     public static boolean includePrereleases(Context context) {
@@ -46,14 +46,14 @@ public class UpdateService extends AsyncTask<String,Object,UpdateService.Wrapper
     }
     @Override protected Wrapper doInBackground(String... params) {
         Wrapper result=new Wrapper();result.interactive=params.length>0&&Boolean.parseBoolean(params[0]);
-        result.directDownload=BuildConfig.GITHUB_APK_INSTALLER&&!useTor&&!useI2P;
+        result.directDownload=BuildConfig.GITHUB_APK_INSTALLER&&!useI2P;
         if(!ready){result.error=true;return result;}
         HttpsURLConnection connection=null;
         try {
             boolean previews=BuildConfig.GITHUB_APK_INSTALLER&&includePrereleases(context);
             String endpoint=previews?Config.UPDATE_URL.replaceFirst("/latest$","?per_page=50"):Config.UPDATE_URL;
             URL url=new URL(endpoint);
-            connection=(HttpsURLConnection)(useI2P?url.openConnection(getProxy(true)):useTor?url.openConnection(getProxy(false)):url.openConnection());
+            connection=(HttpsURLConnection)(useI2P?url.openConnection(getProxy()):url.openConnection());
             connection.setConnectTimeout(Config.SOCKET_TIMEOUT*1000);connection.setReadTimeout(Config.SOCKET_TIMEOUT*1000);
             connection.setRequestProperty("Accept","application/vnd.github+json");
             connection.setRequestProperty("X-GitHub-Api-Version","2026-03-10");

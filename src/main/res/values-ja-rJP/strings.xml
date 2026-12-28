@@ -423,7 +423,6 @@
     <string name="no_update_available">利用可能な更新はありません</string>
     <string name="download_started">ダウンロード開始</string>
     <string name="download_failed_invalid_file">ダウンロード失敗: 無効なファイル</string>
-    <string name="account_status_tor_unavailable">Torネットワークは利用不可能</string>
     <string name="account_status_bind_failure">バインド失敗</string>
     <string name="account_status_host_unknown">そのサーバーはこのドメインに責任を持ちません</string>
     <string name="server_info_broken">壊れています</string>
@@ -453,7 +452,6 @@
     <string name="changelog">変更</string>
     <string name="account_settings_hostname">ホスト名</string>
     <string name="account_settings_port">ポート</string>
-    <string name="hostname_or_onion">ホスト名または.onionアドレス</string>
     <string name="not_a_valid_port">有効なポート番号ではありません</string>
     <string name="not_valid_hostname">有効なホスト名ではありません</string>
     <string name="connected_accounts">%2$d個中%1$d個のアカウントが接続しました</string>
@@ -625,8 +623,6 @@
     <string name="block_entire_domain">ドメイン全体をブロック</string>
     <string name="pref_use_auto_rotate_summary">全画面の画像やビデオを画面の大きさに合わせて回転</string>
     <string name="pref_use_auto_rotate">全画面のメディアを回転</string>
-    <string name="pref_use_tor">Tor経由で接続</string>
-    <string name="pref_use_tor_summary">全接続をTorネットワークに通します。</string>
     <string name="pref_connection_options">接続設定</string>
     <string name="image_low">低（720p）</string>
     <string name="image_mid">中（1920p）</string>
@@ -635,8 +631,6 @@
     <string name="last_seen_just_away">最近</string>
     <string name="send_message">メッセージを送信</string>
     <string name="send_failed_resend">配信失敗、再送信中…</string>
-    <string name="pref_show_connection_options_summary">アカウントを設定するときに、ホスト名とポートの設定を表示</string>
-    <string name="pref_show_connection_options">拡張接続設定</string>
     <string name="retry_decryption">復号を再試行</string>
     <string name="session_failure">セッション失敗</string>
     <string name="sasl_downgrade">ダウングレードされたSASLメカニズム</string>
@@ -676,8 +670,6 @@
     <string name="snooze">スヌーズ</string>
     <string name="huawei_protected_apps">保護されたアプリ</string>
     <string name="huawei_protected_apps_summary">画面がオフのときでも通知を受信し続けるには、保護されたアプリの一覧にBlabberを追加する必要があります。</string>
-    <string name="pref_enable_multi_accounts_title">複数のアカウントを有効化</string>
-    <string name="pref_enable_multi_accounts_summary">複数のアカウントを使用しますか？</string>
     <string name="mtm_accept_cert">未知の証明書を受け入れますか？</string>
     <string name="mtm_trust_anchor">サーバー証明書が既知の認証局によって署名されていません。</string>
     <string name="mtm_accept_servername">不一致のサーバー名を受け入れますか？</string>
@@ -793,8 +785,6 @@
     <string name="pref_screen_security_summary">コンテンツを安全なものとして扱い、スクリーンショットに表示されないようにする。</string>
     <string name="pref_screen_security">スクリーンショットを禁止</string>
     <string name="omemo_decryption_failed">OMEMOメッセージの復号に失敗しました。</string>
-    <string name="install_orbot">Orbotをインストール</string>
-    <string name="start_orbot">Orbotを起動</string>
     <string name="no_market_app_installed">マーケットアプリがインストールされていません。</string>
     <string name="group_chat_will_make_your_jabber_id_public">この談話室では、あなたのJabber IDを公開します</string>
     <string name="ebook">電子書籍</string>
@@ -1015,7 +1005,6 @@
     <string name="outgoing_call_duration">%s・発信通話・%s</string>
     <string name="outgoing_call_time">%s・発信通話</string>
     <string name="outgoing_call">発信通話</string>
-    <string name="disable_tor_to_make_call">電話をするのにTorを無効化</string>
     <string name="help">ヘルプ</string>
     <string name="switch_to_conversation">会話に切り替え</string>
     <string name="only_one_call_at_a_time">1度に1回線の通話のみ。</string>
@@ -1113,7 +1102,6 @@
     <string name="account_registrations_are_not_supported">アカウント登録はサポートされていません</string>
     <string name="no_xmpp_adddress_found">XMPPアドレスが見つかりません</string>
     <string name="account_status_temporary_auth_failure">一時的な認証失敗</string>
-    <string name="audio_video_disabled_tor">Torを使用しているときは通話が無効</string>
     <string name="pref_allowmergemessages">メッセージを統合</string>
     <string name="pref_allowmergemessages_sum">同じjidからメッセージが来たとき、メッセージの統合を試みます</string>
     <string name="show_edit_log">メッセージ履歴</string>
@@ -1141,7 +1129,6 @@
     <string name="btc_address_copied_to_clipboard">ビットコインアドレスがクリップボードにコピーされました</string>
     <string name="choose_camera_app">カメラアプリを選択</string>
     <string name="pref_choose_camera_summary">カスタムカメラアプリを選択</string>
-    <string name="orbot_not_found">Orbotが見つかりません</string>
     <string name="title_undo_swipe_out_group_chat">グループチャット削除を取り消す</string>
     <string name="title_undo_swipe_out_channel">談話室削除を取り消す</string>
     <string name="title_undo_swipe_out_conversation">チャット削除を取り消す</string>

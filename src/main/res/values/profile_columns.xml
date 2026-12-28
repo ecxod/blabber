@@ -1,0 +1,6 @@
+<resources>
+    <string name="profile_accounts">Profiles</string>
+    <string name="profile_add">Add profile</string>
+    <string name="profile_unsaved">Discard unsaved profile changes?</string>
+    <string name="profile_discard">Discard</string>
+</resources>

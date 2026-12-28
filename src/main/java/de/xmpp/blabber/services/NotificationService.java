@@ -69,7 +69,6 @@ import de.xmpp.blabber.ui.TimePreference;
 import de.xmpp.blabber.utils.AccountUtils;
 import de.xmpp.blabber.utils.Compatibility;
 import de.xmpp.blabber.utils.ThemeHelper;
-import de.xmpp.blabber.utils.TorServiceUtils;
 import de.xmpp.blabber.utils.UIHelper;
 import de.xmpp.blabber.xmpp.XmppConnection;
 import de.xmpp.blabber.xmpp.jingle.AbstractJingleConnection;
@@ -1722,11 +1721,9 @@ public class NotificationService {
         }
         final boolean showAllErrors = QuickConversationsService.isConversations();
         final List<Account> errors = new ArrayList<>();
-        boolean torNotAvailable = false;
         for (final Account account : mXmppConnectionService.getAccounts()) {
             if (account.hasErrorStatus() && account.showErrorNotification() && (showAllErrors || account.getLastErrorStatus() == Account.State.UNAUTHORIZED)) {
                 errors.add(account);
-                torNotAvailable |= account.getStatus() == Account.State.TOR_NOT_AVAILABLE;
             }
         }
         if (mXmppConnectionService.foregroundNotificationNeedsUpdatingWhenErrorStateChanges()) {
@@ -1747,33 +1744,6 @@ public class NotificationService {
                 mXmppConnectionService.getString(R.string.try_again),
                 createTryAgainIntent()
         );
-        if (torNotAvailable) {
-            if (TorServiceUtils.isOrbotInstalled(mXmppConnectionService)) {
-                mBuilder.addAction(
-                        R.drawable.ic_play_circle_filled_white_48dp,
-                        mXmppConnectionService.getString(R.string.start_orbot),
-                        PendingIntent.getActivity(
-                                mXmppConnectionService,
-                                147,
-                                TorServiceUtils.LAUNCH_INTENT,
-                                s()
-                                        ? PendingIntent.FLAG_IMMUTABLE
-                                                | PendingIntent.FLAG_UPDATE_CURRENT
-                                        : PendingIntent.FLAG_UPDATE_CURRENT));
-            } else {
-                mBuilder.addAction(
-                        R.drawable.ic_file_download_white_24dp,
-                        mXmppConnectionService.getString(R.string.install_orbot),
-                        PendingIntent.getActivity(
-                                mXmppConnectionService,
-                                146,
-                                TorServiceUtils.INSTALL_INTENT,
-                                s()
-                                        ? PendingIntent.FLAG_IMMUTABLE
-                                                | PendingIntent.FLAG_UPDATE_CURRENT
-                                        : PendingIntent.FLAG_UPDATE_CURRENT));
-            }
-        }
         mBuilder.setDeleteIntent(createDismissErrorIntent());
         mBuilder.setVisibility(Notification.VISIBILITY_PRIVATE);
         mBuilder.setSmallIcon(R.drawable.ic_warning_white_24dp);

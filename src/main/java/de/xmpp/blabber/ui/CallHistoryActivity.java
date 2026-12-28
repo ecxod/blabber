@@ -59,6 +59,7 @@ public class CallHistoryActivity extends XmppActivity implements XmppConnectionS
             peopleList.setAdapter(peopleAdapter);
             peopleList.setEmptyView(findViewById(R.id.call_history_people_empty));
             peopleList.setOnItemClickListener((parent, view, position, id) -> {
+                FloatingNavigation.consumeBack(this);
                 selectedPerson = CallHistoryGroups.key(people.get(position));
                 getPreferences().edit().putString("main_navigation_call_person", selectedPerson).apply();
                 updateSelection();

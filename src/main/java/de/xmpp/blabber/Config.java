@@ -81,7 +81,6 @@ public final class Config {
 
     public static final boolean ALLOW_NON_TLS_CONNECTIONS = false; //very dangerous. you should have a good reason to set this to true
 
-    public static final boolean FORCE_ORBOT = false; // always use TOR
 
     public static final int QUOTE_MAX_DEPTH = 7; // How deep nested quotes should be displayed. '2' means one quote nested in another.
     public static final int QUOTING_MAX_DEPTH = 2; // How deep nested quotes should be created on quoting a message.

@@ -22,7 +22,6 @@ public class ProviderService extends AsyncTask<String, Object, Boolean> {
     public static List<String> providers = new ArrayList<>();
 
     XmppConnectionService xmppConnectionService;
-    private boolean mUseTor;
     private boolean mUseI2P;
 
     public ProviderService() {
@@ -40,17 +39,16 @@ public class ProviderService extends AsyncTask<String, Object, Boolean> {
     protected Boolean doInBackground(String... params) {
         StringBuilder jsonString = new StringBuilder();
         boolean isError = false;
-        mUseTor = xmppConnectionService != null && xmppConnectionService.useTorToConnect();
         mUseI2P = xmppConnectionService != null && xmppConnectionService.useI2PToConnect();
 
-        if (!mUseTor && mUseI2P) {
-            // Do not update providers if all connections tunneled to I2P (via settings checkbox) without Tor
+        if (mUseI2P) {
+            // Keep the provider-list request from bypassing the selected I2P route.
             return true;
         }
 
         try {
             Log.d(Config.LOGTAG, "ProviderService: Updating provider list from " + Config.PROVIDER_URL);
-            final InputStream is = HttpConnectionManager.open(Config.PROVIDER_URL, mUseTor, false);
+            final InputStream is = HttpConnectionManager.open(Config.PROVIDER_URL, false);
             final BufferedReader reader = new BufferedReader(new InputStreamReader(is));
             String line;
             while ((line = reader.readLine()) != null) {

@@ -72,7 +72,6 @@ public class SettingsActivity extends XmppActivity implements OnSharedPreference
     public static final String OMEMO_SETTING = "omemo";
     public static final String SHOW_FOREGROUND_SERVICE = "show_foreground_service";
     public static final String USE_BUNDLED_EMOJIS = "use_bundled_emoji";
-    public static final String ENABLE_MULTI_ACCOUNTS = "enable_multi_accounts";
     public static final String SHOW_OWN_ACCOUNTS = "show_own_accounts";
     public static final String QUICK_SHARE_ATTACHMENT_CHOICE = "quick_share_attachment_choice";
     public static final String NUMBER_OF_ACCOUNTS = "number_of_accounts";
@@ -98,12 +97,10 @@ public class SettingsActivity extends XmppActivity implements OnSharedPreference
 
     public static final int REQUEST_CREATE_BACKUP = 0xbf8701;
     public static final int REQUEST_IMPORT_SETTINGS = 0xbf8702;
-    Preference multiAccountPreference;
     Preference autoMessageExpiryPreference;
     Preference autoFileExpiryPreference;
     Preference BundledEmojiPreference;
     Preference QuickShareAttachmentChoicePreference;
-    boolean isMultiAccountChecked = false;
     boolean isBundledEmojiChecked;
     boolean isQuickShareAttachmentChoiceChecked = false;
     private SettingsFragment mSettingsFragment;
@@ -199,12 +196,6 @@ public class SettingsActivity extends XmppActivity implements OnSharedPreference
                 if (notifications != null) notifications.removePreference(fullscreenCalls);
             }
         }
-        multiAccountPreference = mSettingsFragment.findPreference("enable_multi_accounts");
-        if (multiAccountPreference != null) {
-            isMultiAccountChecked = ((CheckBoxPreference) multiAccountPreference).isChecked();
-            //handleMultiAccountChanges();
-        }
-
         BundledEmojiPreference = mSettingsFragment.findPreference("use_bundled_emoji");
         if (BundledEmojiPreference != null) {
             isBundledEmojiChecked = ((CheckBoxPreference) BundledEmojiPreference).isChecked();
@@ -222,13 +213,6 @@ public class SettingsActivity extends XmppActivity implements OnSharedPreference
         changeOmemoSettingSummary();
         configureSentryPreference();
 
-        if (Config.FORCE_ORBOT) {
-            PreferenceCategory connectionOptions = (PreferenceCategory) mSettingsFragment.findPreference("connection_options");
-            PreferenceScreen expert = (PreferenceScreen) mSettingsFragment.findPreference("expert");
-            if (connectionOptions != null) {
-                expert.removePreference(connectionOptions);
-            }
-        }
 
         PreferenceScreen mainPreferenceScreen = (PreferenceScreen) mSettingsFragment.findPreference("main_screen");
         PreferenceScreen UIPreferenceScreen = (PreferenceScreen) mSettingsFragment.findPreference("userinterface");
@@ -478,33 +462,6 @@ public class SettingsActivity extends XmppActivity implements OnSharedPreference
             }
         }
 
-        final Preference enableMultiAccountsPreference = mSettingsFragment.findPreference("enable_multi_accounts");
-        if (enableMultiAccountsPreference != null) {
-            Log.d(Config.LOGTAG, "Multi account checkbox checked: " + isMultiAccountChecked);
-            if (isMultiAccountChecked) {
-                enableMultiAccountsPreference.setEnabled(false);
-                int accounts = getNumberOfAccounts();
-                Log.d(Config.LOGTAG, "Disable multi account: Number of accounts " + accounts);
-                if (accounts > 1) {
-                    Log.d(Config.LOGTAG, "Disabling multi account not possible because you have more than one account");
-                    enableMultiAccountsPreference.setEnabled(false);
-                } else {
-                    Log.d(Config.LOGTAG, "Disabling multi account possible because you have only one account");
-                    enableMultiAccountsPreference.setEnabled(true);
-                    enableMultiAccountsPreference.setOnPreferenceClickListener(preference -> {
-                        refreshUiReal();
-                        return true;
-                    });
-                }
-            } else {
-                enableMultiAccountsPreference.setEnabled(true);
-                enableMultiAccountsPreference.setOnPreferenceClickListener(preference -> {
-                    enableMultiAccounts();
-                    return true;
-                });
-            }
-        }
-
         final Preference removeAllIndividualNotifications = mSettingsFragment.findPreference("remove_all_individual_notifications");
         if (removeAllIndividualNotifications != null) {
             removeAllIndividualNotifications.setOnPreferenceClickListener(preference -> {
@@ -676,11 +633,6 @@ public class SettingsActivity extends XmppActivity implements OnSharedPreference
         return true;
     }
 
-    private void enableMultiAccounts() {
-        if (!isMultiAccountChecked) {
-            multiAccountPreference.setEnabled(true);
-        }
-    }
 
 
     @Override
@@ -718,12 +670,6 @@ public class SettingsActivity extends XmppActivity implements OnSharedPreference
         } else if (name.equals("dont_trust_system_cas")) {
             xmppConnectionService.updateMemorizingTrustmanager();
             reconnectAccounts();
-        } else if (name.equals("use_tor")) {
-            if (preferences.getBoolean(name, false)) {
-                displayToast(getString(R.string.audio_video_disabled_tor));
-            }
-            reconnectAccounts();
-            xmppConnectionService.reinitializeMuclumbusService();
         } else if (name.equals(AUTOMATIC_MESSAGE_DELETION)) {
             xmppConnectionService.expireOldMessages(true);
         } else if (name.equals(THEME) || name.equals(THEME_COLOR)) {

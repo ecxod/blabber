@@ -9,7 +9,6 @@ import static de.xmpp.blabber.ui.SettingsActivity.ALLOW_MESSAGE_RETRACTION;
 import static de.xmpp.blabber.ui.SettingsActivity.AUTOMATIC_ATTACHMENT_DELETION;
 import static de.xmpp.blabber.ui.SettingsActivity.CHAT_STATES;
 import static de.xmpp.blabber.ui.SettingsActivity.CONFIRM_MESSAGES;
-import static de.xmpp.blabber.ui.SettingsActivity.ENABLE_MULTI_ACCOUNTS;
 import static de.xmpp.blabber.ui.SettingsActivity.INDICATE_RECEIVED;
 import static de.xmpp.blabber.ui.SettingsActivity.SHOW_OWN_ACCOUNTS;
 import static de.xmpp.blabber.ui.SettingsActivity.USE_INNER_STORAGE;
@@ -166,7 +165,6 @@ import de.xmpp.blabber.utils.Resolver;
 import de.xmpp.blabber.utils.SerialSingleThreadExecutor;
 import de.xmpp.blabber.utils.StorageHelper;
 import de.xmpp.blabber.utils.StringUtils;
-import de.xmpp.blabber.utils.TorServiceUtils;
 import de.xmpp.blabber.utils.TranscoderStrategies;
 import de.xmpp.blabber.utils.WakeLockHelper;
 import de.xmpp.blabber.utils.XmppUri;
@@ -750,13 +748,6 @@ public class XmppConnectionService extends Service {
                     mJingleConnectionManager.rejectRtpSession(sessionId);
                     break;
                 }
-                case TorServiceUtils.ACTION_STATUS:
-                    final String status = intent.getStringExtra(TorServiceUtils.EXTRA_STATUS);
-                    if ("ON".equals(status)) {
-                        handleOrbotStartedEvent();
-                        return START_STICKY;
-                    }
-                    break;
                 case ACTION_END_CALL: {
                     final String sessionId = intent.getStringExtra(RtpSessionActivity.EXTRA_SESSION_ID);
                     Log.d(Config.LOGTAG, "received intent to end call with session id " + sessionId);
@@ -905,13 +896,6 @@ public class XmppConnectionService extends Service {
         return START_STICKY;
     }
 
-    private void handleOrbotStartedEvent() {
-        for (final Account account : accounts) {
-            if (account.getStatus() == Account.State.TOR_NOT_AVAILABLE || account.getStatus() == Account.State.I2P_NOT_AVAILABLE) {
-                reconnectAccount(account, true, false);
-            }
-        }
-    }
 
     private void deleteWebpreviewCache() {
         new Thread(() -> {
@@ -1023,9 +1007,6 @@ public class XmppConnectionService extends Service {
         Log.d(Config.LOGTAG, "Number of accounts is " + accounts);
         editor.putInt(SettingsActivity.NUMBER_OF_ACCOUNTS, accounts);
         editor.apply();
-        if (accounts > 1 && !multipleAccounts()) {
-            editor.putBoolean(ENABLE_MULTI_ACCOUNTS, true);
-        }
     }
 
     public void reinitializeMuclumbusService() {
@@ -1482,7 +1463,6 @@ public class XmppConnectionService extends Service {
         updateUnreadCountBadge();
         toggleScreenEventReceiver();
         final IntentFilter intentFilter = new IntentFilter();
-        intentFilter.addAction(TorServiceUtils.ACTION_STATUS);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             scheduleNextIdlePing();
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
@@ -4640,16 +4620,13 @@ public class XmppConnectionService extends Service {
         return getBooleanPreference(INDICATE_RECEIVED, R.bool.indicate_received);
     }
 
-    public boolean useTorToConnect() {
-        return QuickConversationsService.isConversations() && getBooleanPreference("use_tor", R.bool.use_tor);
-    }
 
     public boolean useI2PToConnect() {
         return QuickConversationsService.isConversations() && getBooleanPreference("use_i2p", R.bool.use_i2p);
     }
 
     public boolean showExtendedConnectionOptions() {
-        return QuickConversationsService.isConversations() && getBooleanPreference("show_connection_options", R.bool.show_connection_options);
+        return true;
     }
 
     public boolean warnUnecryptedChat() {
@@ -4669,7 +4646,7 @@ public class XmppConnectionService extends Service {
     }
 
     public boolean multipleAccounts() {
-        return getBooleanPreference(ENABLE_MULTI_ACCOUNTS, R.bool.enable_multi_accounts);
+        return true;
     }
 
     public boolean showOwnAccounts() {

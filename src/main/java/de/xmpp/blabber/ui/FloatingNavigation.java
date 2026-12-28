@@ -19,6 +19,7 @@ import de.xmpp.blabber.ui.util.StyledAttributes;
 
 /** Shared top-level navigation; the XMPP/call service remains independent of it. */
 public final class FloatingNavigation {
+    public static final String EXTRA_SELF_PANEL = "de.xmpp.blabber.SELF_PANEL";
     public static final String EXTRA_ROOT = "de.xmpp.blabber.MAIN_NAVIGATION";
     public static final String EXTRA_OVERVIEW = "de.xmpp.blabber.OPEN_CHAT_OVERVIEW";
     private final AppCompatActivity activity;
@@ -27,6 +28,9 @@ public final class FloatingNavigation {
     private final View content;
     private final MaterialCardView card;
     private boolean requestedVisible = true;
+    private BottomNavigationView bar;
+    private ProfileWorkspace.RightPanel profilePanel;
+    private int displayedSelection;
 
     public static FloatingNavigation attach(AppCompatActivity activity, int selected) {
         return new FloatingNavigation(activity, selected, null);
@@ -39,6 +43,9 @@ public final class FloatingNavigation {
     private FloatingNavigation(AppCompatActivity activity, int selected, View pane) {
         this.activity = activity;
         this.selected = selected;
+        displayedSelection = selected;
+        if (activity instanceof XmppActivity) profilePanel = ProfileWorkspace.rightPanel((XmppActivity) activity, pane, selected);
+        activity.getWindow().getDecorView().setTag(R.id.main_navigation_controller, this);
         ViewGroup parent = pane == null ? activity.findViewById(android.R.id.content) : (ViewGroup) pane.getParent();
         content = pane == null ? parent.getChildAt(0) : pane;
         int index = parent.indexOfChild(content);
@@ -61,7 +68,7 @@ public final class FloatingNavigation {
         floating.setMargins(dp(16), 0, dp(16), dp(12));
         root.addView(card, floating);
 
-        BottomNavigationView bar = new BottomNavigationView(activity);
+        bar = new BottomNavigationView(activity);
         bar.setId(R.id.main_navigation);
         bar.setBackgroundColor(Color.TRANSPARENT);
         bar.setItemHorizontalTranslationEnabled(false);
@@ -80,8 +87,18 @@ public final class FloatingNavigation {
         int height = dp(72 + Math.max(0, (activity.getResources().getConfiguration().fontScale - 1) * 16));
         card.addView(bar, new FrameLayout.LayoutParams(-1, height));
         bar.setOnItemSelectedListener(item -> {
-            if (item.getItemId() == selected) return true;
-            navigate(item.getItemId());
+            int destination = item.getItemId();
+            if (destination == displayedSelection) return true;
+            if (destination == R.id.main_nav_you && profilePanel != null) {
+                profilePanel.show();
+                displayedSelection = destination;
+                return true;
+            }
+            if (profilePanel != null && profilePanel.isOpen()) {
+                closeProfilePanel();
+                if (destination == selected) return true;
+            }
+            navigate(destination);
             // This activity remains the Chats back-stack root; keep its own tab selected.
             return false;
         });
@@ -94,6 +111,62 @@ public final class FloatingNavigation {
             }
         });
         refresh();
+        if (activity.getIntent().getBooleanExtra(EXTRA_SELF_PANEL, false)) root.post(() -> {
+            if (activity.isFinishing() || activity.isDestroyed()) return;
+            if (profilePanel != null) {
+                profilePanel.show();
+                displayedSelection = R.id.main_nav_you;
+                bar.getMenu().findItem(R.id.main_nav_you).setChecked(true);
+            } else {
+                activity.getIntent().removeExtra(EXTRA_SELF_PANEL);
+                navigate(R.id.main_nav_you);
+            }
+        });
+    }
+
+    public static void showSelf(AppCompatActivity activity) {
+        activity.getWindow().getDecorView().post(() -> {
+            Object tag = activity.getWindow().getDecorView().getTag(R.id.main_navigation_controller);
+            if (!(tag instanceof FloatingNavigation) || activity.isFinishing() || activity.isDestroyed()) return;
+            FloatingNavigation navigation = (FloatingNavigation) tag;
+            if (navigation.profilePanel != null) {
+                navigation.profilePanel.show();
+                navigation.displayedSelection = R.id.main_nav_you;
+                navigation.bar.getMenu().findItem(R.id.main_nav_you).setChecked(true);
+            }
+        });
+    }
+
+    private void closeProfilePanel() {
+        if (profilePanel != null) profilePanel.hide();
+        displayedSelection = selected;
+        bar.getMenu().findItem(selected).setChecked(true);
+    }
+
+    public static boolean consumeBack(AppCompatActivity activity) {
+        Object tag = activity.getWindow().getDecorView().getTag(R.id.main_navigation_controller);
+        if (!(tag instanceof FloatingNavigation)) return false;
+        FloatingNavigation navigation = (FloatingNavigation) tag;
+        if (navigation.profilePanel == null || !navigation.profilePanel.isOpen()) return false;
+        navigation.closeProfilePanel();
+        return true;
+    }
+
+    public static void refreshSelf(XmppActivity activity) {
+        ProfileWorkspace.refreshAccounts(activity);
+        Object tag = activity.getWindow().getDecorView().getTag(R.id.main_navigation_controller);
+        if (tag instanceof FloatingNavigation) {
+            ProfileWorkspace.RightPanel panel = ((FloatingNavigation) tag).profilePanel;
+            if (panel != null) panel.refresh();
+        }
+    }
+
+    public static void restoreSelfState(AppCompatActivity activity, android.os.Bundle state) {
+        if (state != null && state.getBoolean(EXTRA_SELF_PANEL, false)) activity.getIntent().putExtra(EXTRA_SELF_PANEL, true);
+    }
+
+    public static void saveSelfState(AppCompatActivity activity, android.os.Bundle state) {
+        state.putBoolean(EXTRA_SELF_PANEL, activity.getIntent().getBooleanExtra(EXTRA_SELF_PANEL, false));
     }
 
     public void setVisible(boolean visible) {
@@ -135,6 +208,12 @@ public final class FloatingNavigation {
     }
 
     private void navigate(int destination) {
+        if (activity instanceof ProfileWorkspace.NavigationGuard)
+            ((ProfileWorkspace.NavigationGuard) activity).beforeProfileNavigation(() -> navigateNow(destination));
+        else navigateNow(destination);
+    }
+
+    private void navigateNow(int destination) {
         Class<?> target;
         if (destination == R.id.main_nav_calls) target = CallHistoryActivity.class;
         else if (destination == R.id.main_nav_contacts) target = StartConversationActivity.class;

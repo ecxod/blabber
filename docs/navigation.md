@@ -42,14 +42,28 @@ uses existing microphone permission and single-call checks. Disabled/removed
 accounts are handled safely. This is the history retained in the local chat
 store, rather than an independently synchronized call log.
 
-You shows existing accounts and a Settings button. Account editing and Settings
-retain their usual activities. The main tab hides account enable/disable switches.
+On a wide tablet, You first replaces the right detail with the accounts list,
+leaving the previous left column and navigation in place. Selecting a profile
+moves the accounts list to the left and opens My profile on the right, using the
+same 1000:1618 weights. Navigation remains below the left list. Selecting another
+profile replaces the editor without accumulating activities. Unsaved account
+changes require an explicit discard before switching profiles or navigation tabs.
+The right-hand list is restored after recreation; Back restores the previous
+right-hand detail. An open chat is detached while its pane is covered so its
+normal draft and read-state lifecycle runs.
+
+Below the existing wide breakpoint, You retains the full-width accounts list and
+profile editor. Settings retains its usual activity. The main tab and tablet list
+hide account enable/disable switches.
 
 ## Automated checks
 
 `FloatingNavigationTest` covers menu order, reselection, tab intents, retaining
 Chats as the base activity, releasing hidden-bar space and preserving the tablet
 column weights without shrinking the right pane (API 23 and 36).
+`ProfileWorkspaceTest` covers accounts on the right, list/editor columns,
+left-only navigation, recreation, profile intents, deferred navigation guards and
+narrow-screen fallback (API 23 and 36).
 `CallHistoryTest` covers ordering, account identity, direction, duration, limits
 and excluding deleted/text messages using isolated SQLite data.
 `CallHistoryGroupsTest` covers grouping changed resources into one person's

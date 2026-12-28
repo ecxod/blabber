@@ -15,4 +15,10 @@
     <item name="reaction_emoji_search" type="id" />
     <item name="reaction_emoji_grid" type="id" />
     <item name="media_send_remove" type="id" />
+    <item type="id" name="main_navigation_controller" />
+    <item type="id" name="profile_accounts_root" />
+    <item type="id" name="profile_accounts_list" />
+    <item type="id" name="profile_accounts_title" />
+    <item type="id" name="profile_add_account" />
+    <item type="id" name="profile_workspace_columns" />
 </resources>

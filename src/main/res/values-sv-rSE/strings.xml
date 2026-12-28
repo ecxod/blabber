@@ -314,7 +314,6 @@
     <string name="download_failed_file_not_found">Nerladdning gick fel: Filen hittades inte</string>
     <string name="download_failed_could_not_connect">Nerladdningen gick fel: Kunder inte ansluta till server</string>
     <string name="download_failed_could_not_write_file">Nerladdning gick fel: Kunde inte skriva fil</string>
-    <string name="account_status_tor_unavailable">Tor-nätverk ej tillgängligt</string>
     <string name="account_status_bind_failure">Bind-fel</string>
     <string name="account_status_host_unknown">Servern är inte ansvarig för domänen</string>
     <string name="server_info_broken">Sönder</string>
@@ -416,12 +415,8 @@
     <string name="contact_is_typing">%s skriver...</string>
     <string name="block_stranger">Blockera främling</string>
     <string name="block_entire_domain">Blockera hel domän</string>
-    <string name="pref_use_tor">Ansluten via Tor</string>
-    <string name="pref_use_tor_summary">Tunnla alla anslutningar genom Tor-nätverket. Kräver Orbot</string>
     <string name="pref_connection_options">Anslutning</string>
     <string name="send_message">Skicka meddelande</string>
-    <string name="pref_show_connection_options_summary">Visa val av servernamn och port vid inställning av konto</string>
-    <string name="pref_show_connection_options">Utökade anslutningsinställningar</string>
     <string name="retry_decryption">Försök dekryptera igen</string>
     <string name="session_failure">Sessionsfel</string>
     <string name="contact_has_read_up_to_this_point">%s har läst hit</string>

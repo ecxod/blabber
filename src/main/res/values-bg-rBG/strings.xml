@@ -397,7 +397,6 @@
     <string name="update">поднови</string>
     <string name="no_update_available">Нема налично подновение</string>
     <string name="download_started">Изтеглянето започна</string>
-    <string name="account_status_tor_unavailable">Tor мрежата е недостъпна</string>
     <string name="account_status_bind_failure">Отказ на свързване</string>
     <string name="account_status_host_unknown">Сървърът не отговаря за домейна</string>
     <string name="server_info_broken">Счупен</string>
@@ -580,8 +579,6 @@
     <string name="block_entire_domain">Блокирай целия домейн \"името на сървъра\"</string>
     <string name="pref_use_auto_rotate_summary">Завърти снимките и видеоклиповете на цял екран, за да се побере размерът на екрана</string>
     <string name="pref_use_auto_rotate">Завърти медиите на цял екран</string>
-    <string name="pref_use_tor">Свързване чрез Tor</string>
-    <string name="pref_use_tor_summary">Проводи всички връзки през мрежата Tor.</string>
     <string name="pref_connection_options">Опции за връзка</string>
     <string name="image_low">ниско (720p)</string>
     <string name="image_mid">среднвисок (3840p) (1920p)</string>
@@ -590,8 +587,6 @@
     <string name="last_seen_just_away">наскоро</string>
     <string name="send_message">Изпрати съобщение</string>
     <string name="send_failed_resend">неуспешно изпращане, повторно изпращане...</string>
-    <string name="pref_show_connection_options_summary">Покажи името на хоста и настройките на портовете при създаване на профил</string>
-    <string name="pref_show_connection_options">Разширени настройки за връзка</string>
     <string name="retry_decryption">Повтори декриптиране</string>
     <string name="session_failure">Неуспех на сесията</string>
     <string name="sasl_downgrade">Намален SASL механизъм</string>
@@ -629,8 +624,6 @@
     <string name="destroy_room_failed">Груповият разговор не можа да бъде унищожен</string>
     <string name="no_write_access_in_public_muc">Не участваш в този групов разговор и в момента немате достъп за запис.\nОтиди в подробности за груповия разговор, като натиснеш <b>Добре</b> и изпрати лично съобщение до модератор, администратор или собственик чрез дълго кликване върху едно от имената на членовете в горната част на списъка, за да поискате достъп за писане.</string>
     <string name="huawei_protected_apps">Защитени Програми</string>
-    <string name="pref_enable_multi_accounts_title">Включи многозначни профили</string>
-    <string name="pref_enable_multi_accounts_summary">Искате ли да използвате многозначни профили?</string>
     <string name="mtm_accept_cert">Приеми неизвестен сертификат?</string>
     <string name="mtm_trust_anchor">Сертификатът на сървъра не е подписан от известен Сертифициращ Орган.</string>
     <string name="mtm_accept_servername">Приемaш несъответствие в името на сървъра?</string>
@@ -730,8 +723,6 @@
     <string name="error_message_copied_to_clipboard">Копирай съобщението за грешка в бележника</string>
     <string name="pref_screen_security_summary">Отнасяй се към съдържанието като сигурно и не допускайте да се показва на екрани.</string>
     <string name="omemo_decryption_failed">Неуспешно декриптиране на съобщението OMEMO.</string>
-    <string name="install_orbot">Инсталирай Orbot</string>
-    <string name="start_orbot">Стартирай Orbot</string>
     <string name="no_market_app_installed">Няма инсталирана пазарна програма.</string>
     <string name="group_chat_will_make_your_jabber_id_public">Този канал ще направи публично вашето Jabber ID</string>
     <string name="ebook">електронна книга</string>

@@ -407,7 +407,6 @@
     <string name="update">Оновити</string>
     <string name="no_update_available">Оновлення відсутні</string>
     <string name="download_started">Звантаження розпочато</string>
-    <string name="account_status_tor_unavailable">Мережа Tor не доступна</string>
     <string name="account_status_bind_failure">Прив\'язка не спрацювала</string>
     <string name="account_status_host_unknown">Сервер не відповідає за домен</string>
     <string name="server_info_broken">Поламано</string>
@@ -434,7 +433,6 @@
     <string name="changelog">Зміни</string>
     <string name="account_settings_hostname">Назва хосту</string>
     <string name="account_settings_port">Порт</string>
-    <string name="hostname_or_onion">Ім\'я хосту або адреса .onion</string>
     <string name="not_a_valid_port">Це не дійсний номер порту</string>
     <string name="not_valid_hostname">Це не дійсне ім\'я хосту</string>
     <string name="connected_accounts">%1$d з %2$d облікових записів у мережі</string>
@@ -615,8 +613,6 @@
     <string name="block_entire_domain">Заблокувати весь домен</string>
     <string name="pref_use_auto_rotate_summary">Повертати зображення та відео у повноекранному режимі</string>
     <string name="pref_use_auto_rotate">Повертати зображення</string>
-    <string name="pref_use_tor">З\'єднання через Tor</string>
-    <string name="pref_use_tor_summary">Тунелювати всі з\'єднання через мережу Tor. Потребує Orbot</string>
     <string name="pref_connection_options">З\'єднання</string>
     <string name="image_low">низька (720p)</string>
     <string name="image_mid">середня (1920p)</string>
@@ -625,8 +621,6 @@
     <string name="last_seen_just_away">нещодавно</string>
     <string name="send_message">Надіслати повідомлення</string>
     <string name="send_failed_resend">не вдалося доставити, повторна спроба…</string>
-    <string name="pref_show_connection_options_summary">Показати налаштування імені хосту та порту при налаштуванні облікового запису</string>
-    <string name="pref_show_connection_options">Розширені налаштування з\'єднання</string>
     <string name="retry_decryption">Спробувати знову розшифрувати</string>
     <string name="session_failure">Помилка сесії</string>
     <string name="sasl_downgrade">Застарілий механізм SASL</string>
@@ -665,8 +659,6 @@
     <string name="no_write_access_in_public_muc">Ви не є учасником цього групового чату та не маєте прав на створення дописів.\nБудь ласка, перейдіть до деталей чату: натисніть на кнопку <b>Гаразд</b> та надішліть приватне повідомлення модераторові, адміністраторові чи власникові. Для цього натисніть на ім\'я учасника нагорі списку й утримайте. Таким чином ви зможете надіслати запит на надання вам прав дописувати у чаті.</string>
     <string name="snooze">Приспати</string>
     <string name="huawei_protected_apps">Захищені програми</string>
-    <string name="pref_enable_multi_accounts_title">Увімкнути кілька облікових записів</string>
-    <string name="pref_enable_multi_accounts_summary">Дозволити використання кількох облікових записів</string>
     <string name="mtm_accept_cert">Прийняти незнайомий сертифікат?</string>
     <string name="mtm_trust_anchor">Сертифікат сервера не підтверджено відомим центром сертифікації </string>
     <string name="mtm_accept_servername">Прийняти сервер з невідповідним ім\'ям?</string>
@@ -774,8 +766,6 @@
     <string name="pref_screen_security_summary">Вважати вміст за безпечний та не дозволяти робити знимки екрану з цим вмістом.</string>
     <string name="pref_screen_security">Заборонити знимки екрану</string>
     <string name="omemo_decryption_failed">Не вдалося розшифрувати повідомлення OMEMO.</string>
-    <string name="install_orbot">Встановити Orbot</string>
-    <string name="start_orbot">Запустити Orbot</string>
     <string name="no_market_app_installed">Не знайдено застосунку для пошуку й встановлення нових застосунків.</string>
     <string name="group_chat_will_make_your_jabber_id_public">Цей канал опублікує вашу адресу XMPP</string>
     <string name="ebook">Електронна книга</string>
@@ -986,7 +976,6 @@
     <string name="outgoing_call_duration">%s · Вихідний виклик · %s</string>
     <string name="outgoing_call_time">%s · Вихідний виклик</string>
     <string name="outgoing_call">Вихідний виклик</string>
-    <string name="disable_tor_to_make_call">Вимкнути ToR для здійснення викликів</string>
     <string name="help">Допомога</string>
     <string name="switch_to_conversation">Перейти до розмови</string>
     <string name="only_one_call_at_a_time">Водночас можливо здійснювати лише один виклик.</string>

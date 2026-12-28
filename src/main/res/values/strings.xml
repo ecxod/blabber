@@ -448,7 +448,6 @@
     <string name="unknown_file_size">unknown size</string>
     <string name="download_started">Download started</string>
     <string name="download_failed_invalid_file">Download failed: Invalid file</string>
-    <string name="account_status_tor_unavailable">Tor network unavailable</string>
     <string name="account_status_i2p_unavailable">I2P network unavailable</string>
     <string name="account_status_bind_failure">Bind failure</string>
     <string name="account_status_host_unknown">Server not responsible for domain</string>
@@ -480,7 +479,6 @@
     <string name="changelog">Changes</string>
     <string name="account_settings_hostname">Hostname</string>
     <string name="account_settings_port">Port</string>
-    <string name="hostname_or_onion">Hostname or .onion address</string>
     <string name="not_a_valid_port">This is not a valid port number</string>
     <string name="not_valid_hostname">This is not a valid hostname</string>
     <string name="connected_accounts">%1$d of %2$d accounts connected</string>
@@ -664,8 +662,6 @@
     <string name="block_entire_domain">Block entire domain</string>
     <string name="pref_use_auto_rotate_summary">Rotate images and videos in fullscreen to fit screensize</string>
     <string name="pref_use_auto_rotate">Rotate media in fullscreen</string>
-    <string name="pref_use_tor">Connect via Tor</string>
-    <string name="pref_use_tor_summary">Tunnel all connections through the Tor network.</string>
     <string name="pref_use_i2p">Connect via I2P</string>
     <string name="pref_use_i2p_summary">Tunnel all connections through the I2P network. Requires I2P client</string>
     <string name="pref_connection_options">Connection options</string>
@@ -676,8 +672,6 @@
     <string name="last_seen_just_away">recently</string>
     <string name="send_message">Send message</string>
     <string name="send_failed_resend">delivery failed, resending…</string>
-    <string name="pref_show_connection_options_summary">Show hostname and port settings when setting up an account</string>
-    <string name="pref_show_connection_options">Extended connection settings</string>
     <string name="retry_decryption">Retry decryption</string>
     <string name="session_failure">Session failure</string>
     <string name="sasl_downgrade">Downgraded SASL mechanism</string>
@@ -718,8 +712,6 @@
     <string name="snooze">Snooze</string>
     <string name="huawei_protected_apps">Protected Apps</string>
     <string name="huawei_protected_apps_summary">To keep receiving notifications, even when the screen is turned off, you need to add Blabber to the list of protected apps.</string>
-    <string name="pref_enable_multi_accounts_title">Enable multiple accounts</string>
-    <string name="pref_enable_multi_accounts_summary">Do you want to use multiple accounts?</string>
     <string name="mtm_accept_cert">Accept Unknown Certificate?</string>
     <string name="mtm_trust_anchor">The server certificate is not signed by a known Certificate Authority.</string>
     <string name="mtm_accept_servername">Accept Mismatching Server Name?</string>
@@ -835,8 +827,6 @@
     <string name="pref_screen_security_summary">Treat the content as secure and prevent it from appearing in screenshots.</string>
     <string name="pref_screen_security">Forbid screenshots</string>
     <string name="omemo_decryption_failed">Failed to decrypt OMEMO message.</string>
-    <string name="install_orbot">Install Orbot</string>
-    <string name="start_orbot">Start Orbot</string>
     <string name="no_market_app_installed">No market app installed.</string>
     <string name="group_chat_will_make_your_jabber_id_public">This channel will make your Jabber ID public</string>
     <string name="ebook">e-book</string>
@@ -1064,7 +1054,6 @@
     <string name="outgoing_call_duration">%s · Outgoing call · %s</string>
     <string name="outgoing_call_time">%s · Outgoing call</string>
     <string name="outgoing_call">Outgoing call</string>
-    <string name="disable_tor_to_make_call">Disable Tor to make calls</string>
     <string name="no_i2p_calls">Calls can’t be done via I2P</string>
     <string name="help">Help</string>
     <string name="switch_to_conversation">Switch to conversation</string>
@@ -1167,7 +1156,6 @@
     <string name="account_registrations_are_not_supported">Account registrations are not supported</string>
     <string name="no_xmpp_adddress_found">No XMPP address found</string>
     <string name="account_status_temporary_auth_failure">Temporary authentication failure</string>
-    <string name="audio_video_disabled_tor">Calls are disabled when using Tor</string>
     <string name="pref_allowmergemessages">Merge messages</string>
     <string name="pref_allowmergemessages_sum">Try to merge messages if they came from the same jid</string>
     <string name="show_edit_log">Message history</string>
@@ -1199,7 +1187,6 @@
     <string name="btc_address_copied_to_clipboard">Bitcoin address copied to clipboard</string>
     <string name="choose_camera_app">Choose camera app</string>
     <string name="pref_choose_camera_summary">Choose a custom camera app</string>
-    <string name="orbot_not_found">Orbot not found</string>
     <string name="title_undo_swipe_out_group_chat">Undo removing group chat</string>
     <string name="title_undo_swipe_out_channel">Undo removing channel</string>
     <string name="title_undo_swipe_out_conversation">Undo removing chat</string>

@@ -1812,10 +1812,6 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
     }
 
     private void checkPermissionAndTriggerAudioCall() {
-        if (activity.mUseTor || conversation.getAccount().isOnion()) {
-            Toast.makeText(activity, R.string.disable_tor_to_make_call, Toast.LENGTH_SHORT).show();
-            return;
-        }
         if (activity.mUseI2P || conversation.getAccount().isI2P()) {
             Toast.makeText(activity, R.string.no_i2p_calls, Toast.LENGTH_SHORT).show();
             return;
@@ -1835,10 +1831,6 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
     }
 
     private void checkPermissionAndTriggerVideoCall() {
-        if (activity.mUseTor || conversation.getAccount().isOnion()) {
-            Toast.makeText(activity, R.string.disable_tor_to_make_call, Toast.LENGTH_SHORT).show();
-            return;
-        }
         if (activity.mUseI2P || conversation.getAccount().isI2P()) {
             Toast.makeText(activity, R.string.no_i2p_calls, Toast.LENGTH_SHORT).show();
             return;

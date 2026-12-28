@@ -77,7 +77,7 @@ public final class AppUpdateActivity extends XmppActivity {
     }
     @Override protected void refreshUiReal(){}
     @Override void onBackendConnected() {
-        direct=!xmppConnectionService.useTorToConnect()&&!xmppConnectionService.useI2PToConnect();
+        direct=!xmppConnectionService.useI2PToConnect();
         if(!direct && updater.id()>=0){autoInstall=false;updater.cancel();}
         if(!loaded){loaded=true;if(updater.id()<0)refreshRelease();else{renderCandidate();poll();}}
     }

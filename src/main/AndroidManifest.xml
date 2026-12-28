@@ -57,7 +57,6 @@
         </intent>
         <!-- OpenKeyChain -->
         <package android:name="org.sufficientlysecure.keychain" />
-        <package android:name="org.torproject.android" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:mimeType="resource/folder" />

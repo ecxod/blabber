@@ -21,11 +21,22 @@ Their common style is applied consistently; outline/text buttons retain their
 separate styles. The contrast regression test inflates the real update layout
 across every normal theme and requires at least 4.5:1 for enabled action text.
 
-Validation on the M1: 201 tests passed, including API 23/36 settings and contrast
+Validation on the M1: 209 tests passed, including API 23/36 settings and contrast
 checks. Minified APK build completed. The physical Lenovo TB336FU (API 37)
 changed immediately between English, System language (Romanian), and German;
 the initial language choice was restored after the test. Lint retains its 154
-existing errors and 1,150 warnings, with no new errors from these changes.
+existing errors, with no new errors from these changes.
+
+Multi-profile management is always enabled, including when a legacy preference
+was false. The mode checkbox and its switching logic are removed. Profile
+creation always shows hostname and port, and a custom port also works without
+a separate hostname override. Old preferences cannot hide these fields.
+
+Tor/Orbot preferences, helper code, connection branches, proxy ports, launcher
+and status hooks, notifications and translations are removed. Legacy unsupported
+destinations are rejected locally before DNS. The separate I2P route remains.
+Regression tests cover the permanent modes, actual profile fields, destination
+rejection and the remaining proxy ports on API 23/36.
 
 The requested automatic Google/UnifiedPush delivery is a separate ongoing
 implementation. This settings checkpoint does not replace the existing

@@ -388,7 +388,6 @@
     <string name="update">حدّث</string>
     <string name="no_update_available">لا تتوفر تحديثات</string>
     <string name="download_started">بدأ التنزيل</string>
-    <string name="account_status_tor_unavailable">شبكة تور غير متوفرة</string>
     <string name="pref_presence_settings">التوفر</string>
     <string name="action_add_account_with_certificate">إضافة حساب يحوي شهادة</string>
     <string name="unable_to_parse_certificate">لا يمكن تحليل لشهادة</string>
@@ -404,7 +403,6 @@
     <string name="changelog">التغييرات</string>
     <string name="account_settings_hostname">اسم المضيف</string>
     <string name="account_settings_port">المنفذ</string>
-    <string name="hostname_or_onion">اسم المضيف أو عنوان تور</string>
     <string name="not_a_valid_port">رقم المَنفَذ غير صالح</string>
     <string name="not_valid_hostname">اسم المضيف غير صالح</string>
     <plurals name="x_messages">
@@ -527,7 +525,6 @@
     <string name="presence_offline">غير مُتصل</string>
     <string name="block_stranger">احجب الغريب</string>
     <string name="block_entire_domain">احجب النطاق كاملا</string>
-    <string name="pref_use_tor">اتصل عبر شبكة تور</string>
     <string name="pref_connection_options">خيارات الاتصال</string>
     <string name="image_low">ضعيفة (720p)</string>
     <string name="image_mid">متوسطة (1920p)</string>
@@ -535,7 +532,6 @@
     <string name="image_original">أصلية (غير مضغوطة)</string>
     <string name="last_seen_just_away">مؤخَرًا</string>
     <string name="send_message">أرسل رسالة</string>
-    <string name="pref_show_connection_options_summary">أظهر إعدادت اسم المستخدم و المنفذ عند إعداد حساب جديد</string>
     <string name="retry_decryption">أعد محاولة فك التشفير</string>
     <string name="session_failure">أخفقت الجلسة</string>
     <string name="sasl_downgrade">الرجوع إلى ميكانيزم SASL</string>
@@ -560,8 +556,6 @@
     <string name="conference_unknown_error">لم تعد ضمن هذه المحادثة الجماعية</string>
     <string name="snooze">غفوة</string>
     <string name="huawei_protected_apps">التطبيقات المحمية</string>
-    <string name="pref_enable_multi_accounts_title">فعّل تعدد الحسابات</string>
-    <string name="pref_enable_multi_accounts_summary">هل تريد استخدام حسابات أخرى؟</string>
     <string name="mtm_accept_cert">هل تريد تقبُّل الشهادة المجهولة؟</string>
     <string name="mtm_cert_details">تفاصيل الشهادة:</string>
     <string name="once">مرة واحدة</string>
@@ -627,8 +621,6 @@
     <string name="reject_request">ارفض الطلب</string>
     <string name="error_message_copied_to_clipboard">نُسخت رسالة الخطأ إلى الحافظة</string>
     <string name="pref_screen_security">منع لقطات الشاشة</string>
-    <string name="install_orbot">ثبّت أوربوت</string>
-    <string name="start_orbot">شغّل أوربوت</string>
     <string name="ebook">كتاب إلكتروني</string>
     <string name="your_name">اسمك</string>
     <string name="enter_your_name">أدخل اسمك</string>
@@ -740,7 +732,6 @@
     <string name="outgoing_call_duration">%s · مكالمة صادرة · %s</string>
     <string name="outgoing_call_time">%s · مكالمة صادرة</string>
     <string name="outgoing_call">مكالمة صادرة</string>
-    <string name="disable_tor_to_make_call">عطّل تور لإجراء مكالمات</string>
     <string name="help">المساعدة</string>
     <string name="switch_to_conversation">عُد للمحادثة</string>
     <string name="missed_call">مكالمات فائتة</string>

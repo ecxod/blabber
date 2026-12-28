@@ -52,10 +52,17 @@ public class ClearSettingsTest {
         try (org.robolectric.android.controller.ActivityController<Host> controller = Robolectric.buildActivity(Host.class).setup()) {
             Host host = controller.get();
             assertNotNull(host.settings().findPreference("app_language"));
+            android.view.View form = host.getLayoutInflater().inflate(R.layout.activity_edit_account, null);
+            assertEquals(android.view.View.VISIBLE, form.findViewById(R.id.name_port).getVisibility());
+            assertNotNull(form.findViewById(R.id.hostname));
+            assertNotNull(form.findViewById(R.id.port));
             assertFalse(((CheckBoxPreference) host.settings().findPreference("show_links_inside")).isChecked());
             assertNull(host.settings().findPreference("use_invidious"));
             assertNull(host.settings().findPreference("invidious_host"));
             assertNull(host.settings().findPreference("show_foreground_service"));
+            assertNull(host.settings().findPreference("enable_multi_accounts"));
+            assertNull(host.settings().findPreference("show_connection_options"));
+            assertNull(host.settings().findPreference("use_tor"));
         }
     }
 
@@ -98,6 +105,17 @@ public class ClearSettingsTest {
         activity.onSharedPreferenceChanged(preferences, SettingsActivity.USE_INNER_STORAGE);
         assertEquals(1, FileBackend.STORAGE_INDEX.get());
         assertTrue(StorageHelper.getAppMediaDirectory(activity, "Images").startsWith(activity.getFilesDir().getAbsolutePath()));
+    }
+
+    @Test public void multipleProfilesStayAvailableEvenWithTheOldOptOutPreference() {
+        de.xmpp.blabber.services.XmppConnectionService service = Robolectric.buildService(
+                de.xmpp.blabber.services.XmppConnectionService.class).get();
+        PreferenceManager.getDefaultSharedPreferences(service).edit()
+                .putBoolean("enable_multi_accounts", false).commit();
+        assertTrue(service.multipleAccounts());
+        PreferenceManager.getDefaultSharedPreferences(service).edit()
+                .putBoolean("show_connection_options", false).commit();
+        assertTrue(service.showExtendedConnectionOptions());
     }
 
     @Test public void youtubeLinksRemainOrdinaryUnchangedClickableLinks() {

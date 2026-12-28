@@ -134,7 +134,6 @@ public abstract class XmppActivity extends ActionBarActivity {
 
     protected int mTheme;
     protected boolean mUsingEnterKey = false;
-    public boolean mUseTor = false;
     public boolean mUseI2P = false;
 
     protected Toast mToast;
@@ -150,6 +149,7 @@ public abstract class XmppActivity extends ActionBarActivity {
             registerListeners();
             invalidateOptionsMenu();
             onBackendConnected();
+            FloatingNavigation.refreshSelf(XmppActivity.this);
             if(callPermissionWarning!=null)callPermissionWarning.refresh();
         }
 
@@ -164,6 +164,7 @@ public abstract class XmppActivity extends ActionBarActivity {
     private Runnable mRefreshUiRunnable = () -> {
         mLastUiRefresh = SystemClock.elapsedRealtime();
         refreshUiReal();
+        FloatingNavigation.refreshSelf(this);
     };
     private UiCallback<Conversation> adhocCallback = new UiCallback<Conversation>() {
         @Override
@@ -259,9 +260,9 @@ public abstract class XmppActivity extends ActionBarActivity {
         } else {
             this.registerListeners();
             this.onBackendConnected();
+            FloatingNavigation.refreshSelf(this);
         }
         this.mUsingEnterKey = usingEnterKey();
-        this.mUseTor = useTor();
         this.mUseI2P = useI2P();
     }
 
@@ -469,6 +470,7 @@ public abstract class XmppActivity extends ActionBarActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        FloatingNavigation.restoreSelfState(this, savedInstanceState);
         callPermissionSavedState=savedInstanceState;
         this.mTheme = findTheme();
         setTheme(this.mTheme);
@@ -564,9 +566,6 @@ public abstract class XmppActivity extends ActionBarActivity {
         return !de.xmpp.blabber.BuildConfig.PLAY_SCOPED_STORAGE && getBooleanPreference(USE_INTERNAL_UPDATER, R.bool.use_internal_updater);
     }
 
-    private boolean useTor() {
-        return QuickConversationsService.isConversations() && getBooleanPreference("use_tor", R.bool.use_tor);
-    }
 
     private boolean useI2P() {
         return QuickConversationsService.isConversations() && getBooleanPreference("use_i2p", R.bool.use_i2p);
@@ -1215,7 +1214,27 @@ public abstract class XmppActivity extends ActionBarActivity {
         if(focused&&callPermissionWarning!=null)callPermissionWarning.refresh();
     }
 
+    private boolean profileStateSaved;
+    boolean canChangeProfileFragments() { return !profileStateSaved && !isFinishing() && !isDestroyed(); }
+
+    @Override protected void onPostResume() {
+        super.onPostResume();
+        profileStateSaved = false;
+        FloatingNavigation.refreshSelf(this);
+    }
+
+    @Override public void onBackPressed() {
+        if (!FloatingNavigation.consumeBack(this)) super.onBackPressed();
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        FloatingNavigation.consumeBack(this);
+    }
+
     @Override protected void onSaveInstanceState(Bundle out) {
+        profileStateSaved = true;
+        FloatingNavigation.saveSelfState(this, out);
         if(callPermissionWarning!=null)callPermissionWarning.save(out);
         super.onSaveInstanceState(out);
     }

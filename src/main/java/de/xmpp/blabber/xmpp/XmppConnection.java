@@ -300,12 +300,13 @@ public class XmppConnection implements Runnable {
         this.verifiedHostname = null; // will be set if user entered hostname is being used or hostname was verified
         // with dnssec
         try {
+            de.xmpp.blabber.utils.NetworkAddressPolicy.requireSupportedHost(account.getServer());
+            if (!account.getHostname().isEmpty())
+                de.xmpp.blabber.utils.NetworkAddressPolicy.requireSupportedHost(account.getHostname());
             Socket localSocket;
             shouldAuthenticate = !account.isOptionSet(Account.OPTION_REGISTER);
             this.changeStatus(Account.State.CONNECTING);
-            final boolean useTor = mXmppConnectionService.useTorToConnect() || account.isOnion();
             final boolean useI2P = mXmppConnectionService.useI2PToConnect() || account.isI2P();
-            final boolean extended = mXmppConnectionService.showExtendedConnectionOptions();
             if (Config.XMPP_IP != null && Config.XMPP_Ports != null) {
                 Integer[] XMPP_Port = Config.XMPP_Ports;
                 Integer Port = XMPP_Port[new Random().nextInt(XMPP_Port.length)];
@@ -324,43 +325,7 @@ public class XmppConnection implements Runnable {
                 } catch (Exception e) {
                     throw new IOException(e.getMessage());
                 }
-            } else if (useTor && !useI2P) {
-                String destination;
-                if (account.getHostname().isEmpty() || account.isOnion()) {
-                    destination = account.getServer();
-                } else {
-                    destination = account.getHostname();
-                    this.verifiedHostname = destination;
-                }
-                final int port = account.getPort();
-                final boolean directTls = Resolver.useDirectTls(port);
-
-                Log.d(
-                        Config.LOGTAG,
-                        account.getJid().asBareJid()
-                                + ": connect to "
-                                + destination
-                                + " via Tor. directTls="
-                                + directTls);
-                localSocket = SocksSocketFactory.createSocketOverTor(destination, port);
-
-                if (directTls) {
-                    localSocket = upgradeSocketToTls(localSocket);
-                    features.encryptionEnabled = true;
-                }
-
-                try {
-                    startXmpp(localSocket);
-                } catch (final InterruptedException e) {
-                    Log.d(
-                            Config.LOGTAG,
-                            account.getJid().asBareJid()
-                                    + ": thread was interrupted before beginning stream");
-                    return;
-                } catch (final Exception e) {
-                    throw new IOException("Could not start stream", e);
-                }
-           } else if (useI2P) {
+            } else if (useI2P) {
                 String destination;
                 if (account.getHostname().isEmpty() || account.isI2P()) {
                     destination = account.getServer();
@@ -400,9 +365,9 @@ public class XmppConnection implements Runnable {
             } else {
                 final String domain = account.getServer();
                 Resolver.Result results;
-                final boolean hardcoded = extended && !account.getHostname().isEmpty();
+                final boolean hardcoded = account.hasConnectionOverride();
                 if (hardcoded) {
-                    results = Resolver.fromHardCoded(account.getHostname(), account.getPort());
+                    results = Resolver.fromHardCoded(account.getConnectionHostname(), account.getPort());
                 } else {
                     results = Resolver.resolve(domain);
                 }
@@ -411,10 +376,7 @@ public class XmppConnection implements Runnable {
                     return;
                 }
                 if (results == null) {
-                    Log.e(
-                            Config.LOGTAG,
-                            account.getJid().asBareJid() + ": Resolver results were empty");
-                    return;
+                    throw new UnknownHostException();
                 }
                 final Resolver.Result storedBackupResult;
                 if (hardcoded) {
@@ -431,7 +393,7 @@ public class XmppConnection implements Runnable {
                                         + storedBackupResult);
                     }
                 }
-                if (results == null || results.getSocket() == null) {
+                if (!hardcoded && (results == null || results.getSocket() == null)) {
                     results = Resolver.resolve(domain);
                 }
                 if (results == null) {
@@ -501,11 +463,7 @@ public class XmppConnection implements Runnable {
                 | SocksSocketFactory.HostNotFoundException e) {
             this.changeStatus(Account.State.SERVER_NOT_FOUND);
         } catch (final SocksSocketFactory.SocksProxyNotFoundException e) {
-            if (!account.isI2P()) {
-                this.changeStatus(Account.State.TOR_NOT_AVAILABLE);
-            } else {
-                this.changeStatus(Account.State.I2P_NOT_AVAILABLE);
-            }
+            this.changeStatus(Account.State.I2P_NOT_AVAILABLE);
         } catch (final IOException e) {
             Log.d(Config.LOGTAG, account.getJid().asBareJid().toString() + ": " + e.getMessage());
             this.changeStatus(Account.State.OFFLINE);
@@ -1252,7 +1210,7 @@ public class XmppConnection implements Runnable {
     private void processStreamFeatures(final Tag currentTag) throws IOException {
         this.streamFeatures = tagReader.readElement(currentTag);
         final boolean isSecure =
-                features.encryptionEnabled || Config.ALLOW_NON_TLS_CONNECTIONS || account.isOnion() || account.isI2P();
+                features.encryptionEnabled || Config.ALLOW_NON_TLS_CONNECTIONS || account.isI2P();
         final boolean needsBinding = !isBound && !account.isOptionSet(Account.OPTION_REGISTER);
         if (this.quickStartInProgress) {
             if (this.streamFeatures.hasChild("authentication", Namespace.SASL_2)) {
@@ -1547,17 +1505,15 @@ public class XmppConnection implements Runnable {
                                 is = null;
                             }
                         } else {
-                            final boolean useTor =
-                                    mXmppConnectionService.useTorToConnect() || account.isOnion();
                             final boolean useI2P =
                                     mXmppConnectionService.useI2PToConnect() || account.isI2P();
                             try {
                                 final String url = data.getValue("url");
                                 final String fallbackUrl = data.getValue("captcha-fallback-url");
                                 if (url != null) {
-                                    is = HttpConnectionManager.open(url, useTor, useI2P);
+                                    is = HttpConnectionManager.open(url, useI2P);
                                 } else if (fallbackUrl != null) {
-                                    is = HttpConnectionManager.open(fallbackUrl, useTor, useI2P);
+                                    is = HttpConnectionManager.open(fallbackUrl, useI2P);
                                 } else {
                                     is = null;
                                 }

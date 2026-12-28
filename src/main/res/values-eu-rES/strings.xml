@@ -351,7 +351,6 @@
     <string name="download_failed_file_not_found">Deskargak huts egin du: fitxategia ez da aurkitu</string>
     <string name="download_failed_could_not_connect">Deskargak huts egin du: ezin izan da ostalarira konektatu</string>
     <string name="download_failed_could_not_write_file">Deskargak huts egin du: ezin izan da fitxategia idatzi</string>
-    <string name="account_status_tor_unavailable">Tor sarea ez dago eskuragarri</string>
     <string name="account_status_bind_failure">Estekatzeak hust egin du</string>
     <string name="account_status_host_unknown">Zerbitzaria ez da domeinuaren erantzule</string>
     <string name="server_info_broken">Hondatuta</string>
@@ -468,12 +467,8 @@
     <string name="contact_is_typing">%s idazten ari da...</string>
     <string name="block_stranger">Ezezaguna blokeatu</string>
     <string name="block_entire_domain">Domeinu osoa blokeatu</string>
-    <string name="pref_use_tor">Tor bidez konektatu</string>
-    <string name="pref_use_tor_summary">Konexio guztiak Tor sarean zehar igaro. Orbot behar du</string>
     <string name="pref_connection_options">Konexioa</string>
     <string name="send_message">Bidali mezua</string>
-    <string name="pref_show_connection_options_summary">Ostalariaren izena eta ataka ezarpenak erakutsi kontu bat ezartzerakoan</string>
-    <string name="pref_show_connection_options">Konexioaren ezarpen luzatuak</string>
     <string name="retry_decryption">Saiatu berriz desenkriptatzen</string>
     <string name="session_failure">Saioaren akatsa</string>
     <string name="sasl_downgrade">SASL mekanismoa beheratua</string>

@@ -311,6 +311,7 @@ public class StartConversationActivity extends XmppActivity implements XmppConne
                 };
                 accountPane.setAdapter(tabletAccountAdapter);
                 accountPane.setOnItemClickListener((parent, view, position, id) -> {
+                    FloatingNavigation.consumeBack(this);
                     selectedTabletAccount = tabletAccounts.get(position).getUuid();
                     getPreferences().edit().putString("main_navigation_contact_account", selectedTabletAccount).apply();
                     binding.speedDial.close();
@@ -1101,6 +1102,7 @@ public class StartConversationActivity extends XmppActivity implements XmppConne
     @android.annotation.SuppressLint("MissingSuperCall")
     @Override
     public void onBackPressed() {
+        if (FloatingNavigation.consumeBack(this)) return;
         if (binding.speedDial.isOpen()) {
             binding.speedDial.close();
             return;

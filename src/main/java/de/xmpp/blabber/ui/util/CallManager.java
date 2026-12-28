@@ -32,20 +32,12 @@ import me.drakeet.support.toast.ToastCompat;
 public class CallManager {
 
     public static void checkPermissionAndTriggerAudioCall(XmppActivity activity, Conversation conversation) {
-        if (activity.mUseTor || conversation.getAccount().isOnion()) {
-            ToastCompat.makeText(activity, R.string.disable_tor_to_make_call, ToastCompat.LENGTH_SHORT).show();
-            return;
-        }
         if (hasPermissions(REQUEST_START_AUDIO_CALL, activity, Manifest.permission.RECORD_AUDIO)) {
             triggerRtpSession(RtpSessionActivity.ACTION_MAKE_VOICE_CALL, activity, conversation);
         }
     }
 
     public static void checkPermissionAndTriggerVideoCall(XmppActivity activity, Conversation conversation) {
-        if (activity.mUseTor || conversation.getAccount().isOnion()) {
-            ToastCompat.makeText(activity, R.string.disable_tor_to_make_call, ToastCompat.LENGTH_SHORT).show();
-            return;
-        }
         if (hasPermissions(REQUEST_START_VIDEO_CALL, activity, Manifest.permission.CAMERA)) {
             triggerRtpSession(RtpSessionActivity.ACTION_MAKE_VIDEO_CALL, activity, conversation);
         }

@@ -422,7 +422,6 @@
     <string name="update">güncelle</string>
     <string name="no_update_available">Güncelleme mevcut değil</string>
     <string name="download_started">İndirme başlatıldı</string>
-    <string name="account_status_tor_unavailable">Tor ağ kullanılamıyor</string>
     <string name="account_status_bind_failure">Bağlanma hatası</string>
     <string name="account_status_host_unknown">Sunucu, alan adı için sorumlu değil</string>
     <string name="server_info_broken">Bozuk</string>
@@ -453,7 +452,6 @@
     <string name="changelog">Değişiklikler</string>
     <string name="account_settings_hostname">Sunucu adı</string>
     <string name="account_settings_port">Bağlantı noktası</string>
-    <string name="hostname_or_onion">Hostname or .onion address</string>
     <string name="not_a_valid_port">Bu geçerli bir port numarası değil</string>
     <string name="not_valid_hostname">Bu geçerli bir sunucu adı değil</string>
     <string name="connected_accounts">%1$d hesaptan %2$d bağlı</string>
@@ -638,8 +636,6 @@ Blabber mümkün olduğunca veri korumak için çaba gösterecektir.</string>
     <string name="block_entire_domain">Alanın tamamını engelle</string>
     <string name="pref_use_auto_rotate_summary">Tam ekrana sığacak şekilde resimleri ve videoları döndür</string>
     <string name="pref_use_auto_rotate">Medyayı tam ekrana çevirin</string>
-    <string name="pref_use_tor">Tor aracılığıyla bağlan</string>
-    <string name="pref_use_tor_summary">Tüm bağlantıları Tor ağından açın.</string>
     <string name="pref_connection_options">Bağlantı ayarları</string>
     <string name="image_low">düşük (720p)</string>
     <string name="image_mid">orta (1920p)</string>
@@ -648,8 +644,6 @@ Blabber mümkün olduğunca veri korumak için çaba gösterecektir.</string>
     <string name="last_seen_just_away">yeni</string>
     <string name="send_message">Mesaj gönder</string>
     <string name="send_failed_resend">gönderim başarısız oldu, yeniden gönderiliyor…</string>
-    <string name="pref_show_connection_options_summary">Bir hesap kurarken sunucu adını ve bağlantı noktası ayarlarını göster</string>
-    <string name="pref_show_connection_options">Genişletilmiş bağlantı ayarları</string>
     <string name="retry_decryption">Şifre çözmeyi yeniden dene</string>
     <string name="session_failure">Oturum başarısız</string>
     <string name="sasl_downgrade">İndirilmiş SASL mekanizması</string>
@@ -691,8 +685,6 @@ Lütfen Tamam  tuşuna basarak grup sohbeti ayrıntılarına gidin ve bir kişiy
     <string name="snooze">Ertele</string>
     <string name="huawei_protected_apps">Korunan uygulamalar</string>
     <string name="huawei_protected_apps_summary">Bildirim almaya devam etmek için, ekran kapalı olduğunda bile, korunan uygulamalar listesine Blabber\'i eklemeniz gerekir.</string>
-    <string name="pref_enable_multi_accounts_title">Birden çok hesabı aktifleştir</string>
-    <string name="pref_enable_multi_accounts_summary">Birden fazla hesabı kullanmak ister misiniz? </string>
     <string name="mtm_accept_cert">Bilinmeyen sertifika kabul edilsin mi?</string>
     <string name="mtm_trust_anchor">Sunucu sertifikası bilinen bir sertifika yetkilisi tarafından imzalanmamış. </string>
     <string name="mtm_accept_servername">Sunucu Adı Uyumsuzluğunu Kabul Ediyo Musunuz?</string>
@@ -807,8 +799,6 @@ Bu, sunucu yöneticinizin iletilerinizi okumasına izin verir, ancak eski istemc
     <string name="pref_screen_security_summary">İçeriği güvenli olarak ele alın ve ekran görüntülerinde görünmesini önleyin.</string>
     <string name="pref_screen_security">Ekran görüntülerini yakala</string>
     <string name="omemo_decryption_failed">OMEMO mesajının şifresi çözülemedi.</string>
-    <string name="install_orbot">Orbot Kur</string>
-    <string name="start_orbot">Orbot\'u Başlat</string>
     <string name="no_market_app_installed">Market uygulaması yüklü değil.</string>
     <string name="group_chat_will_make_your_jabber_id_public">Bu kanal Jabber kimliğinizi herkese açık hale getirecektir</string>
     <string name="ebook">e-kitap</string>
