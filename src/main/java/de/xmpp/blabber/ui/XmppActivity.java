@@ -107,6 +107,21 @@ import me.drakeet.support.toast.ToastCompat;
 import pl.droidsonroids.gif.GifDrawable;
 
 public abstract class XmppActivity extends ActionBarActivity {
+    private final de.xmpp.blabber.ui.util.BlankTapKeyboardDismissal blankTapKeyboard =
+            new de.xmpp.blabber.ui.util.BlankTapKeyboardDismissal(this);
+
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent event) {
+        android.widget.EditText editor=blankTapKeyboard.onTouchEvent(event);
+        boolean handled=super.dispatchTouchEvent(event);
+        View focus=getCurrentFocus();
+        if(editor!=null && !isFinishing() && editor.getWindowToken()!=null
+                && (!(focus instanceof android.widget.EditText) || focus==editor)) {
+            android.view.inputmethod.InputMethodManager keyboard=(android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);
+            if(keyboard!=null)keyboard.hideSoftInputFromWindow(editor.getWindowToken(),0);
+        }
+        return handled;
+    }
+
 
     protected static final int REQUEST_ANNOUNCE_PGP = 0x0101;
     protected static final int REQUEST_INVITE_TO_CONVERSATION = 0x0102;

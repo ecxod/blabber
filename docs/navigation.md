@@ -116,3 +116,8 @@ that open profile's online resource JIDs. Each connected device has its own
 result; unavailable/offline replies do not invent a version. Requests are
 coalesced for an unchanged presence, time out after 15 seconds, and responses
 from removed devices or a destroyed profile are ignored.
+
+A short tap on free space dismisses the software keyboard without consuming the
+touch or clearing the draft/cursor. Text fields, message text, controls and
+formatting actions keep their normal behavior. Scrolls and long presses are
+not treated as dismissal taps. Empty list space is included.
