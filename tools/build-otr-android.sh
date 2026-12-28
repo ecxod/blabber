@@ -4,7 +4,12 @@ project_root="$(cd "$(dirname "$0")/.." && pwd)"
 go_binary="${BLABBER_GO_BIN:-go}"
 sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
 ndk_root="${ANDROID_NDK_HOME:-${sdk_root}/ndk/28.2.13676358}"
-compiler_root="$ndk_root/toolchains/llvm/prebuilt/linux-x86_64/bin"
+case "$(uname -s)" in
+    Linux) ndk_host=linux-x86_64 ;;
+    Darwin) ndk_host=darwin-x86_64 ;;
+    *) echo 'Unsupported Android NDK build host.' >&2; exit 1 ;;
+esac
+compiler_root="$ndk_root/toolchains/llvm/prebuilt/$ndk_host/bin"
 command -v "$go_binary" >/dev/null || { echo 'Go 1.27.5 is required to build the OTR bridge.' >&2; exit 1; }
 test -x "$compiler_root/aarch64-linux-android23-clang" || { echo 'Android NDK 28.2.13676358 is required.' >&2; exit 1; }
 cd "$project_root/Native/otr"
