@@ -149,6 +149,7 @@ public abstract class XmppActivity extends ActionBarActivity {
             registerListeners();
             invalidateOptionsMenu();
             onBackendConnected();
+            FloatingNavigation.refreshSelf(XmppActivity.this);
             if(callPermissionWarning!=null)callPermissionWarning.refresh();
         }
 
@@ -163,6 +164,7 @@ public abstract class XmppActivity extends ActionBarActivity {
     private Runnable mRefreshUiRunnable = () -> {
         mLastUiRefresh = SystemClock.elapsedRealtime();
         refreshUiReal();
+        FloatingNavigation.refreshSelf(this);
     };
     private UiCallback<Conversation> adhocCallback = new UiCallback<Conversation>() {
         @Override
@@ -258,6 +260,7 @@ public abstract class XmppActivity extends ActionBarActivity {
         } else {
             this.registerListeners();
             this.onBackendConnected();
+            FloatingNavigation.refreshSelf(this);
         }
         this.mUsingEnterKey = usingEnterKey();
         this.mUseI2P = useI2P();
@@ -467,6 +470,7 @@ public abstract class XmppActivity extends ActionBarActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        FloatingNavigation.restoreSelfState(this, savedInstanceState);
         callPermissionSavedState=savedInstanceState;
         this.mTheme = findTheme();
         setTheme(this.mTheme);
@@ -1210,7 +1214,17 @@ public abstract class XmppActivity extends ActionBarActivity {
         if(focused&&callPermissionWarning!=null)callPermissionWarning.refresh();
     }
 
+    @Override public void onBackPressed() {
+        if (!FloatingNavigation.consumeBack(this)) super.onBackPressed();
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        FloatingNavigation.consumeBack(this);
+    }
+
     @Override protected void onSaveInstanceState(Bundle out) {
+        FloatingNavigation.saveSelfState(this, out);
         if(callPermissionWarning!=null)callPermissionWarning.save(out);
         super.onSaveInstanceState(out);
     }

@@ -88,7 +88,7 @@ import me.drakeet.support.toast.ToastCompat;
 import okhttp3.HttpUrl;
 
 public class EditAccountActivity extends OmemoActivity implements OnAccountUpdate, OnUpdateBlocklist,
-        OnKeyStatusUpdated, OnCaptchaRequested, KeyChainAliasCallback, XmppConnectionService.OnShowErrorToast, XmppConnectionService.OnMamPreferencesFetched {
+        OnKeyStatusUpdated, OnCaptchaRequested, KeyChainAliasCallback, XmppConnectionService.OnShowErrorToast, XmppConnectionService.OnMamPreferencesFetched, ProfileWorkspace.NavigationGuard {
 
     public static final String EXTRA_OPENED_FROM_NOTIFICATION = "opened_from_notification";
     public static final String EXTRA_FORCE_REGISTER = "force_register";
@@ -653,6 +653,7 @@ public class EditAccountActivity extends OmemoActivity implements OnAccountUpdat
             this.mSavedInstanceInit = savedInstanceState.getBoolean("initMode", false);
         }
         this.binding = DataBindingUtil.setContentView(this, R.layout.activity_edit_account);
+        ProfileWorkspace.attachEditor(this, this.binding.getRoot());
         setSupportActionBar((Toolbar) binding.toolbar);
         configureActionBar(getSupportActionBar());
         this.binding.accountJid.addTextChangedListener(this.mRegistrationJidTextWatcher);
@@ -1603,5 +1604,16 @@ public class EditAccountActivity extends OmemoActivity implements OnAccountUpdat
             return;
         }
         refreshUi();
+    }
+    @Override public void beforeProfileNavigation(Runnable action) {
+        boolean changed = mAccount != null ? accountInfoEdited() :
+                binding.accountJid.length() > 0 || binding.accountPassword.length() > 0 || binding.hostname.length() > 0 ||
+                        (binding.port.length() > 0 && !binding.port.getText().toString().equals("5222"));
+        if (!getIntent().getBooleanExtra(ProfileWorkspace.EXTRA_COLUMNS, false) || !changed) {
+            action.run(); return;
+        }
+        new AlertDialog.Builder(this).setTitle(R.string.profile_unsaved)
+                .setPositiveButton(R.string.profile_discard, (dialog, which) -> action.run())
+                .setNegativeButton(android.R.string.cancel, null).show();
     }
 }

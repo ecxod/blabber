@@ -447,14 +447,14 @@ public class ConversationsActivity extends XmppActivity implements OnConversatio
 
     private void notifyFragmentOfBackendConnected(@IdRes int id) {
         final Fragment fragment = getFragmentManager().findFragmentById(id);
-        if (fragment instanceof OnBackendConnected) {
+        if (fragment instanceof OnBackendConnected && !fragment.isDetached()) {
             ((OnBackendConnected) fragment).onBackendConnected();
         }
     }
 
     private void refreshFragment(@IdRes int id) {
         final Fragment fragment = getFragmentManager().findFragmentById(id);
-        if (fragment instanceof XmppFragment) {
+        if (fragment instanceof XmppFragment && !fragment.isDetached()) {
             ((XmppFragment) fragment).refresh();
         }
     }
@@ -646,6 +646,7 @@ public class ConversationsActivity extends XmppActivity implements OnConversatio
     }
 
     private void openConversation(Conversation conversation, Bundle extras) {
+        FloatingNavigation.consumeBack(this);
         final FragmentManager fragmentManager = getFragmentManager();
         executePendingTransactions(fragmentManager);
         ConversationFragment conversationFragment = (ConversationFragment) fragmentManager.findFragmentById(R.id.secondary_fragment);
@@ -746,6 +747,7 @@ public class ConversationsActivity extends XmppActivity implements OnConversatio
 
     @Override
     public boolean onKeyDown(final int keyCode, final KeyEvent keyEvent) {
+        if (keyCode == KeyEvent.KEYCODE_BACK && FloatingNavigation.consumeBack(this)) return true;
         if (keyCode == KeyEvent.KEYCODE_DPAD_UP && keyEvent.isCtrlPressed()) {
             final ConversationFragment conversationFragment = ConversationFragment.get(this);
             if (conversationFragment != null && conversationFragment.onArrowUpCtrlPressed()) {
