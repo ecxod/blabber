@@ -16,13 +16,24 @@ import java.util.concurrent.atomic.AtomicInteger;
 public final class PushSyncJob extends JobService {
     private static final int JOB_ID = 0x426c50;
     private static final AtomicInteger BINDING = new AtomicInteger();
-    private JobParameters current;
+    private static volatile PushSyncJob running;
+    private volatile JobParameters current;
     private XmppConnectionService service;
     private boolean bound;
     private boolean awaitingConnection;
     private final Runnable finished = this::finish;
     static boolean isBinding() { return BINDING.get() > 0; }
+    static boolean isRunning() { return running != null && running.current != null; }
     public static void schedule(Context context, boolean urgent) {
+        PushSyncJob active = running;
+        if (active != null && active.current != null) {
+            Context application = context.getApplicationContext();
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                if (active.current == null) schedule(application, urgent);
+                else if (active.service != null) active.service.beginPushSync(false);
+            });
+            return;
+        }
         JobScheduler scheduler = (JobScheduler) context.getSystemService(Context.JOB_SCHEDULER_SERVICE);
         if (scheduler == null) return;
         JobInfo.Builder builder = new JobInfo.Builder(JOB_ID, new ComponentName(context, PushSyncJob.class))
@@ -44,17 +55,19 @@ public final class PushSyncJob extends JobService {
     };
     @Override public boolean onStartJob(JobParameters parameters) {
         current = parameters;
+        running = this;
         awaitingConnection = true;
         BINDING.incrementAndGet();
         try { bound = bindService(new Intent(this, XmppConnectionService.class), connection, Context.BIND_AUTO_CREATE); }
         catch (RuntimeException ignored) { bound = false; }
-        if (!bound) { endAwaiting(); current = null; return false; }
+        if (!bound) { endAwaiting(); current = null; if (running == this) running = null; return false; }
         return true;
     }
     private void endAwaiting() {
         if (awaitingConnection) { awaitingConnection = false; BINDING.decrementAndGet(); }
     }
     private void release() {
+        if (running == this) running = null;
         endAwaiting();
         if (service != null) service.removePushSyncCallback(finished);
         service = null;

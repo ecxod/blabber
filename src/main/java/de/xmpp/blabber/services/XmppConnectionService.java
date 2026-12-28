@@ -1669,28 +1669,31 @@ public class XmppConnectionService extends Service {
     }
 
     private void startMessagingForeground(int id, Notification notification, OngoingCall call) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            startForeground(id, notification);
-            return;
-        }
-        int types = call == null ? ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC : ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE;
-        if (call != null) {
-            if (call.media.contains(Media.AUDIO)
-                    && ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-                types |= ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE;
-            }
-            if (call.media.contains(Media.VIDEO)
-                    && ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-                types |= ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA;
-            }
-        }
+        // A running Job already keeps its bound service alive. Replacing that Job would
+        // cancel the binding, including a call recovered from message history.
+        if (PushSyncJob.isRunning() && checkListeners()) return;
         try {
-            startForeground(id, notification, types);
-        } catch (SecurityException e) {
-            // While-in-use camera/microphone grants may be unavailable in the background.
-            // Keep messaging alive; the OS continues to enforce media access restrictions.
-            Log.w(Config.LOGTAG, "Call media foreground permissions are unavailable", e);
-            startForeground(id, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                startForeground(id, notification);
+                return;
+            }
+            int types = call == null ? ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC : ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE;
+            if (call != null) {
+                if (call.media.contains(Media.AUDIO)
+                        && ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                    types |= ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE;
+                }
+                if (call.media.contains(Media.VIDEO)
+                        && ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                    types |= ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA;
+                }
+            }
+            try {
+                startForeground(id, notification, types);
+            } catch (SecurityException unavailableMedia) {
+                // Background while-in-use grants may not be usable before the user answers.
+                startForeground(id, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+            }
         } catch (RuntimeException error) {
             if (Build.VERSION.SDK_INT >= 31 && error instanceof android.app.ForegroundServiceStartNotAllowedException) {
                 PushSyncJob.schedule(this, true);

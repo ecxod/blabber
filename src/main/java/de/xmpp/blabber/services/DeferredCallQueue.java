@@ -36,6 +36,7 @@ public final class DeferredCallQueue {
         String key=account+":"+id;
         String action=element.getName();
         if(!"propose".equals(action)) {
+            if(!java.util.Arrays.asList("retract","reject","accept","proceed","finish").contains(action)) return;
             pending.remove(key);terminal.put(key,now);
             while(terminal.size()>256) terminal.remove(terminal.keySet().iterator().next());
             return;
