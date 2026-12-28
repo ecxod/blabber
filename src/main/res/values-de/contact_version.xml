@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="contact_version_title">App-Version</string>
+    <string name="contact_version_loading">Version wird abgefragt…</string>
+    <string name="contact_version_unavailable">Keine Versionsauskunft</string>
+    <string name="contact_version_offline">Version verfügbar, wenn der Kontakt online ist</string>
+</resources>

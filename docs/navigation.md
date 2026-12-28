@@ -110,3 +110,9 @@ menu's Phone contacts action explicitly starts the optional permission flow.
 Cancel/denial is remembered across Activity recreation and process restarts;
 a subsequent explicit action opens Android app settings instead of re-prompting.
 Existing XMPP contacts remain available without READ_CONTACTS.
+
+The chat partner profile shows App version, requested through XEP-0092 only for
+that open profile's online resource JIDs. Each connected device has its own
+result; unavailable/offline replies do not invent a version. Requests are
+coalesced for an unchanged presence, time out after 15 seconds, and responses
+from removed devices or a destroyed profile are ignored.
