@@ -1347,7 +1347,8 @@ public class ConversationFragment extends XmppFragment implements EditMessage.Ke
     @Override
     public View onCreateView(final LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         this.binding = DataBindingUtil.inflate(inflater, R.layout.fragment_conversation, container, false);
-        binding.getRoot().setOnClickListener(null); //TODO why the fuck did we do this?
+        // Passing a null click listener still marks the view clickable on Android.
+        binding.getRoot().setClickable(false);
 
         binding.textinput.addTextChangedListener(new StylingHelper.MessageEditorStyler(binding.textinput));
         binding.textinput.setOnEditorActionListener(mEditorActionListener);
