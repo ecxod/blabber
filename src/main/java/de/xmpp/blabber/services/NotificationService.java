@@ -146,18 +146,17 @@ public class NotificationService {
     @RequiresApi(api = Build.VERSION_CODES.O)
     void updateChannels() {
         mXmppConnectionService.mNotificationChannelExecutor.execute(this::initializeChannels);
-        //initializeChannels();
     }
 
+    /** Service channels must exist before startForeground, even on a fresh install. */
     @RequiresApi(api = Build.VERSION_CODES.O)
-    void initializeChannels() {
+    void initializeForegroundChannels() {
         final Context c = mXmppConnectionService;
         final NotificationManager notificationManager = c.getSystemService(NotificationManager.class);
         if (notificationManager == null) {
             return;
         }
         notificationManager.createNotificationChannelGroup(new NotificationChannelGroup("status", c.getString(R.string.notification_group_status_information)));
-        notificationManager.createNotificationChannelGroup(new NotificationChannelGroup("chats", c.getString(R.string.notification_group_messages)));
         notificationManager.createNotificationChannelGroup(new NotificationChannelGroup("calls", c.getString(R.string.notification_group_calls)));
 
         NotificationChannel foregroundServiceChannel = notificationManager.getNotificationChannel(FOREGROUND_CHANNEL_ID);
@@ -170,6 +169,28 @@ public class NotificationService {
             foregroundServiceChannel.setGroup("status");
             notificationManager.createNotificationChannel(foregroundServiceChannel);
         }
+
+        NotificationChannel ongoingCallsChannel = notificationManager.getNotificationChannel(ONGOING_CALLS_CHANNEL_ID);
+        if (ongoingCallsChannel == null) {
+            ongoingCallsChannel = new NotificationChannel(ONGOING_CALLS_CHANNEL_ID,
+                    c.getString(R.string.ongoing_calls_channel_name),
+                    NotificationManager.IMPORTANCE_LOW);
+            ongoingCallsChannel.setShowBadge(false);
+            ongoingCallsChannel.setGroup("calls");
+            notificationManager.createNotificationChannel(ongoingCallsChannel);
+        }
+
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.O)
+    void initializeChannels() {
+        initializeForegroundChannels();
+        final Context c = mXmppConnectionService;
+        final NotificationManager notificationManager = c.getSystemService(NotificationManager.class);
+        if (notificationManager == null) {
+            return;
+        }
+        notificationManager.createNotificationChannelGroup(new NotificationChannelGroup("chats", c.getString(R.string.notification_group_messages)));
 
         NotificationChannel backupChannel = notificationManager.getNotificationChannel(BACKUP_CHANNEL_ID);
         if (backupChannel == null) {
@@ -199,16 +220,6 @@ public class NotificationService {
             AppUpdateChannel.setShowBadge(false);
             AppUpdateChannel.setGroup("status");
             notificationManager.createNotificationChannel(AppUpdateChannel);
-        }
-
-        NotificationChannel ongoingCallsChannel = notificationManager.getNotificationChannel(ONGOING_CALLS_CHANNEL_ID);
-        if (ongoingCallsChannel == null) {
-            ongoingCallsChannel = new NotificationChannel(ONGOING_CALLS_CHANNEL_ID,
-                    c.getString(R.string.ongoing_calls_channel_name),
-                    NotificationManager.IMPORTANCE_LOW);
-            ongoingCallsChannel.setShowBadge(false);
-            ongoingCallsChannel.setGroup("calls");
-            notificationManager.createNotificationChannel(ongoingCallsChannel);
         }
 
         NotificationChannel missedCallsChannel = notificationManager.getNotificationChannel(MISSED_CALLS_CHANNEL_ID);

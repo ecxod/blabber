@@ -1502,7 +1502,10 @@ public class XmppConnectionService extends Service {
 
     public void updateNotificationChannels() {
         if (Compatibility.runsTwentySix()) {
-            new Thread(mNotificationService::updateChannels).start();
+            // Android rejects a foreground service whose channel is still queued.
+            // Create only the service channels synchronously; chat channels stay async.
+            mNotificationService.initializeForegroundChannels();
+            mNotificationService.updateChannels();
         }
     }
 
