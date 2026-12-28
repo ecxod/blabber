@@ -38,7 +38,8 @@ public final class BlankTapKeyboardDismissal {
     }
     private boolean blankAt(float x,float y) {
         View root=activity.getWindow().getDecorView();
-        View hit=deepest(root,(int)x,(int)y);
+        int[] origin=new int[2];root.getLocationOnScreen(origin);
+        View hit=deepest(root,(int)x-origin[0],(int)y-origin[1]);
         if(hit==null)return false;
         if(hit instanceof EditText || hit instanceof android.widget.ProgressBar)return false;
         if(hit instanceof TextView) {
