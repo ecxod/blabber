@@ -60,7 +60,8 @@ public class ConversationMenuConfigurator {
         if (hideVoice) {
             microphoneAvailable = false;
         }
-        menu.findItem(R.id.attach_record_voice).setVisible(microphoneAvailable);
+        final MenuItem voice = menu.findItem(R.id.attach_record_voice);
+        if (voice != null) voice.setVisible(microphoneAvailable);
     }
 
     public static void configureAttachmentMenu(@NonNull Conversation conversation, Menu menu, Boolean Quick_share_attachment_choice, boolean hasAttachments) {
@@ -68,6 +69,8 @@ public class ConversationMenuConfigurator {
             return;
         }
         final MenuItem menuAttach = menu.findItem(R.id.action_attach_file);
+        // A shared Activity menu is cleared while the tablet's chat fragment is detached.
+        if (menuAttach == null) return;
         boolean isPM = false;
         try {
             isPM = conversation.getMode() == Conversation.MODE_MULTI && conversation.getNextCounterpart() != null;
@@ -89,7 +92,8 @@ public class ConversationMenuConfigurator {
         if (!visible) {
             return;
         }
-        menu.findItem(R.id.attach_record_voice).setVisible(microphoneAvailable);
+        final MenuItem voice = menu.findItem(R.id.attach_record_voice);
+        if (voice != null) voice.setVisible(microphoneAvailable);
     }
 
     public static void configureEncryptionMenu(@NonNull Conversation conversation, Menu menu, final XmppActivity activity) {

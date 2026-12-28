@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_contacts_title">Phone contacts</string>
+    <string name="phone_contacts_explanation">Phone-book access is optional. Blabber can match contact names and pictures from this device. Your XMPP contact list also works without this permission. You can change access later in Android app settings.</string>
+</resources>

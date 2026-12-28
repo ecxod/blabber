@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_contacts_title">Contacte din telefon</string>
+    <string name="phone_contacts_explanation">Accesul la agenda telefonului este opțional. Blabber poate asocia numele și fotografiile contactelor de pe acest dispozitiv. Lista de contacte XMPP funcționează și fără această permisiune. Poți modifica accesul ulterior în setările Android ale aplicației.</string>
+</resources>
