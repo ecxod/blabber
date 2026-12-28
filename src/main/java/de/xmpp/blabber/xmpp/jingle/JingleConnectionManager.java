@@ -138,6 +138,13 @@ public class JingleConnectionManager extends AbstractConnectionManager {
         return !account.isI2P() && !mXmppConnectionService.useI2PToConnect();
     }
 
+    public boolean hasFileTransfers() {
+        for (AbstractJingleConnection connection : connections.values()) {
+            if (connection instanceof JingleFileTransferConnection) return true;
+        }
+        return false;
+    }
+
     public boolean isBusy() {
         if (mXmppConnectionService.isPhoneInCall()) {
             return true;

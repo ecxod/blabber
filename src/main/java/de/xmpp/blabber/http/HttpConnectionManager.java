@@ -82,6 +82,11 @@ public class HttpConnectionManager extends AbstractConnectionManager {
         }
     }
 
+    public boolean hasActiveTransfers() {
+        synchronized (downloadConnections) { if (!downloadConnections.isEmpty()) return true; }
+        synchronized (uploadConnections) { return !uploadConnections.isEmpty(); }
+    }
+
     public void createNewDownloadConnection(Message message) {
         this.createNewDownloadConnection(message, false);
     }

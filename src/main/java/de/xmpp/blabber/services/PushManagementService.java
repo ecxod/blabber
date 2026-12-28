@@ -1,0 +1,162 @@
+package de.xmpp.blabber.services;
+
+import android.os.Handler;
+import android.os.Looper;
+import java.lang.ref.WeakReference;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import org.json.JSONObject;
+import org.unifiedpush.android.connector.UnifiedPush;
+import de.xmpp.blabber.entities.Account;
+import de.xmpp.blabber.entities.Conversation;
+import de.xmpp.blabber.xml.Element;
+import de.xmpp.blabber.xml.Namespace;
+import de.xmpp.blabber.xmpp.Jid;
+import de.xmpp.blabber.xmpp.forms.Data;
+import de.xmpp.blabber.xmpp.stanzas.IqPacket;
+
+/** Both distributions use the same provider policy and authenticated XEP-0357 registration. */
+public final class PushManagementService {
+    public static final String APP_SERVER = "push-android.xmpp.de";
+    public static final String FORM_TYPE = "urn:blabber:webpush:1";
+    public static final String VAPID_PUBLIC = "BACjWPNe-pQ8TMQ8oh1srxfP-j8ihdPsEJDV-TMCU2bXw77Ip6-1x57OohGNptHV76Gh9BIGHwFFdSSS3Yi75SY";
+    private static WeakReference<PushManagementService> running = new WeakReference<>(null);
+    private final XmppConnectionService service;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final Set<String> requested = new HashSet<>();
+    private final Set<String> inFlight = new HashSet<>();
+    private final Set<String> enabledThisSession = new HashSet<>();
+    private boolean closed;
+
+    public PushManagementService(XmppConnectionService service) { this.service = service; }
+    void initialize() {
+        running = new WeakReference<>(this);
+        synchronizeAccounts();
+    }
+    public static boolean endpointChanged(String instance) {
+        PushManagementService manager = running.get();
+        if (manager == null || manager.closed) return false;
+        manager.main.post(() -> {
+            if (manager.closed) return;
+            for (java.util.Iterator<String> iterator = manager.enabledThisSession.iterator(); iterator.hasNext();) {
+                if (iterator.next().startsWith(instance + ":")) iterator.remove();
+            }
+            Account account = manager.service.findAccountByUuid(instance);
+            if (account != null && account.isEnabled()) {
+                manager.service.beginPushSync(false);
+                manager.registerPushTokenOnServer(account);
+            }
+        });
+        return true;
+    }
+    public String provider() {
+        List<String> distributors = UnifiedPush.getDistributors(service);
+        return PushPolicy.select(service.getPackageName(), distributors, UnifiedPush.getSavedDistributor(service));
+    }
+    public void synchronizeAccounts() {
+        NativePushState state = new NativePushState(service);
+        Set<String> enabled = new HashSet<>();
+        for (Account account : service.getAccounts()) if (account.isEnabled()) enabled.add(account.getUuid());
+        for (String instance : state.instances()) {
+            if (!enabled.contains(instance)) {
+                state.remove(instance);
+                try { UnifiedPush.unregister(service, instance); } catch (RuntimeException ignored) {}
+            }
+        }
+        for (String instance : enabled) state.allow(instance);
+    }
+    void registerPushTokenOnServer(Account account) {
+        main.post(() -> register(account));
+    }
+    private void register(Account account) {
+        if (closed || !account.isEnabled()) return;
+        NativePushState state = new NativePushState(service);
+        state.allow(account.getUuid());
+        String provider = provider();
+        if (provider == null) {
+            state.status(account.getUuid(), "provider-required");
+            service.updateAccountUi();
+            return;
+        }
+        if (!provider.equals(UnifiedPush.getSavedDistributor(service))) {
+            UnifiedPush.saveDistributor(service, provider);
+            requested.clear();
+        }
+        if (requested.add(account.getUuid())) {
+            try { UnifiedPush.register(service, account.getUuid(), "Blabber", VAPID_PUBLIC); }
+            catch (RuntimeException ignored) { state.status(account.getUuid(), "provider-error"); }
+        }
+        if (!available(account)) return;
+        JSONObject endpoint = state.read(account.getUuid());
+        String revision = endpoint.optString("revision");
+        String key = account.getUuid() + ":" + revision;
+        if (revision.isEmpty() || inFlight.contains(key) || enabledThisSession.contains(key)) return;
+        inFlight.add(key);
+        IqPacket register = new IqPacket(IqPacket.TYPE.SET);
+        register.setTo(Jid.of(APP_SERVER));
+        Element command = register.addChild("command", Namespace.COMMANDS);
+        command.setAttribute("node", "register-webpush");
+        command.setAttribute("action", "execute");
+        Data form = new Data();
+        form.setAttribute("type", "submit");
+        form.setFormType(FORM_TYPE);
+        form.put("installation", state.installation());
+        form.put("endpoint", endpoint.optString("endpoint"));
+        if (!endpoint.optString("p256dh").isEmpty()) {
+            form.put("p256dh", endpoint.optString("p256dh"));
+            form.put("auth", endpoint.optString("auth"));
+        }
+        command.addChild(form);
+        service.sendIqPacket(account, register, (a, response) -> main.post(() -> {
+            if (closed || !a.isEnabled() || !revision.equals(state.read(a.getUuid()).optString("revision"))) {
+                inFlight.remove(key);
+                return;
+            }
+            Element resultCommand = response.findChild("command", Namespace.COMMANDS);
+            Element x = resultCommand == null ? null : resultCommand.findChild("x", Namespace.DATA);
+            Data result = x == null ? null : Data.parse(x);
+            String node = result == null ? null : result.getValue("node");
+            String secret = result == null ? null : result.getValue("secret");
+            String jid = result == null ? null : result.getValue("jid");
+            if (response.getType() != IqPacket.TYPE.RESULT || !APP_SERVER.equals(jid)
+                    || node == null || node.isEmpty() || secret == null || secret.isEmpty()) {
+                failed(state, a, key, "gateway-error");
+                return;
+            }
+            service.sendIqPacket(a, service.getIqGenerator().enablePush(Jid.of(APP_SERVER), node, secret),
+                    (enabledAccount, ack) -> main.post(() -> {
+                        inFlight.remove(key);
+                        if (closed || !enabledAccount.isEnabled()) return;
+                        if (ack.getType() == IqPacket.TYPE.RESULT && state.acknowledge(a.getUuid(), revision, node, secret)) {
+                            enabledThisSession.add(key);
+                        } else state.status(a.getUuid(), "server-error");
+                        service.updateAccountUi();
+                    }));
+        }));
+        // Bound registration work even if a server never answers. Do not retry in a tight loop.
+        main.postDelayed(() -> { if (inFlight.remove(key)) state.status(account.getUuid(), "timeout"); }, 25_000L);
+    }
+    private void failed(NativePushState state, Account account, String key, String status) {
+        inFlight.remove(key);
+        state.status(account.getUuid(), status);
+        service.updateAccountUi();
+    }
+    public boolean hasPending() { return !inFlight.isEmpty(); }
+    public boolean ready(Account account) { return new NativePushState(service).read(account.getUuid()).optBoolean("ready"); }
+    public boolean available(Account account) {
+        return account.isEnabled() && account.getXmppConnection() != null
+                && account.getXmppConnection().getFeatures().sm()
+                && account.getXmppConnection().getFeatures().push() && provider() != null;
+    }
+    public boolean isStub() { return false; }
+    void registerPushTokenOnServer(Conversation conversation) { /* MUC offline registration is handled separately. */ }
+    void unregisterChannel(Account account, String hash) { /* No legacy Firebase channel is retained. */ }
+    void connectionClosed() { enabledThisSession.clear(); }
+    void close() {
+        closed = true;
+        if (running.get() == this) running.clear();
+        main.removeCallbacksAndMessages(null);
+        inFlight.clear();
+    }
+}

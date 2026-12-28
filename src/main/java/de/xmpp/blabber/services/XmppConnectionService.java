@@ -208,6 +208,15 @@ public class XmppConnectionService extends Service {
     public static final String ACTION_DISMISS_ERROR_NOTIFICATIONS = "dismiss_error";
     public static final String ACTION_TRY_AGAIN = "try_again";
     public static final String ACTION_IDLE_PING = "idle_ping";
+    public static final String ACTION_NATIVE_PUSH = "native_push";
+    private static volatile java.lang.ref.WeakReference<XmppConnectionService> runningPushService = new java.lang.ref.WeakReference<>(null);
+    private final PushSyncController pushSync = new PushSyncController(this);
+
+    public static boolean isRunningForPush() {
+        XmppConnectionService service = runningPushService.get();
+        return service != null && !service.destroyed;
+    }
+
     public static final String ACTION_FCM_TOKEN_REFRESH = "fcm_token_refresh";
     public static final String ACTION_FCM_MESSAGE_RECEIVED = "fcm_message_received";
     public static final String ACTION_DISMISS_CALL = "dismiss_call";
@@ -686,6 +695,7 @@ public class XmppConnectionService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         final String action = intent == null ? null : intent.getAction();
+        pushSync.request(intent != null && intent.getBooleanExtra(EventReceiver.EXTRA_NEEDS_FOREGROUND_SERVICE, false));
         final boolean needsForegroundService = intent != null && intent.getBooleanExtra(EventReceiver.EXTRA_NEEDS_FOREGROUND_SERVICE, false);
         if (needsForegroundService) {
             Log.d(Config.LOGTAG, "toggle forced foreground service after receiving event (action=" + action + ")");
@@ -696,6 +706,9 @@ public class XmppConnectionService extends Service {
         if (action != null) {
             final String uuid = intent.getStringExtra("uuid");
             switch (action) {
+                case ACTION_NATIVE_PUSH:
+                    wakePushAccounts();
+                    break;
                 case ConnectivityManager.CONNECTIVITY_ACTION:
                     if (hasInternetConnection()) {
                         if (Config.POST_CONNECTIVITY_CHANGE_PING_INTERVAL > 0) {
@@ -851,7 +864,7 @@ public class XmppConnectionService extends Service {
                     if (uri != null) {
                         Log.d(Config.LOGTAG, "received uri permission for " + uri.toString());
                     }
-                    return START_STICKY;
+                    return START_NOT_STICKY;
             }
         }
         synchronized (this) {
@@ -893,7 +906,7 @@ public class XmppConnectionService extends Service {
                 && ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED)) {
             StorageHelper.migrateStorage(this);
         }
-        return START_STICKY;
+        return START_NOT_STICKY;
     }
 
 
@@ -926,6 +939,7 @@ public class XmppConnectionService extends Service {
     }
 
     private boolean processAccountState(Account account, boolean interactive, boolean isUiAction, boolean isAccountPushed, HashSet<Account> pingCandidates) {
+        if (pushSync.closing() || destroyed) return false;
         storeNumberOfAccounts(this.getAccounts().size());
         boolean pingNow = false;
         if (account.getStatus().isAttemptReconnect()) {
@@ -1386,7 +1400,9 @@ public class XmppConnectionService extends Service {
             cleanOldNotificationChannels();
         }
         mChannelDiscoveryService.initializeMuclumbusService();
-        mForceDuringOnCreate.set(Compatibility.runsAndTargetsTwentySix(this));
+        mForceDuringOnCreate.set(Compatibility.runsAndTargetsTwentySix(this) && !PushSyncJob.isBinding());
+        runningPushService = new java.lang.ref.WeakReference<>(this);
+        pushSync.request(false);
         toggleForegroundService();
         this.destroyed = false;
         OmemoSetting.load(this);
@@ -1427,6 +1443,7 @@ public class XmppConnectionService extends Service {
         editor.apply();
         toggleSetProfilePictureActivity(hasEnabledAccounts);
         restoreFromDatabase();
+        mPushManagementService.initialize();
 
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED) {
             startContactObserver();
@@ -1569,7 +1586,14 @@ public class XmppConnectionService extends Service {
         } catch (final IllegalArgumentException e) {
             //ignored
         }
-        destroyed = false;
+        destroyed = true;
+        if (runningPushService.get() == this) runningPushService.clear();
+        pushSync.close();
+        mPushManagementService.close();
+        cancelPushAlarms();
+        for (Account account : accounts) {
+            if (account.getXmppConnection() != null) account.getXmppConnection().disconnect(true);
+        }
         fileObserver.stopWatching();
         super.onDestroy();
         // cancel scheduled exporter
@@ -1615,7 +1639,7 @@ public class XmppConnectionService extends Service {
     private void toggleForegroundService(boolean force) {
         final boolean status;
         final OngoingCall ongoing = ongoingCall.get();
-        if (force || mForceDuringOnCreate.get() || mForceForegroundService.get() || ongoing != null || (Compatibility.keepForegroundService(this) && hasEnabledAccounts())) {
+        if (force || pushSync.foreground() || mForceDuringOnCreate.get() || mForceForegroundService.get() || ongoing != null || (Compatibility.keepForegroundService(this) && hasEnabledAccounts())) {
             final Notification notification;
             final int id;
             if (ongoing != null) {
@@ -1651,7 +1675,7 @@ public class XmppConnectionService extends Service {
             startForeground(id, notification);
             return;
         }
-        int types = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE;
+        int types = call == null ? ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC : ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE;
         if (call != null) {
             if (call.media.contains(Media.AUDIO)
                     && ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
@@ -1664,6 +1688,8 @@ public class XmppConnectionService extends Service {
         }
         try {
             startForeground(id, notification, types);
+        } catch (android.app.ForegroundServiceStartNotAllowedException e) {
+            PushSyncJob.schedule(this, true);
         } catch (SecurityException e) {
             // While-in-use camera/microphone grants may be unavailable in the background.
             // Keep messaging alive; the OS continues to enforce media access restrictions.
@@ -1679,11 +1705,96 @@ public class XmppConnectionService extends Service {
     @Override
     public void onTaskRemoved(final Intent rootIntent) {
         super.onTaskRemoved(rootIntent);
-        if ((Compatibility.keepForegroundService(this) && hasEnabledAccounts()) || mForceForegroundService.get() || ongoingCall.get() != null) {
-            Log.d(Config.LOGTAG, "ignoring onTaskRemoved because foreground service is activated");
-        } else {
-            this.logoutAndSave(false);
+        pushSync.request(false);
+    }
+
+    public void beginPushSync(boolean foregroundAllowed) {
+        pushSync.request(foregroundAllowed);
+        wakePushAccounts();
+    }
+
+    public void beginBoundPushSync(Runnable completion) {
+        pushSync.addCallback(completion);
+        beginPushSync(false);
+    }
+
+    public void removePushSyncCallback(Runnable completion) { pushSync.removeCallback(completion); }
+
+    void wakePushAccounts() {
+        mDatabaseReaderExecutor.execute(() -> {
+            try { restoredFromDatabaseLatch.await(); }
+            catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); return; }
+            if (destroyed || pushSync.closing()) return;
+            for (Account account : accounts) {
+                if (!account.isEnabled()) continue;
+                if (account.getStatus() == Account.State.ONLINE) mPushManagementService.registerPushTokenOnServer(account);
+                else if (account.getStatus() != Account.State.CONNECTING) reconnectAccount(account, true, false);
+            }
+        });
+    }
+
+    boolean hasProtectedPushWork() {
+        return ongoingCall.get() != null || mJingleConnectionManager.isBusy()
+                || mJingleConnectionManager.hasFileTransfers() || mHttpConnectionManager.hasActiveTransfers()
+                || mForceForegroundService.get();
+    }
+
+    boolean hasPendingPushWork() {
+        if (!areMessagesInitialized() || mPushManagementService.hasPending()) return true;
+        for (Account account : accounts) {
+            if (account.isEnabled() && (account.getStatus() == Account.State.CONNECTING
+                    || getMessageArchiveService().inCatchup(account))) return true;
         }
+        for (Conversation conversation : getConversations()) {
+            if (getMessageArchiveService().isCatchupInProgress(conversation)) return true;
+        }
+        return false;
+    }
+
+    private void cancelPushAlarms() {
+        final AlarmManager manager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+        if (manager == null) return;
+        final Intent ping = new Intent(this, EventReceiver.class).setAction("ping");
+        for (Account account : accounts) {
+            PendingIntent alarm = PendingIntent.getBroadcast(this, account.getUuid().hashCode(), ping,
+                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_NO_CREATE);
+            if (alarm != null) { manager.cancel(alarm); alarm.cancel(); }
+        }
+        for (String action : new String[]{ACTION_IDLE_PING, ACTION_POST_CONNECTIVITY_CHANGE}) {
+            PendingIntent alarm = PendingIntent.getBroadcast(this, 1, new Intent(this, EventReceiver.class).setAction(action),
+                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_NO_CREATE);
+            if (alarm != null) { manager.cancel(alarm); alarm.cancel(); }
+        }
+    }
+
+    void disconnectForPushIdle(Runnable completion) {
+        cancelPushAlarms();
+        // Reconnection is gated while closing, so the captured account connections stay stable.
+        new Thread(() -> {
+            for (Account account : new ArrayList<>(accounts)) {
+                databaseBackend.writeRoster(account.getRoster());
+                XmppConnection connection = account.getXmppConnection();
+                if (connection != null) {
+                    if (account.getStatus() == Account.State.ONLINE) disconnect(account, false);
+                    else connection.disconnect(true);
+                }
+            }
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+                mPushManagementService.connectionClosed();
+                completion.run();
+            });
+        }, "Blabber-push-idle").start();
+    }
+
+    void finishPushIdle() {
+        cancelPushAlarms();
+        toggleForegroundService();
+        stopSelf();
+    }
+
+    @Override public void onTimeout(int startId, int foregroundServiceType) {
+        stopForeground(true);
+        stopSelf(startId);
     }
 
     private void logoutAndSave(boolean stop) {
@@ -2721,6 +2832,7 @@ public class XmppConnectionService extends Service {
     }
 
     private void syncEnabledAccountSetting() {
+        mPushManagementService.synchronizeAccounts();
         final boolean hasEnabledAccounts = hasEnabledAccounts();
         getPreferences().edit().putBoolean(EventReceiver.SETTING_ENABLED_ACCOUNTS, hasEnabledAccounts).apply();
         toggleSetProfilePictureActivity(hasEnabledAccounts);
@@ -3123,6 +3235,8 @@ public class XmppConnectionService extends Service {
     }
 
     private void switchToForeground() {
+        pushSync.request(false);
+        wakePushAccounts();
         final boolean broadcastLastActivity = broadcastLastActivity();
         for (Conversation conversation : getConversations()) {
             if (conversation.getMode() == Conversation.MODE_MULTI) {
@@ -3149,6 +3263,7 @@ public class XmppConnectionService extends Service {
     }
 
     private void switchToBackground() {
+        pushSync.request(false);
         final boolean broadcastLastActivity = broadcastLastActivity();
         if (broadcastLastActivity) {
             mLastActivity = System.currentTimeMillis();
@@ -4422,6 +4537,7 @@ public class XmppConnectionService extends Service {
 
 
     private void reconnectAccount(final Account account, final boolean force, final boolean interactive) {
+        if (pushSync.closing()) return;
         synchronized (account) {
             XmppConnection connection = account.getXmppConnection();
             if (connection == null) {
@@ -4696,6 +4812,7 @@ public class XmppConnectionService extends Service {
     }
 
     public void updateConversationUi() {
+        pushSync.changed();
         for (OnConversationUpdate listener : threadSafeList(this.mOnConversationUpdates)) {
             listener.onConversationUpdate();
         }

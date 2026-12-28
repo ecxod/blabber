@@ -283,7 +283,7 @@ public class ConversationsActivity extends XmppActivity implements OnConversatio
         final Fragment fragment = getFragmentManager().findFragmentById(R.id.main_fragment);
         if (fragment instanceof ConversationsOverviewFragment) {
             if (LegacyMediaImportActivity.offerIfNeeded(this)) return;
-            openBatteryOptimizationDialogIfNeeded();
+            // Push wakes bounded work; no permanent-connection battery exemption.
             new showMemoryWarning(this).execute();
             showOutdatedVersionWarning();
         }

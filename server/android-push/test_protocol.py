@@ -138,8 +138,10 @@ class ProtocolTest(unittest.TestCase):
         device = self.device()
         self.publish(device)
         payload = json.loads(wake_payload(self.store.next_job(102)))
-        self.assertEqual(set(payload), {"v", "node", "time"})
-        self.assertEqual(payload, {"v": 1, "node": device["node"], "time": 101000})
+        self.assertEqual(set(payload), {"v", "node", "time", "urgent"})
+        self.assertEqual(
+            payload, {"v": 1, "node": device["node"], "time": 101000, "urgent": True}
+        )
 
     def test_unregister_requires_only_installation_and_is_account_scoped(self):
         device = self.device()
@@ -168,6 +170,24 @@ class ProtocolTest(unittest.TestCase):
         )
         self.store.gone(job)
         self.assertIsNotNone(self.store.get(device["node"]))
+
+    def test_gone_result_cannot_delete_a_more_recent_identical_registration(self):
+        device = self.device()
+        self.publish(device)
+        job = self.store.next_job(102)
+        self.command(now=103)
+        self.store.gone(job)
+        self.assertIsNotNone(self.store.get(device["node"]))
+
+    def test_priority_module_normal_wakes_do_not_demote_pending_urgent_work(self):
+        device = self.device()
+        self.protocol.priority_domains = frozenset(["example.invalid"])
+        self.publish(device)
+        self.assertFalse(self.store.next_job(102)["urgent"])
+        self.store.enqueue(device["node"], 103, True)
+        self.publish(device, now=104)
+        self.assertTrue(self.store.next_job(105)["urgent"])
+        self.assertTrue(json.loads(wake_payload(self.store.next_job(105)))["urgent"])
 
     def test_retry_and_queue_lifetimes_are_bounded(self):
         device = self.device()

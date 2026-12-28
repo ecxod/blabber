@@ -1232,7 +1232,7 @@ public class EditAccountActivity extends OmemoActivity implements OnAccountUpdat
         if (this.mAccount.isOnlineAndConnected() && !this.mFetchingAvatar) {
             Features features = this.mAccount.getXmppConnection().getFeatures();
             this.binding.stats.setVisibility(View.VISIBLE);
-            boolean showBatteryWarning = isOptimizingBattery();
+            boolean showBatteryWarning = false; // Push does not require a Blabber battery exemption.
             boolean showDataSaverWarning = isAffectedByDataSaver();
             showOsOptimizationWarning(showBatteryWarning, showDataSaverWarning);
             this.binding.sessionEst.setText(UIHelper.readableTimeDifferenceFull(this, this.mAccount.getXmppConnection().getLastSessionEstablished()));
@@ -1301,7 +1301,7 @@ public class EditAccountActivity extends OmemoActivity implements OnAccountUpdat
 
             this.binding.pushRow.setVisibility(xmppConnectionService.getPushManagementService().isStub() ? View.GONE : View.VISIBLE);
 
-            if (xmppConnectionService.getPushManagementService().available(mAccount)) {
+            if (xmppConnectionService.getPushManagementService().ready(mAccount)) {
                 this.binding.serverInfoPush.setText(R.string.server_info_available);
             } else {
                 this.binding.serverInfoPush.setText(R.string.server_info_unavailable);

@@ -176,7 +176,9 @@ async def deliver(store, config, stopping):
             except asyncio.TimeoutError:
                 pass
             continue
-        status = await asyncio.to_thread(send_status, job, config)
+        status = await asyncio.to_thread(
+            send_status, job, config, "high" if job["urgent"] else "normal"
+        )
         if 200 <= status < 300:
             store.delivered(job)
         elif status in (404, 410):
@@ -192,7 +194,10 @@ async def run(config):
     os.umask(0o077)
     store = Store(config["database"])
     protocol = Protocol(
-        store, config["component_jid"], config.get("allowed_domains", ["xmpp.de"])
+        store,
+        config["component_jid"],
+        config.get("allowed_domains", ["xmpp.de"]),
+        config.get("priority_domains", ["xmpp.de"]),
     )
     component = Component(config, protocol)
     stopping = asyncio.Event()

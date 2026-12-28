@@ -21,6 +21,7 @@ PUBSUB = "http://jabber.org/protocol/pubsub"
 PUSH = "urn:xmpp:push:0"
 PROVIDER = "urn:blabber:webpush:1"
 STANZAS = "urn:ietf:params:xml:ns:xmpp-stanzas"
+PRIORITY = "tigase:push:priority:0"
 
 
 class Rejected(ValueError):
@@ -94,8 +95,15 @@ class Store:
         CREATE TABLE IF NOT EXISTS outbox (
           node TEXT PRIMARY KEY REFERENCES devices(node) ON DELETE CASCADE,
           created REAL NOT NULL, due REAL NOT NULL, expires REAL NOT NULL,
-          attempts INTEGER NOT NULL, revision TEXT NOT NULL);
+          attempts INTEGER NOT NULL, revision TEXT NOT NULL, urgent INTEGER NOT NULL DEFAULT 1);
         """)
+
+        columns = {row[1] for row in self.db.execute("PRAGMA table_info(outbox)")}
+        if "urgent" not in columns:
+            self.db.execute(
+                "ALTER TABLE outbox ADD COLUMN urgent INTEGER NOT NULL DEFAULT 1"
+            )
+            self.db.commit()
 
     def register(self, account, values, now):
         installation, endpoint, public, auth = registration(values)
@@ -131,7 +139,7 @@ class Store:
                 (account, installation),
             )
 
-    def enqueue(self, node, now):
+    def enqueue(self, node, now, urgent=True):
         if (
             self.db.execute("SELECT COUNT(*) FROM outbox").fetchone()[0] >= 10000
             and not self.db.execute(
@@ -141,17 +149,17 @@ class Store:
             raise Rejected("resource-constraint", "wait")
         with self.db:
             self.db.execute(
-                """INSERT INTO outbox VALUES(?,?,?,?,0,?) ON CONFLICT(node)
+                """INSERT INTO outbox(node,created,due,expires,attempts,revision,urgent) VALUES(?,?,?,?,0,?,?) ON CONFLICT(node)
               DO UPDATE SET created=excluded.created,due=MIN(outbox.due,excluded.due),
-              expires=excluded.expires,attempts=0,revision=excluded.revision""",
-                (node, now, now, now + 3600, secrets.token_hex(16)),
+              expires=excluded.expires,attempts=0,revision=excluded.revision,urgent=MAX(outbox.urgent,excluded.urgent)""",
+                (node, now, now, now + 3600, secrets.token_hex(16), int(urgent)),
             )
 
     def next_job(self, now):
         with self.db:
             self.db.execute("DELETE FROM outbox WHERE expires<=?", (now,))
         return self.db.execute(
-            """SELECT outbox.*,devices.endpoint,devices.p256dh,devices.auth
+            """SELECT outbox.*,devices.endpoint,devices.p256dh,devices.auth,devices.registered
           FROM outbox JOIN devices USING(node) WHERE due<=? ORDER BY due LIMIT 1""",
             (now,),
         ).fetchone()
@@ -167,8 +175,14 @@ class Store:
         # Do not delete a newer registration when delivery used a rotated endpoint.
         with self.db:
             self.db.execute(
-                "DELETE FROM devices WHERE node=? AND endpoint=? AND p256dh=? AND auth=?",
-                (job["node"], job["endpoint"], job["p256dh"], job["auth"]),
+                "DELETE FROM devices WHERE node=? AND endpoint=? AND p256dh=? AND auth=? AND registered=?",
+                (
+                    job["node"],
+                    job["endpoint"],
+                    job["p256dh"],
+                    job["auth"],
+                    job["registered"],
+                ),
             )
 
     def retry(self, job, now):
@@ -195,12 +209,13 @@ def add_form(parent, values):
 
 
 class Protocol:
-    def __init__(self, store, jid, allowed_domains=None):
+    def __init__(self, store, jid, allowed_domains=None, priority_domains=()):
         self.store, self.jid = store, jid
         self.allowed_domains = (
             None if allowed_domains is None else frozenset(allowed_domains)
         )
         self.registrations = {}
+        self.priority_domains = frozenset(priority_domains)
 
     def handle(self, request, now=None):
         if request.get("type") not in ("get", "set"):
@@ -321,14 +336,24 @@ class Protocol:
         )
         if not secrets.compare_digest(values.get("secret", ""), device["secret"]):
             raise Rejected("not-authorized", "auth")
-        if publish.find("{" + PUBSUB + "}item/{" + PUSH + "}notification") is None:
+        notification = publish.find("{" + PUBSUB + "}item/{" + PUSH + "}notification")
+        if notification is None:
             raise Rejected()
+        priority = notification.find("{" + PRIORITY + "}priority")
+        urgent = str(sender) not in self.priority_domains
+        if priority is not None:
+            urgent = priority.text == "high"
         # Content, sender, account JID and encryption keys never enter the HTTP payload.
-        self.store.enqueue(device["node"], now)
+        self.store.enqueue(device["node"], now, urgent)
 
 
 def wake_payload(job):
     return json.dumps(
-        {"v": 1, "node": job["node"], "time": int(job["created"] * 1000)},
+        {
+            "v": 1,
+            "node": job["node"],
+            "time": int(job["created"] * 1000),
+            "urgent": bool(dict(job).get("urgent", True)),
+        },
         separators=(",", ":"),
     )

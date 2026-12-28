@@ -47,12 +47,13 @@ released; this folder alone does not enable push in the Android app.
 The `register-webpush` ad-hoc command accepts a submit data form with FORM_TYPE
 `urn:blabber:webpush:1`, installation ID, endpoint URL and optional p256dh/auth Web
 Push keys. Before returning node/secret/jid, the gateway requires the push service
-to accept a delivery check. That check uses normal urgency; actual queued
-wakes use high urgency. The client must then obtain an XEP-0357 enable result
+to accept a delivery check. That check uses normal urgency; important queued
+wakes use high urgency; priority-tag aware account domains use normal urgency for
+read markers and other silent work. A normal wake never demotes queued urgent work. The client must then obtain an XEP-0357 enable result
 from its account server before reporting registration as complete.
 
 The `unregister-webpush` command needs only FORM_TYPE and installation ID. Push
 publication must originate from the registered account's server and supply the
 matching publish-options secret. Each queued wake contains only version, opaque
-node and timestamp. Endpoint updates preserve the node, while asynchronous
+node, timestamp and urgency bit. Endpoint updates preserve the node, while asynchronous
 completion uses revisions so it cannot discard a more recent wake or endpoint.

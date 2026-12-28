@@ -57,11 +57,6 @@ configurations.matching { it.name.endsWith('UnitTestRuntimeClasspath') }.configu
 
 dependencies {
     implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
-    playstoreImplementation('com.google.firebase:firebase-messaging:23.0.8') {
-        exclude group: 'com.google.firebase', module: 'firebase-core'
-        exclude group: 'com.google.firebase', module: 'firebase-analytics'
-        exclude group: 'com.google.firebase', module: 'firebase-measurement-connector'
-    }
     playstoreImplementation 'com.android.installreferrer:installreferrer:2.2'
     implementation 'org.sufficientlysecure:openpgp-api:10.0'
     implementation('com.theartofdev.edmodo:android-image-cropper:2.8.0') {
@@ -112,8 +107,8 @@ dependencies {
     implementation 'io.sentry:sentry-android-core:8.38.0'
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.16'
-    debugImplementation 'org.unifiedpush.android:connector:3.3.6'
-    debugImplementation 'org.unifiedpush.android:embedded-fcm-distributor:3.1.0'
+    implementation 'org.unifiedpush.android:connector:3.3.6'
+    implementation 'org.unifiedpush.android:embedded-fcm-distributor:3.1.0'
     testImplementation 'org.conscrypt:conscrypt-openjdk-uber:2.10.0'
     implementation 'com.otaliastudios:transcoder:0.9.1' // 0.10.4 seems to be buggy
     implementation project(':libs:AXML')

@@ -21,6 +21,11 @@ public class EventReceiver extends BroadcastReceiver {
             Log.w(Config.LOGTAG, "EventReceiver ignored unexpected action");
             return;
         }
+        if (Intent.ACTION_BOOT_COMPLETED.equals(action) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)) {
+            if (hasEnabledAccounts(context)) PushSyncJob.schedule(context, false);
+            return;
+        }
+        if (!"ui".equals(action) && !XmppConnectionService.isRunningForPush()) return;
         final Intent intentForService = new Intent(context, XmppConnectionService.class);
         intentForService.setAction(action);
         if ("ui".equals(action) || hasEnabledAccounts(context)) {

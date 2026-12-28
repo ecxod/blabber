@@ -11,11 +11,56 @@ import org.unifiedpush.android.connector.UnifiedPush;
 public final class PushProbeInstrumentation extends Instrumentation {
     private Bundle arguments;
     @Override public void onCreate(Bundle arguments) { this.arguments = arguments; super.onCreate(arguments); start(); }
+    private void nativeSetup(Context context, Bundle result) throws Exception {
+        org.json.JSONObject input = new org.json.JSONObject(new String(java.nio.file.Files.readAllBytes(
+                new File(context.getFilesDir(), "native-fixture.json").toPath()), java.nio.charset.StandardCharsets.UTF_8));
+        if ("inspect".equals(arguments.getString("phase"))) {
+            android.database.sqlite.SQLiteDatabase database = de.xmpp.blabber.persistance.DatabaseBackend.getInstance(context).getReadableDatabase();
+            try (android.database.Cursor cursor = database.rawQuery("SELECT COUNT(*) FROM messages WHERE body=?", new String[]{input.optString("expected")})) {
+                cursor.moveToFirst(); result.putInt("expectedMessages", cursor.getInt(0));
+            }
+            return;
+        }
+        UnifiedPush.unregister(context, "probe");
+        java.util.concurrent.CountDownLatch bound = new java.util.concurrent.CountDownLatch(1);
+        de.xmpp.blabber.services.XmppConnectionService[] service = new de.xmpp.blabber.services.XmppConnectionService[1];
+        android.content.ServiceConnection connection = new android.content.ServiceConnection() {
+            @Override public void onServiceConnected(android.content.ComponentName name, android.os.IBinder binder) {
+                service[0] = ((de.xmpp.blabber.services.XmppConnectionService.XmppConnectionBinder) binder).getService();
+                bound.countDown();
+            }
+            @Override public void onServiceDisconnected(android.content.ComponentName name) {}
+        };
+        boolean didBind = context.bindService(new android.content.Intent(context, de.xmpp.blabber.services.XmppConnectionService.class), connection, Context.BIND_AUTO_CREATE);
+        try {
+            if (!didBind || !bound.await(20, java.util.concurrent.TimeUnit.SECONDS)) throw new IllegalStateException("No fixture service");
+            if (!service[0].restoredFromDatabaseLatch.await(30, java.util.concurrent.TimeUnit.SECONDS)) throw new IllegalStateException("Database restore timed out");
+            de.xmpp.blabber.xmpp.Jid jid = de.xmpp.blabber.xmpp.Jid.of(input.getString("jid"));
+            if (!jid.getLocal().startsWith("blabber-push-test-")) throw new IllegalStateException("Temporary push test account required");
+            de.xmpp.blabber.entities.Account existing = service[0].findAccountByJid(jid);
+            de.xmpp.blabber.entities.Account account = existing == null ? new de.xmpp.blabber.entities.Account(jid, input.getString("password")) : existing;
+            if (existing == null) runOnMainSync(() -> service[0].createAccount(account));
+            runOnMainSync(() -> service[0].beginPushSync(false));
+            long deadline = System.currentTimeMillis() + 55_000L;
+            de.xmpp.blabber.services.NativePushState state = new de.xmpp.blabber.services.NativePushState(context);
+            while (System.currentTimeMillis() < deadline && !state.read(account.getUuid()).optBoolean("ready")) Thread.sleep(100);
+            org.json.JSONObject registration = state.read(account.getUuid());
+            result.putBoolean("ready", registration.optBoolean("ready"));
+            result.putString("status", registration.optString("status"));
+            result.putString("accountStatus", account.getStatus().toString());
+            result.putString("provider", service[0].getPushManagementService().provider());
+        } finally { if (didBind) context.unbindService(connection); }
+    }
     @Override public void onStart() {
         Bundle result = new Bundle();
         try {
             Context context = getTargetContext();
             if (!context.getPackageName().equals("de.xmpp.blabber.pushprobe")) throw new IllegalStateException("Isolated package required");
+            if (arguments.getBoolean("native", false) || "true".equals(arguments.getString("native"))) {
+                nativeSetup(context, result);
+                finish(Activity.RESULT_OK, result);
+                return;
+            }
             java.util.List<String> distributors = UnifiedPush.getDistributors(context);
             boolean google = distributors.contains(context.getPackageName());
             String selected = google ? context.getPackageName() : distributors.size() == 1 ? distributors.get(0) : null;

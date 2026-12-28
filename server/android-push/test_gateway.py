@@ -35,7 +35,7 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(set(args[0]), {"endpoint", "keys"})
         self.assertEqual(
             json.loads(kwargs["data"]),
-            {"v": 1, "node": self.job["node"], "time": 123000},
+            {"v": 1, "node": self.job["node"], "time": 123000, "urgent": True},
         )
         self.assertIsInstance(kwargs["requests_session"], gateway.PublicHTTPS)
         self.assertEqual(kwargs["headers"]["Urgency"], "high")
@@ -52,7 +52,8 @@ class DeliveryTest(unittest.TestCase):
             self.assertEqual(gateway.send_status(job, self.config), 202)
             args, kwargs = factory.return_value.post.call_args
         self.assertEqual(
-            json.loads(kwargs["data"]), {"v": 1, "node": job["node"], "time": 123000}
+            json.loads(kwargs["data"]),
+            {"v": 1, "node": job["node"], "time": 123000, "urgent": True},
         )
         self.assertEqual(kwargs["headers"]["Content-Type"], "application/octet-stream")
 

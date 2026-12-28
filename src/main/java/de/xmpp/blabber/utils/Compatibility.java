@@ -146,7 +146,7 @@ public class Compatibility {
     }
 
     public static boolean keepForegroundService(Context context) {
-        return runsTwentySix() || getBooleanPreference(context, SettingsActivity.SHOW_FOREGROUND_SERVICE, R.bool.show_foreground_service);
+        return false; // Idle messaging uses mandatory push; no permanent connection preference.
     }
 
     public static void removeUnusedPreferences(SettingsFragment settingsFragment) {
@@ -201,7 +201,7 @@ public class Compatibility {
         }
     }
 
-    public static void startService(Context context, Intent intent) {
+    public static boolean startService(Context context, Intent intent) {
         try {
             if (Compatibility.runsAndTargetsTwentySix(context)) {
                 intent.putExtra(EXTRA_NEEDS_FOREGROUND_SERVICE, true);
@@ -209,8 +209,10 @@ public class Compatibility {
             } else {
                 context.startService(intent);
             }
+            return true;
         } catch (RuntimeException e) {
             Log.d(Config.LOGTAG, context.getClass().getSimpleName() + " was unable to start service");
+            return false;
         }
     }
 
