@@ -174,6 +174,8 @@ public class SettingsActivity extends XmppActivity implements OnSharedPreference
             }
             return true;
         });
+        Preference pushDelivery=mSettingsFragment.findPreference("push_delivery");
+        if(pushDelivery!=null)pushDelivery.setOnPreferenceClickListener(p->{startActivity(new Intent(this,PushSettingsActivity.class));return true;});
         Preference callPermissions=mSettingsFragment.findPreference("call_permissions");
         if(callPermissions!=null) {
             callPermissions.setSummary(de.xmpp.blabber.utils.CallPermissions.read(this,xmppConnectionService).ready()

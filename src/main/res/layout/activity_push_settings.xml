@@ -1,0 +1,14 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/push_settings_root"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <include layout="@layout/toolbar" />
+    <ScrollView android:id="@+id/push_settings_scroll" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true">
+        <LinearLayout android:id="@+id/push_settings_content" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="24dp" android:orientation="vertical">
+            <TextView android:id="@+id/push_provider_status" android:layout_width="match_parent" android:layout_height="wrap_content" android:textStyle="bold" android:accessibilityLiveRegion="polite" />
+            <TextView android:id="@+id/push_settings_explanation" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/push_settings_explanation" />
+            <Button android:id="@+id/push_provider_choose" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/push_provider_choose" />
+            <Button android:id="@+id/push_distributor_help" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/push_distributor_help" />
+            <LinearLayout android:id="@+id/push_account_rows" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+            <Button android:id="@+id/push_registration_retry" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/push_registration_retry" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

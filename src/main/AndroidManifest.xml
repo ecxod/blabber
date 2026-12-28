@@ -13,7 +13,6 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
-    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -92,6 +91,7 @@
             <meta-data android:name="autoStoreLocales" android:value="true" />
         </service>
         <meta-data android:name="de.xmpp.blabber.GITHUB_UPDATES" android:value="${githubUpdatesEnabled}" />
+        <activity android:name=".ui.PushSettingsActivity" android:exported="false" android:label="@string/push_settings_title" />
         <activity android:name=".ui.CallPermissionsActivity" android:exported="false" android:label="@string/call_permission_title" />
         <activity android:name=".ui.AppUpdateActivity" android:exported="false" android:label="@string/github_update_title" />
 
@@ -114,7 +114,7 @@
             android:foregroundServiceType="dataSync|specialUse|microphone|camera">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Persistent XMPP connection for instant messaging without Firebase push" />
+                android:value="Active user calls and user-initiated media transfers" />
         </service>
 
         <receiver android:name=".services.EventReceiver"

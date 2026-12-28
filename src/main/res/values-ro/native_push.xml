@@ -1,0 +1,15 @@
+<resources>
+    <string name="push_settings_title">Livrare prin push</string>
+    <string name="push_settings_explanation">Blabber folosește Google Push când serviciile Google sunt disponibile, altfel UnifiedPush. Push rămâne activ. Când părăsești aplicația, Blabber închide conexiunea inactivă; o notificare push o trezește scurt pentru a prelua mesaje. Apelurile și transferurile în curs rămân active. UnifiedPush necesită un distribuitor instalat care poate primi notificări. Serverul XMPP trebuie să accepte acest serviciu push.</string>
+    <string name="push_provider_google">Google Push (FCM)</string>
+    <string name="push_provider_selected">Furnizor: %1$s</string>
+    <string name="push_provider_choose">Alege distribuitorul UnifiedPush</string>
+    <string name="push_distributor_help">Găsește un distribuitor UnifiedPush</string>
+    <string name="push_registration_retry">Verifică din nou înregistrarea push</string>
+    <string name="push_status_ready">Push înregistrat</string>
+    <string name="push_status_registering">Se așteaptă înregistrarea push sau conexiunea</string>
+    <string name="push_status_provider_required">Alege sau instalează un distribuitor UnifiedPush</string>
+    <string name="push_status_provider_error">Furnizorul push nu a putut înregistra acest dispozitiv</string>
+    <string name="push_status_unsupported">Acest server XMPP nu acceptă push</string>
+    <string name="push_status_failed">Înregistrarea push a eșuat. Verifică conexiunea și încearcă din nou.</string>
+</resources>

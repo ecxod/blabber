@@ -49,6 +49,16 @@ public final class PushProbeInstrumentation extends Instrumentation {
             result.putString("status", registration.optString("status"));
             result.putString("accountStatus", account.getStatus().toString());
             result.putString("provider", service[0].getPushManagementService().provider());
+            if ("push-settings".equals(arguments.getString("phase"))) {
+                Activity activity=startActivitySync(new android.content.Intent(context,de.xmpp.blabber.ui.PushSettingsActivity.class).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+                java.util.concurrent.atomic.AtomicBoolean shown=new java.util.concurrent.atomic.AtomicBoolean();
+                runOnMainSync(()-> {
+                    android.widget.TextView provider=activity.findViewById(de.xmpp.blabber.R.id.push_provider_status);
+                    shown.set(provider!=null && provider.getText().length()>0);
+                });
+                result.putBoolean("pushSettingsShown",shown.get());
+                runOnMainSync(activity::finish);
+            }
             if ("room-setup".equals(arguments.getString("phase"))) {
                 long onlineDeadline=System.currentTimeMillis()+30000L;
                 while(!account.isOnlineAndConnected() && System.currentTimeMillis()<onlineDeadline)Thread.sleep(100);

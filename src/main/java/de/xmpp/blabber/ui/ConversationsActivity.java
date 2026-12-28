@@ -306,46 +306,12 @@ public class ConversationsActivity extends XmppActivity implements OnConversatio
         dialog.show();
     }
 
-    private String getBatteryOptimizationPreferenceKey() {
-        @SuppressLint("HardwareIds")
-        String device = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
-        return "show_battery_optimization" + (device == null ? "" : device);
-    }
-
-    private void setNeverAskForBatteryOptimizationsAgain() {
-        getPreferences().edit().putBoolean(getBatteryOptimizationPreferenceKey(), false).apply();
-    }
-
     public boolean getAttachmentChoicePreference() {
         return getBooleanPreference(SettingsActivity.QUICK_SHARE_ATTACHMENT_CHOICE, R.bool.quick_share_attachment_choice);
     }
 
     public boolean warnUnecryptedChat() {
         return getBooleanPreference(SettingsActivity.WARN_UNENCRYPTED_CHAT, R.bool.warn_unencrypted_chat);
-    }
-
-    private void openBatteryOptimizationDialogIfNeeded() {
-        if (isOptimizingBattery()
-                && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M
-                && getPreferences().getBoolean(getBatteryOptimizationPreferenceKey(), true)) {
-            final AlertDialog.Builder builder = new AlertDialog.Builder(this);
-            builder.setTitle(R.string.battery_optimizations_enabled);
-            builder.setMessage(R.string.battery_optimizations_enabled_dialog);
-            builder.setPositiveButton(R.string.next, (dialog, which) -> {
-                final Intent intent = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
-                final Uri uri = Uri.parse("package:" + getPackageName());
-                intent.setData(uri);
-                try {
-                    startActivityForResult(intent, REQUEST_BATTERY_OP);
-                } catch (ActivityNotFoundException e) {
-                    ToastCompat.makeText(this, R.string.device_does_not_support_battery_op, ToastCompat.LENGTH_SHORT).show();
-                }
-            });
-            builder.setOnDismissListener(dialog -> setNeverAskForBatteryOptimizationsAgain());
-            final AlertDialog dialog = builder.create();
-            dialog.setCanceledOnTouchOutside(false);
-            dialog.show();
-        }
     }
 
     public class showMemoryWarning extends AsyncTask<Void, Void, Void> {
@@ -531,9 +497,6 @@ public class ConversationsActivity extends XmppActivity implements OnConversatio
                     break;
                 }
                 conversation.getAccount().getPgpDecryptionService().giveUpCurrentDecryption();
-                break;
-            case REQUEST_BATTERY_OP:
-                setNeverAskForBatteryOptimizationsAgain();
                 break;
         }
     }

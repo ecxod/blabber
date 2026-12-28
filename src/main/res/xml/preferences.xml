@@ -5,6 +5,7 @@
         android:title="@string/pref_app_language" android:dialogTitle="@string/pref_app_language" />
     <Preference android:key="app_updates" android:title="@string/github_update_title" />
     <Preference android:key="call_permissions" android:title="@string/call_permission_title" />
+    <Preference android:key="push_delivery" android:title="@string/push_settings_title" />
     <!--UI-->
     <PreferenceScreen
         android:key="userinterface"

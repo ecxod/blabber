@@ -7,7 +7,6 @@ buildscript {
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:8.10.1'
-        classpath 'com.google.gms:google-services:4.4.2'
     }
 }
 
@@ -138,8 +137,8 @@ android {
         minSdkVersion(playInternalTest ? 24 : 23)
         targetSdkVersion 36
 
-        versionCode 373
-        versionName "3.1.18-rc.11"
+        versionCode 374
+        versionName "3.1.18-rc.12"
         //resConfigs "en"
 
         archivesBaseName = "Blabber-$versionName"
@@ -201,7 +200,6 @@ android {
             applicationId "de.xmpp.blabber"
             buildConfigField("boolean", "SHOW_MIGRATION_INFO", 'false')
             resValue "string", "applicationId", applicationId
-            apply plugin: 'com.google.gms.google-services'
         }
         git {
             buildConfigField("boolean", "GITHUB_APK_INSTALLER", (!playInternalTest && !playScopedStorage).toString())
@@ -260,11 +258,6 @@ android {
     }
 }
 
-tasks.configureEach { task ->
-    if (task.name.startsWith("processGit") && task.name.endsWith("GoogleServices")) {
-        task.enabled = false
-    }
-}
 
 tasks.register('buildOtrNative', Exec) {
     inputs.dir('Native/otr')

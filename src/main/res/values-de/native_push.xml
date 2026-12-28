@@ -1,0 +1,15 @@
+<resources>
+    <string name="push_settings_title">Push-Zustellung</string>
+    <string name="push_settings_explanation">Blabber nutzt Google Push, wenn Google-Dienste verfügbar sind, sonst UnifiedPush. Push bleibt eingeschaltet. Wenn du die App verlässt, beendet Blabber seine ungenutzte Verbindung; eine Push-Nachricht weckt die App kurz zum Abrufen neuer Nachrichten. Anrufe und laufende Übertragungen bleiben aktiv. Für UnifiedPush muss ein Push-Verteiler installiert sein und Benachrichtigungen empfangen dürfen. Dein XMPP-Server muss diesen Push-Dienst unterstützen.</string>
+    <string name="push_provider_google">Google Push (FCM)</string>
+    <string name="push_provider_selected">Anbieter: %1$s</string>
+    <string name="push_provider_choose">UnifiedPush-Verteiler auswählen</string>
+    <string name="push_distributor_help">UnifiedPush-Verteiler finden</string>
+    <string name="push_registration_retry">Push-Anmeldung erneut prüfen</string>
+    <string name="push_status_ready">Push angemeldet</string>
+    <string name="push_status_registering">Warte auf Push-Anmeldung oder Verbindung</string>
+    <string name="push_status_provider_required">UnifiedPush-Verteiler auswählen oder installieren</string>
+    <string name="push_status_provider_error">Der Push-Anbieter konnte dieses Gerät nicht anmelden</string>
+    <string name="push_status_unsupported">Dieser XMPP-Server unterstützt kein Push</string>
+    <string name="push_status_failed">Push-Anmeldung fehlgeschlagen. Verbindung prüfen und erneut versuchen.</string>
+</resources>

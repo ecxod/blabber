@@ -2966,6 +2966,7 @@ public class XmppConnectionService extends Service {
     }
 
     public void deleteAccount(final Account account) {
+        mPushManagementService.unregisterAccount(account);
         getOtrService().forgetAccount(account);
         getOxService().forgetAccount(account);
         final boolean connected = account.getStatus() == Account.State.ONLINE;

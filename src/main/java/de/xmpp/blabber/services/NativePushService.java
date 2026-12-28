@@ -26,8 +26,10 @@ public final class NativePushService extends PushService {
     }
     @Override public void onRegistrationFailed(FailedReason reason, String instance) {
         new NativePushState(this).status(instance, "provider-error");
+        PushManagementService.stateChanged();
     }
     @Override public void onUnregistered(String instance) {
         new NativePushState(this).status(instance, "unregistered");
+        PushManagementService.stateChanged();
     }
 }

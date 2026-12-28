@@ -48,6 +48,7 @@ public final class PushSyncJob extends JobService {
     private final ServiceConnection connection = new ServiceConnection() {
         @Override public void onServiceConnected(ComponentName name, IBinder binder) {
             endAwaiting();
+            if(current==null)return;
             service = ((XmppConnectionService.XmppConnectionBinder) binder).getService();
             service.beginBoundPushSync(finished);
         }

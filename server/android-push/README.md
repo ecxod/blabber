@@ -1,4 +1,4 @@
-# Android wake gateway (in development)
+# Android wake gateway
 
 This component accepts XEP-0357 notifications and sends an opaque wake request to
 the registered Google Web Push or UnifiedPush endpoint. Message content, sender,
@@ -41,8 +41,7 @@ unchanged. The bundled SysV init script runs only this new gateway under its
 own unprivileged user.
 
 Only configured account domains can register. Additional XMPP account providers
-need an explicit operator configuration. The production integration is not yet
-released; this folder alone does not enable push in the Android app.
+need an explicit operator configuration. The Android integration is described in `../../docs/android-push.md`.
 
 The `register-webpush` ad-hoc command accepts a submit data form with FORM_TYPE
 `urn:blabber:webpush:1`, installation ID, endpoint URL and optional p256dh/auth Web

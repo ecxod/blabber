@@ -46,6 +46,7 @@ public final class NativePushState {
             preferences.edit().putStringSet("instances", allowed).remove("account:" + instance).commit();
         }
     }
+    public void resetEndpoint(String instance) { synchronized (LOCK) { preferences.edit().remove("account:" + instance).commit(); } }
     public JSONObject read(String instance) {
         synchronized (LOCK) {
             try { return new JSONObject(preferences.getString("account:" + instance, "{}")); }

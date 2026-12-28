@@ -56,10 +56,57 @@ public final class PushManagementService {
         List<String> distributors = UnifiedPush.getDistributors(service);
         return PushPolicy.select(service.getPackageName(), distributors, UnifiedPush.getSavedDistributor(service));
     }
+    public static void stateChanged() {
+        PushManagementService manager=running.get();
+        if(manager!=null && !manager.closed)manager.main.post(()->{if(!manager.closed)manager.service.updateAccountUi();});
+    }
+    void unregisterAccount(Account account) {
+        NativePushState state=new NativePushState(service);
+        JSONObject registration=state.read(account.getUuid());
+        if(account.isOnlineAndConnected()) {
+            String node=registration.optString("node");
+            if(!node.isEmpty())service.sendIqPacket(account,service.getIqGenerator().disablePush(Jid.of(APP_SERVER),node),(a,result)->{});
+            IqPacket unregister=new IqPacket(IqPacket.TYPE.SET);unregister.setTo(Jid.of(APP_SERVER));
+            Element command=unregister.addChild("command",Namespace.COMMANDS);command.setAttribute("node","unregister-webpush");command.setAttribute("action","execute");
+            Data form=new Data();form.setAttribute("type","submit");form.setFormType(FORM_TYPE);form.put("installation",state.installation());command.addChild(form);
+            service.sendIqPacket(account,unregister,(a,result)->{});
+        }
+        state.remove(account.getUuid());
+        try{UnifiedPush.unregister(service,account.getUuid());}catch(RuntimeException ignored){}
+    }
+    public void retryRegistration() {
+        main.post(() -> {
+            if(closed)return;
+            requested.clear();enabledThisSession.clear();
+            service.beginPushSync(false);
+            for(Account account:service.getAccounts())if(account.isEnabled())register(account);
+        });
+    }
+    public void selectDistributor(String selected) {
+        main.post(()-> {
+            List<String> providers=UnifiedPush.getDistributors(service);
+            if(closed || !providers.contains(selected) || providers.contains(service.getPackageName()))return;
+            changeDistributor(selected);
+            retryRegistration();
+        });
+    }
+    private void changeDistributor(String selected) {
+        String previous=UnifiedPush.getSavedDistributor(service);
+        NativePushState state=new NativePushState(service);
+        if(previous!=null && !previous.equals(selected))for(String instance:state.instances()) {
+            try{UnifiedPush.unregister(service,instance);}catch(RuntimeException ignored){}
+            state.resetEndpoint(instance);
+        }
+        UnifiedPush.saveDistributor(service,selected);
+        requested.clear();enabledThisSession.clear();
+    }
     public void synchronizeAccounts() {
         NativePushState state = new NativePushState(service);
         Set<String> enabled = new HashSet<>();
-        for (Account account : service.getAccounts()) if (account.isEnabled()) enabled.add(account.getUuid());
+        for (Account account : service.getAccounts()) {
+            if (account.isEnabled()) enabled.add(account.getUuid());
+            else if(state.known(account.getUuid()))unregisterAccount(account);
+        }
         for (String instance : state.instances()) {
             if (!enabled.contains(instance)) {
                 state.remove(instance);
@@ -90,14 +137,17 @@ public final class PushManagementService {
             return;
         }
         if (!provider.equals(UnifiedPush.getSavedDistributor(service))) {
-            UnifiedPush.saveDistributor(service, provider);
-            requested.clear();
+            changeDistributor(provider);
         }
         if (requested.add(account.getUuid())) {
             try { UnifiedPush.register(service, account.getUuid(), "Blabber", VAPID_PUBLIC); }
             catch (RuntimeException ignored) { state.status(account.getUuid(), "provider-error"); }
         }
-        if (!available(account)) return;
+        if (!available(account)) {
+            if(account.isOnlineAndConnected() && !account.getXmppConnection().getFeatures().push())state.status(account.getUuid(),"unsupported");
+            service.updateAccountUi();
+            return;
+        }
         JSONObject endpoint = state.read(account.getUuid());
         String revision = endpoint.optString("revision");
         String session = sessions.get(account.getUuid());
@@ -195,7 +245,6 @@ public final class PushManagementService {
             main.postDelayed(()->inFlight.remove(key),25_000L);
         });
     }
-    void unregisterChannel(Account account, String hash) { /* No legacy Firebase channel is retained. */ }
     void connectionClosed() { enabledThisSession.clear(); }
     void close() {
         closed = true;
