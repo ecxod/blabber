@@ -85,7 +85,8 @@
 
     <style name="Widget.Conversations.Button" parent="@style/Widget.MaterialComponents.Button">
         <item name="android:textSize">?TextSizeBody2</item>
-        <item name="android:textColor">@color/button_state_color</item>
+        <item name="android:textColor">@color/button_filled_text_color</item>
+        <item name="backgroundTint">?attr/colorPrimary</item>
     </style>
 
     <style name="Widget.Conversations.Button.Dialog" parent="@style/Widget.MaterialComponents.Button.TextButton">

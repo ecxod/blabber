@@ -1097,6 +1097,8 @@ public class StartConversationActivity extends XmppActivity implements XmppConne
         }
     }
 
+    // This screen consumes Back with its own drawer/navigation handling and finish().
+    @android.annotation.SuppressLint("MissingSuperCall")
     @Override
     public void onBackPressed() {
         if (binding.speedDial.isOpen()) {

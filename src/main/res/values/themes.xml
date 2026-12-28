@@ -12,6 +12,7 @@
     <!-- fullscreen -->
     <style name="ConversationsTheme.FullScreen" parent="Theme.MaterialComponents.Light">
         <item name="colorPrimary">@color/primary</item>
+        <item name="colorOnPrimary">@color/realwhite</item>
         <item name="colorPrimaryDark">@color/primary_dark</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowActionBar">false</item>
@@ -39,7 +40,7 @@
         <item name="colorControlNormal">@color/accent</item>
         <item name="colorControlActivated">@color/accent</item>
         <item name="text_Color_Main">@color/realblack</item>
-        <item name="colorOnPrimary">@color/realblack</item>
+        <item name="colorOnPrimary">@color/realwhite</item>
         <item name="button_text_color_disabled">@color/grey500</item>
         <item name="chat_bg">@drawable/bg_light_blue</item>
         <item name="icon_tint">@color/black54</item>
@@ -201,6 +202,7 @@
         </item>
         <item name="icon_pinned_on_top" type="reference">@drawable/ic_star_black_24dp</item>
         <item name="ic_settings_about" type="reference">@drawable/ic_help_black_24dp</item>
+        <item name="materialButtonStyle">@style/Widget.Conversations.Button</item>
     </style>
 
     <!-- blue theme - dark -->
@@ -379,11 +381,13 @@
         <item name="ic_settings_security" type="reference">@drawable/ic_security_white_24dp</item>
         <item name="ic_settings_expert" type="reference">@drawable/ic_settings_white_24dp</item>
         <item name="ic_settings_about" type="reference">@drawable/ic_help_circle_white_24dp</item>
+        <item name="materialButtonStyle">@style/Widget.Conversations.Button</item>
     </style>
 
     <!-- blue theme - black -->
     <style name="ConversationsTheme.Black" parent="ConversationsTheme.Dark">
         <item name="colorPrimary">@color/primary_black</item>
+        <item name="colorOnPrimary">@color/realwhite</item>
         <item name="colorPrimaryDark">@color/primary_dark_black</item>
         <item name="color_background_primary">@color/darkblack</item>
         <item name="color_background_secondary">@color/primary_black</item>
@@ -395,6 +399,7 @@
     <!-- blue dialog -->
     <style name="ConversationsTheme.Dialog" parent="Theme.AppCompat.Light.Dialog">
         <item name="colorPrimary">@color/primary</item>
+        <item name="colorOnPrimary">@color/realwhite</item>
         <item name="colorPrimaryDark">@color/primary_dark</item>
         <item name="colorAccent">@color/accent</item>
         <item name="colorAccentLight">@color/accent_light</item>
@@ -411,6 +416,7 @@
     <!-- blue dialog - dark -->
     <style name="ConversationsTheme.Dark.Dialog" parent="Theme.AppCompat.Dialog">
         <item name="colorPrimary">@color/primary</item>
+        <item name="colorOnPrimary">@color/realwhite</item>
         <item name="colorPrimaryDark">@color/primary_dark</item>
         <item name="colorAccent">@color/accent</item>
         <item name="colorAccentLight">@color/accent_light</item>
@@ -426,6 +432,7 @@
     <!-- blue dialog - black -->
     <style name="ConversationsTheme.Black.Dialog" parent="ConversationsTheme.Dark.Dialog">
         <item name="colorPrimary">@color/primary_black</item>
+        <item name="colorOnPrimary">@color/realwhite</item>
         <item name="colorPrimaryDark">@color/primary_black</item>
         <item name="color_background_primary">@color/darkblack</item>
     </style>
@@ -560,6 +567,7 @@
     <!-- blabber theme -->
     <style name="ConversationsTheme.Blabber" parent="ConversationsTheme">
         <item name="colorPrimary">@color/primary_blabber</item>
+        <item name="colorOnPrimary">@color/realwhite</item>
         <item name="colorPrimaryDark">@color/primary_dark_blabber</item>
         <item name="colorAccent">@color/accent_blabber</item>
         <item name="colorAccentLight">@color/accent_light_blabber</item>
@@ -577,6 +585,7 @@
     <!-- blabber theme - dark -->
     <style name="ConversationsTheme.Blabber.Dark" parent="ConversationsTheme.Dark">
         <item name="colorPrimary">@color/primary_blabber</item>
+        <item name="colorOnPrimary">@color/realwhite</item>
         <item name="colorPrimaryDark">@color/primary_dark_blabber</item>
         <item name="colorAccent">@color/accent_blabber</item>
         <item name="colorAccentLight">@color/accent_light_blabber</item>
@@ -602,6 +611,7 @@
     <!-- blabber dialog -->
     <style name="ConversationsTheme.Blabber.Dialog" parent="ConversationsTheme.Dialog">
         <item name="colorPrimary">@color/primary_blabber</item>
+        <item name="colorOnPrimary">@color/realwhite</item>
         <item name="colorPrimaryDark">@color/primary_dark_blabber</item>
         <item name="colorAccent">@color/accent_blabber</item>
         <item name="colorAccentLight">@color/accent_light_blabber</item>
@@ -611,6 +621,7 @@
     <!-- blabber dialog - dark -->
     <style name="ConversationsTheme.Blabber.Dark.Dialog" parent="ConversationsTheme.Dark.Dialog">
         <item name="colorPrimary">@color/primary_blabber</item>
+        <item name="colorOnPrimary">@color/realwhite</item>
         <item name="colorPrimaryDark">@color/primary_dark_blabber</item>
         <item name="colorAccent">@color/accent_blabber</item>
         <item name="colorAccentLight">@color/accent_light_blabber</item>
@@ -754,6 +765,7 @@
     <!-- orange theme -->
     <style name="ConversationsTheme.Orange" parent="ConversationsTheme">
         <item name="colorPrimary">@color/primary_orange</item>
+        <item name="colorOnPrimary">@color/realblack</item>
         <item name="colorPrimaryDark">@color/primary_dark_orange</item>
         <item name="colorAccent">@color/accent_orange</item>
         <item name="colorAccentLight">@color/accent_light_orange</item>
@@ -771,6 +783,7 @@
     <!-- orange theme - dark -->
     <style name="ConversationsTheme.Orange.Dark" parent="ConversationsTheme.Dark">
         <item name="colorPrimary">@color/primary_orange_dark</item>
+        <item name="colorOnPrimary">@color/realblack</item>
         <item name="colorPrimaryDark">@color/primary_dark_orange_dark</item>
         <item name="colorAccent">@color/accent_orange</item>
         <item name="colorAccentLight">@color/accent_light_orange</item>
@@ -796,6 +809,7 @@
     <!-- orange dialog -->
     <style name="ConversationsTheme.Orange.Dialog" parent="ConversationsTheme.Dialog">
         <item name="colorPrimary">@color/primary_orange</item>
+        <item name="colorOnPrimary">@color/realblack</item>
         <item name="colorPrimaryDark">@color/primary_dark_orange</item>
         <item name="colorAccent">@color/accent_orange</item>
         <item name="colorAccentLight">@color/accent_light_orange</item>
@@ -805,6 +819,7 @@
     <!-- orange dialog - dark -->
     <style name="ConversationsTheme.Orange.Dark.Dialog" parent="ConversationsTheme.Dark.Dialog">
         <item name="colorPrimary">@color/primary_orange_dark</item>
+        <item name="colorOnPrimary">@color/realblack</item>
         <item name="colorPrimaryDark">@color/primary_dark_orange_dark</item>
         <item name="colorAccent">@color/accent_orange</item>
         <item name="colorAccentLight">@color/accent_light_orange</item>
@@ -948,6 +963,7 @@
     <!-- grey theme -->
     <style name="ConversationsTheme.Grey" parent="ConversationsTheme">
         <item name="colorPrimary">@color/primary_grey</item>
+        <item name="colorOnPrimary">@color/realblack</item>
         <item name="colorPrimaryDark">@color/primary_dark_grey</item>
         <item name="colorAccent">@color/accent_grey</item>
         <item name="colorAccentLight">@color/accent_light_grey</item>
@@ -963,6 +979,7 @@
     <!-- grey theme - dark -->
     <style name="ConversationsTheme.Grey.Dark" parent="ConversationsTheme.Dark">
         <item name="colorPrimary">@color/primary_grey_dark</item>
+        <item name="colorOnPrimary">@color/realwhite</item>
         <item name="colorPrimaryDark">@color/primary_dark_grey_dark</item>
         <item name="colorAccent">@color/accent_grey</item>
         <item name="colorAccentLight">@color/accent_light_grey</item>
@@ -988,6 +1005,7 @@
     <!-- grey dialog -->
     <style name="ConversationsTheme.Grey.Dialog" parent="ConversationsTheme.Dialog">
         <item name="colorPrimary">@color/primary_grey</item>
+        <item name="colorOnPrimary">@color/realblack</item>
         <item name="colorPrimaryDark">@color/primary_dark_grey</item>
         <item name="colorAccent">@color/accent_grey</item>
         <item name="colorAccentLight">@color/accent_light_grey</item>
@@ -997,6 +1015,7 @@
     <!-- grey dialog - dark -->
     <style name="ConversationsTheme.Grey.Dark.Dialog" parent="ConversationsTheme.Dark.Dialog">
         <item name="colorPrimary">@color/primary_grey_dark</item>
+        <item name="colorOnPrimary">@color/realwhite</item>
         <item name="colorPrimaryDark">@color/primary_dark_grey_dark</item>
         <item name="colorAccent">@color/accent_grey</item>
         <item name="colorAccentLight">@color/accent_light_grey</item>
@@ -1140,6 +1159,7 @@
     <!-- pink theme -->
     <style name="ConversationsTheme.Pink" parent="ConversationsTheme">
         <item name="colorPrimary">@color/primary_pink</item>
+        <item name="colorOnPrimary">@color/realblack</item>
         <item name="colorPrimaryDark">@color/primary_dark_pink</item>
         <item name="colorAccent">@color/accent_pink</item>
         <item name="colorAccentLight">@color/accent_light_pink</item>
@@ -1155,6 +1175,7 @@
     <!-- pink theme - dark -->
     <style name="ConversationsTheme.Pink.Dark" parent="ConversationsTheme.Dark">
         <item name="colorPrimary">@color/primary_pink_dark</item>
+        <item name="colorOnPrimary">@color/realblack</item>
         <item name="colorPrimaryDark">@color/primary_dark_pink_dark</item>
         <item name="colorAccent">@color/accent_pink</item>
         <item name="colorAccentLight">@color/accent_light_pink</item>
@@ -1180,6 +1201,7 @@
     <!-- pink dialog -->
     <style name="ConversationsTheme.Pink.Dialog" parent="ConversationsTheme.Dialog">
         <item name="colorPrimary">@color/primary_pink</item>
+        <item name="colorOnPrimary">@color/realblack</item>
         <item name="colorPrimaryDark">@color/primary_dark_pink</item>
         <item name="colorAccent">@color/accent_pink</item>
         <item name="colorAccentLight">@color/accent_light_pink</item>
@@ -1189,6 +1211,7 @@
     <!-- pink dialog - dark -->
     <style name="ConversationsTheme.Pink.Dark.Dialog" parent="ConversationsTheme.Dark.Dialog">
         <item name="colorPrimary">@color/primary_pink_dark</item>
+        <item name="colorOnPrimary">@color/realblack</item>
         <item name="colorPrimaryDark">@color/primary_dark_pink_dark</item>
         <item name="colorAccent">@color/accent_pink</item>
         <item name="colorAccentLight">@color/accent_light_pink</item>

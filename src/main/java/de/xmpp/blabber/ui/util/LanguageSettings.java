@@ -6,7 +6,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.os.LocaleListCompat;
 import java.util.ArrayList;
-import java.util.Comparator;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import de.xmpp.blabber.R;
@@ -18,7 +18,7 @@ public final class LanguageSettings {
     private static String[] tags(Context context) {
         List<String> tags = new ArrayList<>();
         for (String tag : context.getResources().getStringArray(R.array.app_language_tags)) tags.add(tag);
-        tags.sort(Comparator.comparing(LanguageSettings::nativeName, String.CASE_INSENSITIVE_ORDER));
+        Collections.sort(tags, (a, b) -> nativeName(a).compareToIgnoreCase(nativeName(b)));
         tags.add(0, "");
         return tags.toArray(new String[0]);
     }
